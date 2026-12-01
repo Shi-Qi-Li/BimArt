@@ -10,6 +10,7 @@ import torch.nn as nn
 import torch.optim as optim
 import trimesh
 import pytorch3d
+import pytorch3d.transforms
 
 
 
