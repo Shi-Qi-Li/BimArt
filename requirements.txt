@@ -13,3 +13,4 @@ trimesh==3.6.20
 chumpy==0.70
 wandb==0.18.2
 tensorboard==2.10.1
+polyscope==2.6.1

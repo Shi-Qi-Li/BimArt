@@ -41,15 +41,21 @@ The processed data is 56 GB.
 The processed data is saved under BimArt/data/arctic_processed_data. 
 
 ## Step 5: Create New Conda Environment 
+Step 4 and all later steps run inside this environment.
 ```
 conda create --name bimart_env python=3.10.14
 conda activate bimart_env
-conda install pytorch==1.13.0 torchvision==0.14.0 torchaudio==0.13.0 pytorch-cuda=11.6 -c pytorch -c nvidia
+conda install pytorch==2.0.1 torchvision==0.15.2 torchaudio==2.0.2 pytorch-cuda=11.8 mkl=2023.1 numpy=1.23.5 -c pytorch -c nvidia
 conda install -c fvcore -c iopath -c conda-forge fvcore iopath
-conda install -c bottler nvidiacub
-conda install pytorch3d -c pytorch3d
+conda install pytorch3d=0.7.5 -c pytorch3d
+pip install --no-build-isolation chumpy==0.70 scipy==1.11.1
 pip install -r requirements.txt
 ```
+Notes:
+- PyTorch 2.0.1 with CUDA 11.8 is the oldest PyTorch whose binaries include native kernels for Hopper GPUs (H100/H200, sm_90), and the pytorch3d 0.7.5 package above is built for it with sm_90 kernels as well. Older GPUs (sm_37 to sm_86) are still supported. With the previous PyTorch 1.13 + CUDA 11.6 setup, Hopper GPUs only run after every CUDA kernel is compiled from PTX on first use, which can take around 20 minutes.
+- `mkl=2023.1 numpy=1.23.5` keep conda from installing MKL 2024.1 or newer (PyTorch builds older than 2.3 then fail to import with `undefined symbol: iJIT_NotifyEvent`) and NumPy 2 (not supported by PyTorch 2.0). `requirements.txt` then sets NumPy to 1.23.1.
+- chumpy 0.70's `setup.py` imports pip, so it fails to build in pip's isolated build environment; installing it first with `--no-build-isolation` lets `pip install -r requirements.txt` skip it.
+- `nvidiacub` is only needed to compile pytorch3d from source, which the prebuilt package avoids.
 
 ## Step 6 (Optional): Training the Motion Model and the Contact Model
 You can directly run inference using our provided model checkpoints, please see [Step 8](#step-8-bimart-inference).  
