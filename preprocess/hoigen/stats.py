@@ -1,0 +1,172 @@
+'''
+Normalization statistics for BimArt on the converted hoi_gen data, in the format of assets/motion_norm_stats.pkl
+and assets/contact_norm_stats.pkl (BimArt ships those for ARCTIC without the script that made them). Run in
+`bimart_env` from the BimArt root, after features.py:
+
+    python preprocess/hoigen/stats.py --base_dir data/hoigen_processed_data --workers 24
+
+Mean and standard deviation per feature dimension over every frame of every train window (windows overlap, so a
+frame counts once per window that holds it, as when training iterates the dataset). The features are assembled by
+the datasets' own subsample() (BimArt's code), one sequence at a time. Writes motion_norm_stats.pkl and
+contact_norm_stats.pkl into --base_dir. The contact file's prev_* entries, which BimArt's loaders never use, repeat
+the matching current-frame statistics.
+
+Shared translation spread (default; --no-shared_translation_std turns it off): the three global-state dimensions
+that hold the object's translation since the frame before the window (dims 3-5) get one standard deviation, the
+root of the mean of their three variances, in both files; their means and every other dimension stay per
+dimension. hoi_gen objects almost never move sideways (std ~1 mm against 14 / 28 mm front-back / up), so a per-axis
+std would turn the sideways motion of a test set like ARCTIC's into inputs ~150 training stds away; one shared
+spread keeps them at ~10-16. It uses only the training windows. norm_stats_info.json records which was used.
+'''
+import argparse
+import copy
+import json
+import os
+import pickle
+import sys
+from multiprocessing import Pool
+
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+for p in (ROOT, HERE):
+    if p not in sys.path:
+        sys.path.append(p)
+import hoigen_utils as hu  # noqa: E402
+
+
+TRANS = slice(3, 6)  # global states: [rotation (3), translation since the frame before the window (3), scale]
+
+
+class Moments:
+    '''Per-dimension count, mean and M2 (Chan et al. parallel update), float64.'''
+
+    def __init__(self):
+        self.n, self.mean, self.m2 = 0, None, None
+
+    def add(self, x):
+        x = np.asarray(x, np.float64).reshape(-1, np.shape(x)[-1])
+        n, mean = len(x), x.mean(0)
+        m2 = ((x - mean) ** 2).sum(0)
+        self.merge(n, mean, m2)
+
+    def merge(self, n, mean, m2):
+        if self.n == 0:
+            self.n, self.mean, self.m2 = n, mean, m2
+            return
+        tot = self.n + n
+        d = mean - self.mean
+        self.mean = self.mean + d * n / tot
+        self.m2 = self.m2 + m2 + d ** 2 * self.n * n / tot
+        self.n = tot
+
+    def std(self):
+        return np.sqrt(self.m2 / self.n)
+
+
+def sequence_moments(job):
+    rel, base_dir, pred_horizon, max_no_hand_frac = job
+    from preprocess.hoigen.data import HoiGenContactData, HoiGenMotionDataset
+    hand_file, obj_file = hu.processed_paths(base_dir, rel)
+    hand = np.load(hand_file, allow_pickle=True).item()
+    obj = np.load(obj_file, allow_pickle=True).item()
+    key = hand["category"]
+    mesh = {key: {"scale": SCALES[key]}}
+    starts = hu.split_windows(hand["hand_state"], "train", pred_horizon, max_no_hand_frac)
+
+    md = HoiGenMotionDataset.__new__(HoiGenMotionDataset)  # only the attributes subsample() reads
+    md.cfg = {"data": {"num_bps_points": 512}}
+    md.return_aux_info, md.bps_feature_dim, md.num_bps_points, md.mesh_dict = False, 3, 1024, mesh
+    cd = HoiGenContactData.__new__(HoiGenContactData)
+    cd.process_data_all, cd.mesh_dict, cd.pred_horizon, cd.split, cd.return_aux_info = [obj], mesh, pred_horizon, "train", False
+
+    m = {k: Moments() for k in ("action", "object", "contact_points", "global_states")}
+    c = {k: Moments() for k in ("action", "obj_feat", "curr_global_states")}
+    for s in starts:
+        d = md.subsample(s, s + pred_horizon, rel, hand, obj)
+        m["action"].add(d["action"])
+        for k in ("object", "contact_points", "global_states"):
+            m[k].add(d["obs"][k])
+        d = cd.subsample(0, s, rel)
+        c["action"].add(d["action"])
+        for k in ("obj_feat", "curr_global_states"):
+            c[k].add(d["obs"][k])
+    return {"motion": {k: (v.n, v.mean, v.m2) for k, v in m.items()},
+            "contact": {k: (v.n, v.mean, v.m2) for k, v in c.items()}, "windows": len(starts)}
+
+
+SCALES = {}
+
+
+def init_worker(base_dir):
+    from preprocess.hoigen.data import load_mesh_dict
+    os.chdir(ROOT)
+    SCALES.update({k: v["scale"] for k, v in load_mesh_dict(base_dir).items()})
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--base_dir", default="data/hoigen_processed_data")
+    p.add_argument("--pred_horizon", type=int, default=hu.PRED_HORIZON)
+    p.add_argument("--max_no_hand_frac", type=float, default=hu.MAX_NO_HAND_FRAC)
+    p.add_argument("--workers", type=int, default=24)
+    p.add_argument("--shared_translation_std", action=argparse.BooleanOptionalAction, default=True,
+                   help="one std for the three window-relative translation dims of the global states (default); "
+                        "--no-shared_translation_std keeps BimArt's one std per dimension")
+    args = p.parse_args()
+    base_dir = os.path.abspath(args.base_dir)
+    train = hu.load_split(base_dir)["train"]
+    motion = {k: Moments() for k in ("action", "object", "contact_points", "global_states")}
+    contact = {k: Moments() for k in ("action", "obj_feat", "curr_global_states")}
+    windows = 0
+    jobs = [(rel, base_dir, args.pred_horizon, args.max_no_hand_frac) for rel in train]
+    with Pool(args.workers, initializer=init_worker, initargs=(base_dir,)) as pool:
+        for i, r in enumerate(pool.imap_unordered(sequence_moments, jobs, chunksize=2)):
+            windows += r["windows"]
+            for k, v in r["motion"].items():
+                if v[0]:
+                    motion[k].merge(*v)
+            for k, v in r["contact"].items():
+                if v[0]:
+                    contact[k].merge(*v)
+            if (i + 1) % 100 == 0 or i + 1 == len(jobs):
+                print("%d / %d sequences, %d windows" % (i + 1, len(jobs), windows), flush=True)
+
+    def entry(mo, shape=None):
+        mean, std = mo.mean.astype(np.float32), mo.std().astype(np.float32)
+        return {"mean": mean if shape is None else mean.reshape(shape),
+                "std": std if shape is None else std.reshape(shape)}
+
+    motion_stats = {k: entry(v) for k, v in motion.items()}
+    contact_stats = {"action": entry(contact["action"]), "obj_feat": entry(contact["obj_feat"]),
+                     "curr_global_states": entry(contact["curr_global_states"], (1, -1))}
+    info = {"train_windows": windows, "frames": int(motion["action"].n),
+            "recipe": "mean and std per dimension over every frame of every train window (BimArt's)",
+            "shared_translation_std": bool(args.shared_translation_std)}
+    for name, st in (("motion global_states", motion_stats["global_states"]),
+                     ("contact curr_global_states", contact_stats["curr_global_states"])):
+        per_axis = st["std"][..., TRANS].astype(np.float64).reshape(-1)
+        info[name] = {"translation_std_per_axis_m": per_axis.tolist()}
+        if args.shared_translation_std:
+            shared = float(np.sqrt((per_axis ** 2).mean()))  # one spread: root of the mean of the three variances
+            st["std"][..., TRANS] = shared
+            info[name]["translation_std_shared_m"] = shared
+            print("%s: translation std per axis %s mm -> shared %.1f mm"
+                  % (name, np.round(1000 * per_axis, 1).tolist(), 1000 * shared))
+    # copies, not aliases: pickle keeps shared objects shared, and load_stat_dict converts each entry in place
+    contact_stats["prev_contact"] = copy.deepcopy(contact_stats["action"])
+    contact_stats["prev_obj_feat"] = copy.deepcopy(contact_stats["obj_feat"])
+    contact_stats["prev_global_states"] = copy.deepcopy(contact_stats["curr_global_states"])
+    for name, stats in (("motion_norm_stats.pkl", motion_stats), ("contact_norm_stats.pkl", contact_stats)):
+        with open(os.path.join(base_dir, name), "wb") as f:
+            pickle.dump(stats, f)
+        small = {k: float(v["std"].min()) for k, v in stats.items()}
+        print("wrote %s (min std per key: %s)" % (name, ", ".join("%s %.2e" % kv for kv in small.items())))
+    with open(os.path.join(base_dir, "norm_stats_info.json"), "w") as f:  # the pkls must stay in BimArt's format
+        json.dump(info, f, indent=1)
+    print("%d train windows, %d frames" % (windows, motion["action"].n))
+
+
+if __name__ == "__main__":
+    main()

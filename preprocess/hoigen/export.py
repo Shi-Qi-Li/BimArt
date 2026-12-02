@@ -1,0 +1,491 @@
+'''
+Step 1 of 2: export hoi_gen MANO motions in ARCTIC's raw layout for BimArt. Run in the conda env `art` (it uses
+hoi_gen's own URDF loader and MANO model), from the BimArt root:
+
+    python preprocess/hoigen/export.py --workers 24
+
+Only clips where exactly one object joint moves and that joint is revolute or continuous are exported: BimArt's
+object state is ARCTIC's 7 numbers per frame [angle, axis-angle rotation, translation in mm], a two-part template
+whose top part turns about the template's z axis through its origin.
+
+Per clip (see README.md in this folder):
+  * object: geometry from hoi_gen.assets.urdf.load_object (collision meshes, else visual), the same surface the
+    hands were generated against. Template frame: origin on the hinge, z = minus the joint axis, so BimArt's angle
+    is qpos - q_ref (q_ref = the joint's zero pose clipped to its limits). Part 0 (top) = the moving joint's child
+    subtree, part 1 (bottom) = every other link. The template is like ARCTIC's: its vertices are N points sampled
+    evenly over the surface (area-weighted pool, then farthest-point sampling; at least MIN_PART per part) and its
+    faces a mesh on exactly those points (sample_mesh), so BimArt's BPS, contacts, guidance, refinement and
+    metrics all see the same ~1 cm-resolution surface. template.npz also keeps the original mesh (mesh_*).
+  * hands: MANO params with the hand pose made relative to MANO's mean pose (BimArt's layer has flat_hand_mean
+    False; hoi_gen stores the absolute pose).
+  * world frame (--world): ARCTIC's by default (z up, person facing -y), the frame of BimArt's test set; hoi_gen's
+    world (y up, facing +z) is turned +90 deg about x. Object poses and MANO root rotation/translation are rotated
+    (rotate_mano); everything in the object's frame (template, hand features) is unchanged.
+  * frames: cropped to the hold span (hoigen_utils.crop_range), plus the hand_state of the kept frames.
+  * checks: posed sample points and MANO vertices at three frames, rebuilt independently, for features.py to
+    compare against what BimArt's own functions produce.
+'''
+import argparse
+import glob
+import json
+import os
+import pickle
+import sys
+import time
+import traceback
+import zlib
+from multiprocessing import Pool
+
+import numpy as np
+import trimesh
+from scipy.spatial.transform import Rotation as R
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+if HERE not in sys.path:
+    sys.path.append(HERE)
+import hoigen_utils as hu  # noqa: E402
+
+MOVE_TOL = 1e-3     # a joint "moves" when its qpos range exceeds this (rad or m)
+RIGID_TOL = MOVE_TOL  # links must stay fixed to the base or to the moving child within this (pose entries, m / rad):
+                      # the same bar as "not moving", so a key pressed by under 1 mm counts as static (it is posed
+                      # at its first-frame position; the row's rigid_err says by how much it moved)
+POSE_TOL = 1e-4     # template + state must reproduce the posed object to this (m)
+MIN_PART = 512      # BimArt puts 512 basis points on each part
+WELD_TOL = 1e-6     # m: vertices closer than this are one vertex when building the sample mesh
+# hoi_gen's world is y up with the person facing +z; ARCTIC's is z up with the subject facing -y (SMPL-X body
+# axes in ARCTIC's raw_seqs). +90 deg about x maps one onto the other (y -> z, z -> -y). BimArt reads the object's
+# world rotation and translation, so the training data must use the frame of the data it is tested on.
+WORLDS = {"arctic": R.from_euler("x", 90, degrees=True).as_matrix(), "hoigen": np.eye(3)}
+
+
+def parse_args():
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--mano_dir", default="/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano",
+                   help="hoi_gen MANO motions: <folder>/<name>_mano.npz")
+    p.add_argument("--out", default="data/hoigen_raw", help="output, ARCTIC raw layout")
+    p.add_argument("--num_points", type=int, default=4000, help="surface samples per object (BimArt's features)")
+    p.add_argument("--margin", type=int, default=hu.MARGIN, help="frames kept around the hold span")
+    p.add_argument("--world", choices=sorted(WORLDS), default="arctic",
+                   help="world frame of the output: arctic = z up, person facing -y (default); hoigen = as stored")
+    p.add_argument("--workers", type=int, default=24)
+    p.add_argument("--limit", type=int, default=0, help="export only the first N usable clips (0 = all)")
+    p.add_argument("--only", nargs="*", default=None, help="folder names to export")
+    p.add_argument("--force", action="store_true", help="redo clips whose output exists")
+    return p.parse_args()
+
+
+# ------------------------------------------------------------------ geometry
+def rot4(axis, angles):
+    '''[T, 4, 4] rotations by `angles` about the unit `axis` (no translation).'''
+    from hoi_gen.assets.urdf import rodrigues
+    M = np.broadcast_to(np.eye(4), (len(angles), 4, 4)).copy()
+    M[:, :3, :3] = rodrigues(axis, angles)
+    return M
+
+
+def transform(T, pts):
+    return pts @ T[:3, :3].T + T[:3, 3]
+
+
+def fps(points, n, rng):
+    '''Indices of n points chosen by farthest-point sampling.'''
+    sel = np.empty(n, np.int64)
+    sel[0] = rng.integers(len(points))
+    d = ((points - points[sel[0]]) ** 2).sum(1)
+    for i in range(1, n):
+        sel[i] = int(d.argmax())
+        d = np.minimum(d, ((points - points[sel[i]]) ** 2).sum(1))
+    return sel
+
+
+def weld(verts, faces, tol=WELD_TOL):
+    '''Merge vertices closer than tol (flat-shaded meshes repeat a vertex per face) and drop collapsed faces.'''
+    _, first, inv = np.unique(np.round(verts / tol).astype(np.int64), axis=0, return_index=True, return_inverse=True)
+    f = inv.reshape(-1)[faces]
+    keep = (f[:, 0] != f[:, 1]) & (f[:, 1] != f[:, 2]) & (f[:, 0] != f[:, 2])
+    return verts[first], f[keep]
+
+
+def sample_mesh(verts, faces, n, seed):
+    '''n points spread evenly over the surface, and a triangle mesh whose vertices are exactly those points.
+
+    Points: an area-weighted random pool, then farthest-point sampling. Mesh: the surface is welded and subdivided
+    to edges under a quarter of the point spacing; each fine vertex takes the label of its geodesically nearest
+    point (multi-source Dijkstra over the fine mesh, so labels never jump across a thin wall); every fine triangle
+    whose corners carry three different labels gives the triangle between those three points (the dual of the
+    restricted Voronoi diagram, as in ACVD remeshing). Pieces too small to receive three points get no faces. When
+    that mesh covers the surface poorly (thin strips), a second one from Euclidean same-facing labels is tried and
+    the better one kept. Returns points [n, 3], faces [F, 3] and quality numbers.
+    '''
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import dijkstra
+    v, f = weld(verts, faces)
+    area = trimesh.Trimesh(v, f, process=False).area
+    spacing = np.sqrt(area / n)
+    v, f = trimesh.remesh.subdivide_to_size(v, f, max_edge=spacing / 4, max_iter=30)
+    v, f = weld(v, f)
+    fine = trimesh.Trimesh(v, f, process=False)
+    pool, pool_face = trimesh.sample.sample_surface(fine, max(30 * n, 30000), seed=seed)
+    sel = fps(np.asarray(pool, np.float64), n, np.random.default_rng(seed))
+    pts, pts_face = np.asarray(pool, np.float64)[sel], pool_face[sel]
+    nv = len(v)
+    e = fine.edges_unique
+    s_nodes = np.repeat(np.arange(n), 3) + nv
+    s_verts = f[pts_face].reshape(-1)
+    rows = np.concatenate([e[:, 0], s_nodes])
+    cols = np.concatenate([e[:, 1], s_verts])
+    w = np.concatenate([fine.edges_unique_length, np.linalg.norm(pts.repeat(3, 0) - v[s_verts], axis=1)]) + 1e-12
+    graph = coo_matrix((w, (rows, cols)), shape=(nv + n, nv + n)).tocsr()
+    _, _, src = dijkstra(graph, directed=False, indices=np.arange(nv, nv + n), min_only=True,
+                         return_predecessors=True)
+    probe = np.asarray(pool, np.float64)[np.random.default_rng(seed + 1).choice(len(pool), min(20000, len(pool)), replace=False)]
+
+    def mesh_from(label):
+        L = label[f]
+        ok = (L >= 0).all(1) & (L[:, 0] != L[:, 1]) & (L[:, 1] != L[:, 2]) & (L[:, 0] != L[:, 2])
+        tri = L[ok]
+        _, first = np.unique(np.sort(tri, 1), axis=0, return_index=True)
+        faces_ = tri[np.sort(first)]
+        if len(faces_):  # quality: distance from the original surface to the new mesh
+            _, dist, _ = trimesh.proximity.closest_point(trimesh.Trimesh(pts, faces_, process=False), probe)
+        else:
+            dist = np.full(len(probe), np.inf)
+        return faces_, {"faces": int(len(faces_)), "points_without_faces": int(n - len(np.unique(faces_))),
+                        "surface_to_mesh_mean_mm": float(1000 * dist.mean()),
+                        "surface_to_mesh_p99_mm": float(1000 * np.percentile(dist, 99)),
+                        "surface_to_mesh_max_mm": float(1000 * dist.max())}
+
+    out_faces, q = mesh_from(np.where(src[:nv] >= nv, src[:nv] - nv, -1))
+    q["labels"] = "geodesic"
+    if q["surface_to_mesh_p99_mm"] > 1000 * spacing or q["points_without_faces"] > 0.01 * n:
+        # Strips narrower than the point spacing (frames, rims, strings) get no faces from geodesic labels: across
+        # such a strip the regions are slabs and no fine triangle meets three of them. Euclidean labels, among the
+        # points whose surface faces the same way (so the two sides of a thin wall stay apart), merge features
+        # closer than the spacing into one band instead. Keep whichever mesh covers the original surface better.
+        from scipy.spatial import cKDTree
+        k = min(16, n)
+        _, idx = cKDTree(pts).query(v, k=k)
+        idx = idx.reshape(len(v), k)
+        facing = (fine.vertex_normals[:, None, :] * fine.face_normals[pts_face][idx]).sum(-1) > 0
+        pick = np.where(facing.any(1), facing.argmax(1), 0)
+        alt_faces, alt_q = mesh_from(idx[np.arange(len(v)), pick])
+        alt_q["labels"] = "euclidean, same facing"
+        if alt_q["surface_to_mesh_p99_mm"] < q["surface_to_mesh_p99_mm"]:
+            out_faces, q = alt_faces, alt_q
+    q.update(spacing_mm=1000 * spacing, fine_faces=int(len(f)))
+    return pts, out_faces, q
+
+
+def bimart_pose(verts, parts, state):
+    '''utils/data_util.object_verts_to_world_batch, vectorised: state [T, 7] in metres -> [T, V, 3].'''
+    out = np.empty((len(state),) + verts.shape)
+    for t, s in enumerate(state):
+        v = verts.copy()
+        v[parts == 0] = v[parts == 0] @ R.from_rotvec((0, 0, -s[0])).as_matrix().T
+        out[t] = v @ R.from_rotvec(s[1:4]).as_matrix().T + s[4:7]
+    return out
+
+
+class _PortablePickler(pickle.Pickler):
+    '''Pickles numpy arrays as np.array(list, dtype) so numpy 1.x can load what numpy 2 wrote (np.save pickles
+    arrays through numpy._core, which numpy 1.23 in bimart_env does not have). float32 round-trips exactly.'''
+
+    def reducer_override(self, obj):
+        if isinstance(obj, np.ndarray):
+            if obj.dtype == object:
+                return np.array, ((obj.item() if obj.ndim == 0 else obj.tolist()), "O")
+            return np.array, (obj.tolist(), obj.dtype.str)
+        if isinstance(obj, np.generic):
+            raise TypeError("numpy scalar %r in a pickled .npy: use a Python number" % obj)
+        return NotImplemented
+
+
+def save_dict_npy(path, d):
+    '''np.save(path, d) as ARCTIC's *.mano.npy (a pickled 0-d object array), readable by numpy 1.x and 2.x.'''
+    with open(path, "wb") as f:
+        np.lib.format.write_array_header_1_0(f, {"descr": "|O", "fortran_order": False, "shape": ()})
+        _PortablePickler(f, protocol=3).dump(np.array(d, dtype=object))
+
+
+# ------------------------------------------------------------------- one clip
+_MANO = {}
+
+
+def mano_parts(side):
+    '''(hands_mean, layer, model arrays) of one MANO hand.'''
+    from hoi_gen.io.mano import load_mano, mano_layer
+    if side not in _MANO:
+        m = load_mano(side)
+        _MANO[side] = (m["hands_mean"].astype(np.float64), mano_layer(side), m)
+    return _MANO[side]
+
+
+def rotate_mano(A, global_orient, transl, betas, model):
+    '''MANO parameters of the same hand after the world rotation A (3x3, about the world origin).
+
+    MANO turns the hand about its root joint J0 (fixed by the shape) and then adds transl: v = R (u - J0) + J0 + t.
+    So A v = (A R) (u - J0) + J0 + (A (J0 + t) - J0), as in utils/mano_utils.transform_mano_parameters_tensordict.
+    '''
+    v_shaped = model["v_template"] + np.einsum("vck,k->vc", model["shapedirs"][:, :, :len(betas)], betas)
+    j0 = np.asarray(model["J_regressor"])[0] @ v_shaped
+    rot = R.from_matrix(A @ R.from_rotvec(global_orient).as_matrix()).as_rotvec()
+    return rot, (j0 + transl) @ A.T - j0
+
+
+def quick_usable(npz_path):
+    '''Cheap pre-filter on qpos alone (no URDF): exactly one joint moves.'''
+    z = np.load(npz_path, allow_pickle=True)
+    q = z["object_qpos"].astype(np.float64)  # as export_clip, so both count the same joints
+    if q.size == 0:
+        return False
+    return int(((q.max(0) - q.min(0)) > MOVE_TOL).sum()) == 1
+
+
+def export_clip(npz_path, out_dir, num_points, margin, force, world="arctic"):
+    from hoi_gen.assets.urdf import load_object
+    from hoi_gen.io.mano import mano_forward
+
+    folder = os.path.basename(os.path.dirname(npz_path))
+    motion = hu.motion_name(os.path.basename(npz_path)[:-len("_mano.npz")])
+    source = folder.split("__")[0]
+    key = hu.object_key(folder)
+    seq = "%s_%s" % (key, motion)
+    row = {"folder": folder, "key": key, "seq": seq, "subject": source, "source_npz": npz_path, "world": world}
+
+    def skip(reason):
+        row["skip"] = reason
+        return row
+
+    seq_dir = os.path.join(out_dir, "raw_seqs", source)
+    tmpl_dir = os.path.join(out_dir, "meta", "object_vtemplates", key)
+    done = os.path.join(tmpl_dir, "info.json")
+    if os.path.exists(done) and not force:
+        with open(done) as f:
+            return json.load(f)["clip"]
+
+    z = np.load(npz_path, allow_pickle=True)
+    qpos = z["object_qpos"].astype(np.float64)
+    names = [str(n) for n in z["object_joint_names"]]
+    moving = np.where((qpos.max(0) - qpos.min(0)) > MOVE_TOL)[0] if qpos.size else []
+    if len(moving) != 1:
+        return skip("%d moving joints" % len(moving))
+    ji = int(moving[0])
+    obj = load_object(str(z["object_urdf"]))
+    if obj.joint_names != names:
+        return skip("joint names differ from the URDF")
+    joint = obj.joint(names[ji])
+    row.update(joint=joint.name, joint_type=joint.type)
+    if joint.type not in ("revolute", "continuous"):
+        return skip("the moving joint is %s" % joint.type)
+
+    hand_state = np.asarray(z["hand_state"])
+    crop = hu.crop_range(hand_state, margin)
+    if crop is None:
+        return skip("no hand is ever attached")
+    lo, hi = crop
+    hs = hand_state[lo:hi + 1].astype(np.int8)
+    if not hu.window_starts(hs):
+        return skip("no window with a hand attached in at least half of its frames")
+
+    # world poses in the output world frame (A4), and link poses in the base (root link) frame
+    A4 = np.eye(4)
+    A4[:3, :3] = WORLDS[world]
+    base = A4 @ z["object_base_pose"].astype(np.float64)
+    links = [str(n) for n in z["object_link_names"]]
+    LP = A4 @ z["object_link_poses"].astype(np.float64)
+    inv_base = np.linalg.inv(base)
+    P = {ln: inv_base @ LP[:, i] for i, ln in enumerate(links)}
+    if obj.root not in P or np.abs(P[obj.root] - np.eye(4)).max() > RIGID_TOL:
+        return skip("root link pose differs from object_base_pose")
+    child = joint.child
+    moving_links = set(obj.descendants(child))
+    axis = joint.axis / np.linalg.norm(joint.axis)
+    q = qpos[:, ji]
+    PC = P[child]
+    rigid_err = np.abs(PC[0] @ rot4(axis, q - q[0]) - PC).max()  # the child turns about its joint axis by qpos
+    for ln in obj.link_meshes:
+        if ln not in P:
+            return skip("link %s has no stored pose" % ln)
+        rel = np.linalg.inv(PC) @ P[ln] if ln in moving_links else P[ln]
+        rigid_err = max(rigid_err, np.abs(rel - rel[0]).max())
+    row["rigid_err"] = float(rigid_err)
+    if rigid_err > RIGID_TOL:
+        return skip("links do not move as one hinge (err %.2e)" % rigid_err)
+
+    # template frame: origin on the hinge, z = -axis (BimArt turns the top part by R_z(-angle))
+    p = PC[0][:3, 3].copy()
+    z_ax = -(PC[0][:3, :3] @ axis)
+    z_ax /= np.linalg.norm(z_ax)
+    e = np.eye(3)[0] if abs(z_ax[0]) < 0.9 else np.eye(3)[1]
+    x_ax = e - e.dot(z_ax) * z_ax
+    x_ax /= np.linalg.norm(x_ax)
+    RM = np.stack([x_ax, np.cross(z_ax, x_ax), z_ax], 1)  # columns: template axes in the base frame
+    q_ref = float(obj.zero_qpos()[ji])
+    PC_ref = PC[0] @ rot4(axis, np.array([q_ref - q[0]]))[0]
+
+    verts, faces, parts, nv = [], [], [], 0
+    for ln, mesh in obj.link_meshes.items():
+        T_l = PC_ref @ np.linalg.inv(PC[0]) @ P[ln][0] if ln in moving_links else P[ln][0]
+        v = (transform(T_l, np.asarray(mesh.vertices, np.float64)) - p) @ RM
+        verts.append(v)
+        faces.append(np.asarray(mesh.faces, np.int64) + nv)
+        parts.append(np.full(len(v), 0 if ln in moving_links else 1, np.int64))
+        nv += len(v)
+    if not verts:
+        return skip("no geometry")
+    mverts, mfaces, mparts = np.concatenate(verts), np.concatenate(faces), np.concatenate(parts)
+    tri = trimesh.Trimesh(mverts, mfaces, process=False)
+    face_part = mparts[mfaces[:, 0]]
+    areas = np.array([tri.area_faces[face_part == k].sum() for k in (0, 1)])
+    row["part_area_m2"] = areas.round(6).tolist()
+    if (areas <= 0).any():
+        return skip("the %s part has no surface" % ("moving" if areas[0] <= 0 else "static"))
+
+    # the template: surface samples (at least MIN_PART per part) and a mesh on them, part by part
+    n0 = int(np.clip(round(num_points * areas[0] / areas.sum()), MIN_PART, num_points - MIN_PART))
+    seed = zlib.crc32(key.encode())
+    samples, sparts, sfaces, quality, offset = [], [], [], [], 0
+    for k, n in ((0, n0), (1, num_points - n0)):
+        sel = face_part == k
+        used = np.unique(mfaces[sel])
+        remap = np.full(len(mverts), -1, np.int64)
+        remap[used] = np.arange(len(used))
+        pts, fcs, q_info = sample_mesh(mverts[used], remap[mfaces[sel]], n, seed + k)
+        samples.append(pts)
+        sfaces.append(fcs + offset)
+        sparts.append(np.full(n, k, np.int64))
+        quality.append(q_info)
+        offset += n
+    tverts, tfaces, tparts = np.concatenate(samples), np.concatenate(sfaces), np.concatenate(sparts)
+    N = num_points
+    row["template_mesh"] = {k: [qi[k] for qi in quality] for k in quality[0]}
+
+    # object state per frame: [angle, rotvec, translation in mm]
+    RWB, tWB = base[:, :3, :3], base[:, :3, 3]
+    Rg = RWB @ RM
+    tg = RWB @ p + tWB
+    state = np.concatenate([(q - q_ref)[:, None], R.from_matrix(Rg).as_rotvec(), tg * 1000.0], 1).astype(np.float32)
+
+    # check: BimArt's posing of the template from the float32 state (as BimArt reads it) vs the link poses
+    st = state[lo:hi + 1].copy()
+    st[:, 4:] /= 1000
+    pts_B_ref = tverts[:N] @ RM.T + p  # template points at q_ref, base frame
+    mov = tparts[:N] == 0
+    direct = np.empty((hi - lo + 1, N, 3))
+    for i, t in enumerate(range(lo, hi + 1)):
+        pB = pts_B_ref.copy()
+        pB[mov] = transform(PC[t] @ np.linalg.inv(PC_ref), pB[mov])
+        direct[i] = transform(base[t], pB)
+    pose_err = float(np.abs(bimart_pose(tverts[:N], tparts[:N], st.astype(np.float64)) - direct).max())
+    row["pose_err_m"] = pose_err
+    if pose_err > POSE_TOL:
+        return skip("template + state do not reproduce the object (err %.2e m)" % pose_err)
+
+    # hands: ARCTIC's mano dict (relative hand pose), cropped
+    check_frames = np.array([0, (hi - lo) // 2, hi - lo])
+    mano, ref_hands = {}, {}
+    for side in ("left", "right"):
+        hands_mean, layer, model = mano_parts(side)
+        go = z[side + "_global_orient"].astype(np.float64)
+        hp = z[side + "_hand_pose"].astype(np.float64)
+        tr = z[side + "_transl"].astype(np.float64)
+        betas = z[side + "_betas"].astype(np.float64)
+        fit = z[side + "_fit_mm"].astype(np.float64)
+        go_w, tr_w = rotate_mano(A4[:3, :3], go, tr, betas, model)
+        sl = slice(lo, hi + 1)
+        mano[side] = {"rot": go_w[sl].astype(np.float32), "pose": (hp - hands_mean)[sl].astype(np.float32),
+                      "trans": tr_w[sl].astype(np.float32), "shape": betas.astype(np.float32),
+                      "fitting_err": fit[sl, 0] / 1000.0}  # hoi_gen's SMPL-X -> MANO paired-vertex mean, m
+        f = check_frames + lo
+        # reference: hoi_gen's own hand, rotated as a point set (features.py compares BimArt's layer against it)
+        ref_hands[side] = mano_forward(layer, go[f], hp[f], tr[f], betas).vertices.detach().numpy() @ A4[:3, :3].T
+
+    os.makedirs(seq_dir, exist_ok=True)
+    os.makedirs(tmpl_dir, exist_ok=True)
+    stem = os.path.join(seq_dir, seq)
+    np.save(stem + ".object.npy", state[lo:hi + 1])
+    save_dict_npy(stem + ".mano.npy", mano)
+    np.save(stem + ".hand_state.npy", hs)
+    np.savez(stem + ".check.npz", frames=check_frames, obj_points_world=direct[check_frames],
+             left_verts=ref_hands["left"], right_verts=ref_hands["right"])
+    np.savez(os.path.join(tmpl_dir, "template.npz"), verts=tverts, faces=tfaces, parts=tparts,
+             num_feature_verts=np.int64(N), mesh_verts=mverts, mesh_faces=mfaces, mesh_parts=mparts)
+    train_windows = hu.window_starts(hs)
+    row.update(
+        T=int(len(hand_state)), frame_lo=lo, frame_hi=hi, saved_frames=int(hi - lo + 1),
+        first_hold=int(np.where(hu.held_mask(hand_state))[0][0]), last_hold=int(np.where(hu.held_mask(hand_state))[0][-1]),
+        train_windows=len(train_windows), test_windows=len(hu.non_overlapping(train_windows)),
+        num_feature_verts=N, part_points=[n0, N - n0], mesh_verts=int(len(mverts)), mesh_faces=int(len(mfaces)),
+        q_ref=q_ref, angle_range=[float((q - q_ref).min()), float((q - q_ref).max())])
+    info = {"clip": row, "urdf": str(z["object_urdf"]),
+            "world": {"arctic": "ARCTIC's: z up, person facing -y (hoi_gen's world turned +90 deg about x)",
+                      "hoigen": "hoi_gen's: y up, person facing +z"}[world],
+            "hinge_point_base": p.tolist(),
+            "template_axes_base": RM.tolist(), "joint_axis_child": axis.tolist(),
+            "geometry": "hoi_gen.assets.urdf.load_object (collision meshes, else visual)",
+            "template": "verts = N surface samples (part 0 then part 1), faces = a mesh on them (export.sample_mesh); "
+                        "mesh_* = the original geometry in the template frame; part 0 = moving (top), "
+                        "1 = static (bottom); metres"}
+    with open(done, "w") as f:
+        json.dump(info, f, indent=1)
+    return row
+
+
+def job(a):
+    t0 = time.time()
+    try:
+        row = export_clip(*a)
+    except Exception as e:  # keep going; the row says why
+        row = {"source_npz": a[0], "skip": "error: %r" % e, "traceback": traceback.format_exc()}
+    row["seconds"] = round(time.time() - t0, 1)
+    return row
+
+
+def init_worker():
+    import torch
+    torch.set_num_threads(1)
+
+
+def main():
+    args = parse_args()
+    files = sorted(glob.glob(os.path.join(args.mano_dir, "*", "*_mano.npz")))
+    if args.only:
+        files = [f for f in files if os.path.basename(os.path.dirname(f)) in set(args.only)]
+    keys = [hu.object_key(os.path.basename(os.path.dirname(f))) for f in files]
+    assert len(set(keys)) == len(keys), "object keys collide"
+    with Pool(args.workers) as pool:
+        ok = pool.map(quick_usable, files, chunksize=16)
+    cand = [f for f, k in zip(files, ok) if k]
+    print("%d motions, %d with exactly one moving joint" % (len(files), len(cand)), flush=True)
+    if args.limit:
+        cand = cand[:args.limit]
+    os.makedirs(args.out, exist_ok=True)
+    rows = []
+    with Pool(args.workers, initializer=init_worker) as pool:
+        for i, row in enumerate(pool.imap_unordered(job, [(f, args.out, args.num_points, args.margin, args.force, args.world)
+                                                         for f in cand])):
+            rows.append(row)
+            if (i + 1) % 50 == 0 or i + 1 == len(cand):
+                print("%d / %d (%d exported)" % (i + 1, len(cand), sum("skip" not in r for r in rows)), flush=True)
+    rows.sort(key=lambda r: r.get("source_npz", ""))
+    kept = [r for r in rows if "skip" not in r]
+    with open(os.path.join(args.out, "clips.jsonl"), "w") as f:
+        for r in kept:
+            f.write(json.dumps(r) + "\n")
+    with open(os.path.join(args.out, "skipped.jsonl"), "w") as f:
+        for r in rows:
+            if "skip" in r:
+                f.write(json.dumps(r) + "\n")
+    reasons = {}
+    for r in rows:
+        if "skip" in r:
+            k = r["skip"].split(" (err")[0] if not r["skip"].startswith("error") else "error"
+            reasons[k] = reasons.get(k, 0) + 1
+    print("exported %d clips; skipped %d: %s" % (len(kept), len(rows) - len(kept), reasons))
+    if kept:
+        print("pose err max %.2e m, rigid err max %.2e" % (max(r["pose_err_m"] for r in kept),
+                                                          max(r["rigid_err"] for r in kept)))
+
+
+if __name__ == "__main__":
+    main()

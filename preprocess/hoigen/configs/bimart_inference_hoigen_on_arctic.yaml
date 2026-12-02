@@ -1,0 +1,10 @@
+# BimArt inference on ARCTIC's test set with the models trained on hoi_gen. Everything is BimArt's
+# config_files/bimart_inference.yaml (ARCTIC test data, mesh dict, windows) except the models and their stats:
+# both models are tested with the hoi_gen stats they were trained with. Run BimArt's script directly:
+#   python inference/bimart_inference.py --config_file preprocess/hoigen/configs/bimart_inference_hoigen_on_arctic.yaml
+inherit: config_files/bimart_inference.yaml
+exp_name: motion_model_hoigen
+data:
+  stat_dict_path: data/hoigen_processed_data/motion_norm_stats.pkl
+test:
+  contact_config_file: preprocess/hoigen/configs/contact_inference_hoigen_on_arctic.yaml

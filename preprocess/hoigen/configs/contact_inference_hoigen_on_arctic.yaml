@@ -1,0 +1,7 @@
+# The contact prior trained on hoi_gen, at inference on ARCTIC's test set (as config_files/contact_inference.yaml).
+# Keeps the stats it was trained with (train_contact_hoigen.yaml: data/hoigen_processed_data/contact_norm_stats.pkl).
+inherit: preprocess/hoigen/configs/train_contact_hoigen.yaml
+exp_name: contact_model_hoigen
+num_epochs: 0
+load_pretrained: true
+pretrained_model_path: model_final.pth

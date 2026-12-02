@@ -1,0 +1,7 @@
+# BimArt's motion model on the converted hoi_gen data (preprocess/hoigen). Run through run_bimart.py.
+inherit: config_files/train_motion_config.yaml
+exp_name: motion_model_hoigen
+data:
+  base_dir: data/hoigen_processed_data
+  stat_dict_path: data/hoigen_processed_data/motion_norm_stats.pkl
+  max_no_hand_frac: 0.5  # drop windows where more than half of the frames have no hand attached

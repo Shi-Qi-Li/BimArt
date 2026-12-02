@@ -1,0 +1,5 @@
+# BimArt's contact prior on the converted hoi_gen data (preprocess/hoigen). Run through run_bimart.py.
+inherit: config_files/train_contact_config.yaml
+exp_name: contact_model_hoigen
+base_dir: data/hoigen_processed_data
+stat_dict_path: data/hoigen_processed_data/contact_norm_stats.pkl
