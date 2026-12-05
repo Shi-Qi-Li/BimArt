@@ -60,11 +60,26 @@ template and states must rebuild the object at every kept frame (to 1e-4 m; in p
 
 ## How a clip is converted
 
-**Object frame and state.** The template frame has its origin on the hinge and its z axis along minus the joint
-axis, so BimArt's angle is `qpos - q_ref` (`q_ref` = the joint's zero, clipped to its limits; the template shows the
-object at `q_ref`). Part 0 (top) is the moving joint's child and everything below it; part 1 (bottom) is every other
-link. The global rotation and translation are the base link's world pose composed with the template frame. The
-base may move (lifted objects). Metres.
+**Object frame and state.** The template frame has its origin on the hinge and its z axis along the hinge
+(BimArt turns the top part about the template's z axis). Part 0 (top) is the moving joint's child and everything
+below it; part 1 (bottom) is every other link. The global rotation and translation are the base link's world pose
+composed with the template frame. The base may move (lifted objects). Metres.
+
+**Template orientation** (`--template_frame`, `export.template_frame`). BimArt's models read the object's shape and
+contacts in the template frame, so the way an object sits in it must look the same in hoi_gen as in ARCTIC.
+ARCTIC's templates (measured on its 11 objects at rest) follow three conventions, which the default
+`arctic_random` borrows, using hoi_gen's world (up, the person's side) and each clip's own motion:
+* vertical hinges (within 45 deg of up) point up (ARCTIC: 3 of 3);
+* other hinges are signed so that a positive angle opens the part (ARCTIC: 7 of 8), opening meaning away from the
+  joint limit the clip starts nearest to; joints without limits point to the person's right;
+* angle 0 is that closed pose (the template shows the object closed).
+
+The fourth degree of freedom, how the object is turned about its hinge, ARCTIC fixes differently for each object
+(up is -y for its laptop, +x for its mixer, +y for its notebook, ...). So `arctic_random` turns each hoi_gen object by
+a random angle about the hinge (fixed per object), and the models learn every turn; gravity stays known through
+the global rotation input. `urdf` is the earlier rule (z = minus the URDF joint axis, x from the URDF base frame,
+whose up axis varies by source: z for 882 clips, y for 534); it reproduces the first converted data exactly.
+Neither changes the angle's role: BimArt only uses it to pose the template, never as a model input.
 
 **World frame.** BimArt reads the object's world rotation and translation, so training data must share the world
 frame of the test data. ARCTIC's world is z up with the subject facing -y (the SMPL-X body axes in its raw_seqs);
