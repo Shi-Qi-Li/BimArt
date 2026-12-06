@@ -48,7 +48,7 @@ def main():
     noise_scheduler = model_util.createScheduler(cfg)
     lr_scheduler = model_util.create_lr_scheduler(optimizer, 
                                                   cfg["train"]["warmup_steps"], 
-                                                  len(train_dataset), 
+                                                  len(train_dataloader),
                                                   cfg["train"]["num_epochs"])
 
     if cfg["train"]["load_pretrained"]:
