@@ -11,7 +11,17 @@ and dataset/contact_data.ObjectContactData that change only three things:
 Feature assembly (subsample, contact and global-state features) is BimArt's own, inherited unchanged.
 install() swaps these classes into BimArt's modules so its unmodified train / inference scripts use them
 (run_bimart.py does this).
+
+ARCTIC in the gravity template frame (arctic_frame.py output, e.g. data/arctic_processed_data_gravity) needs one
+change only: the mesh dict, which BimArt loads from assets/, comes from <base_dir> (ArcticFrameMotionDataset,
+ArcticFrameContactData; install_arctic() swaps them in). Files, split and windows stay BimArt's own.
+
+hoi_gen + ARCTIC together (MixedMotionDataset, MixedContactData; install_mixed() swaps them in): one dataset made
+of the two above, each with its own files, windows and mesh dict, concatenated (natural mix: every window of both,
+once). The hoi_gen part comes from the config's base dir, the ARCTIC part (gravity frame, BimArt's own split and
+windows) from arctic_base_dir (motion config: data.arctic_base_dir; contact config: arctic_base_dir).
 '''
+import copy
 import os
 import sys
 
@@ -102,3 +112,97 @@ def install():
     motion_data.MotionDataset = HoiGenMotionDataset
     contact_data.ObjectContactData = HoiGenContactData
     contact_prior_util.ObjectContactData = HoiGenContactData
+
+
+class ArcticFrameMotionDataset(motion_data.MotionDataset):
+    '''BimArt's MotionDataset on re-framed ARCTIC data (arctic_frame.py): the mesh dict comes from <base_dir>.'''
+
+    def get_train_test_split(self):
+        super().get_train_test_split()
+        self.mesh_dict = load_mesh_dict(self.base_dir)
+
+
+class ArcticFrameContactData(contact_data.ObjectContactData):
+    '''BimArt's ObjectContactData on re-framed ARCTIC data (arctic_frame.py): the mesh dict comes from <base_dir>.'''
+
+    def __get_file_paths__(self):
+        super().__get_file_paths__()
+        self.mesh_dict = load_mesh_dict(self.base_dir)  # the base __init__ loaded assets/' before calling this
+
+
+def install_arctic():
+    '''As install(), for ARCTIC data re-framed by arctic_frame.py.'''
+    from contact_prior import contact_prior_util
+    motion_data.MotionDataset = ArcticFrameMotionDataset
+    contact_data.ObjectContactData = ArcticFrameContactData
+    contact_prior_util.ObjectContactData = ArcticFrameContactData
+
+
+
+def _merge(parts, names):
+    '''Concatenate datasets built by BimArt's classes: their per-sequence data lists and window indices (file_idx
+    shifted), mesh dicts (keys must not collide) and category lists. Returns (lists by attribute, indices, mesh
+    dict, categories, windows per part).'''
+    lists = {n: [] for n in names}
+    indices, mesh, cats, counts = [], {}, [], []
+    for d in parts:
+        off = len(lists[names[0]])  # sequences of the parts before this one
+        for n in names:
+            lists[n] += getattr(d, n)
+        indices += [dict(ix, file_idx=ix["file_idx"] + off) for ix in d.indices]
+        clash = set(mesh) & set(d.mesh_dict)
+        assert not clash, "mesh dict keys in both parts: %s" % sorted(clash)[:5]
+        mesh.update(d.mesh_dict)
+        cats += list(d.category_list)
+        counts.append(len(d.indices))
+    return lists, indices, mesh, cats, counts
+
+
+class MixedMotionDataset(motion_data.MotionDataset):
+    '''hoi_gen (cfg data.base_dir) + ARCTIC in the gravity frame (cfg data.arctic_base_dir), natural mix.'''
+
+    def __init__(self, cfg, split, return_aux_info=True):
+        cfg_a = copy.deepcopy(cfg)
+        cfg_a["data"]["base_dir"] = cfg["data"]["arctic_base_dir"]
+        parts = [HoiGenMotionDataset(cfg, split, return_aux_info), ArcticFrameMotionDataset(cfg_a, split, return_aux_info)]
+        self.__dict__.update(parts[0].__dict__)  # cfg, horizon, hand indices, MANO layer, ... (same for both parts)
+        lists, self.indices, self.mesh_dict, self.category_list, counts = _merge(
+            parts, ["process_data_all", "obj_process_data_all"])
+        self.process_data_all, self.obj_process_data_all = lists["process_data_all"], lists["obj_process_data_all"]
+        self.data_files = {s: {k: parts[0].data_files[s][k] + parts[1].data_files[s][k] for k in parts[0].data_files[s]}
+                           for s in parts[0].data_files}
+        self.mix = {"hoi_gen": counts[0], "arctic": counts[1]}
+        if split == "train":
+            np.random.shuffle(self.indices)
+        print("mixed %s: hoi_gen %d + ARCTIC %d windows (%d sequences)"
+              % (split, counts[0], counts[1], len(self.process_data_all)))
+
+
+class MixedContactData(contact_data.ObjectContactData):
+    '''hoi_gen (base_dir) + ARCTIC in the gravity frame (arctic_base_dir, set from the config by install_mixed(),
+    since BimArt's contact_prior_util.load_contact_dataset passes only base_dir), natural mix.'''
+    arctic_base_dir = None
+
+    def __init__(self, split="train", base_dir="data/hoigen_processed_data", end_frame=None, pred_horizon=64,
+                 base_frame=100, return_aux_info=False):
+        assert self.arctic_base_dir, "MixedContactData.arctic_base_dir is not set (run through install_mixed())"
+        parts = [HoiGenContactData(split, base_dir, end_frame, pred_horizon, base_frame, return_aux_info),
+                 ArcticFrameContactData(split, self.arctic_base_dir, end_frame, pred_horizon, base_frame, return_aux_info)]
+        self.__dict__.update(parts[0].__dict__)
+        lists, self.indices, self.mesh_dict, self.category_list, counts = _merge(parts, ["process_data_all"])
+        self.process_data_all = lists["process_data_all"]
+        self.data_files = {s: {"process_files": parts[0].data_files[s]["process_files"] + parts[1].data_files[s]["process_files"]}
+                           for s in parts[0].data_files}
+        self.mix = {"hoi_gen": counts[0], "arctic": counts[1]}
+        np.random.shuffle(self.indices)
+        print("mixed contact %s: hoi_gen %d + ARCTIC %d windows (%d sequences)"
+              % (split, counts[0], counts[1], len(self.process_data_all)))
+
+
+def install_mixed(cfg):
+    '''As install(), for hoi_gen + ARCTIC training. cfg: the training config (its arctic_base_dir).'''
+    from contact_prior import contact_prior_util
+    MixedContactData.arctic_base_dir = cfg.get("arctic_base_dir") or cfg.get("data", {}).get("arctic_base_dir")
+    motion_data.MotionDataset = MixedMotionDataset
+    contact_data.ObjectContactData = MixedContactData
+    contact_prior_util.ObjectContactData = MixedContactData

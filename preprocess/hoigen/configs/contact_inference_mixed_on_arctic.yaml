@@ -1,0 +1,4 @@
+# The contact prior trained on hoi_gen + ARCTIC, at inference on ARCTIC's test set (gravity frame), with its stats.
+inherit: preprocess/hoigen/configs/contact_inference_hoigen_on_arctic_gravity.yaml
+exp_name: contact_model_mixed
+stat_dict_path: data/hoigen_arctic_mixed/contact_norm_stats.pkl

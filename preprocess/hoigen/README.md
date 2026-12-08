@@ -8,11 +8,12 @@ under `data/`.
 | --- | --- | --- |
 | `export.py` | `art` | usable clips -> ARCTIC's raw layout (`data/hoigen_raw`), using hoi_gen's URDF loader and MANO model |
 | `features.py` | `bimart_env` | BimArt's hand/object features (`data/hoigen_processed_data`), mesh dict, sequence list |
-| `stats.py` | `bimart_env` | normalization statistics in BimArt's two `.pkl` formats |
-| `data.py` | `bimart_env` | BimArt's two datasets, subclassed: hoi_gen file list, mesh dict, windows from the hold span |
-| `run_bimart.py` | `bimart_env` | runs BimArt's unmodified training scripts with those datasets |
-| `check.py` | `bimart_env` | checks: ARCTIC reproduction, windows, sample formats, mesh dict, contact sanity |
-| `hoigen_utils.py` | both | names, the crop, the window rule |
+| `stats.py` | `bimart_env` | normalization statistics in BimArt's two `.pkl` formats (hoi_gen, or hoi_gen + ARCTIC train) |
+| `arctic_frame.py` | `bimart_env` | ARCTIC re-framed with the same template rule (`data/arctic_processed_data_gravity`) |
+| `data.py` | `bimart_env` | BimArt's two datasets, subclassed: hoi_gen file list, mesh dict, windows from the hold span; for re-framed ARCTIC, its mesh dict; hoi_gen + ARCTIC mixed |
+| `run_bimart.py` | `bimart_env` | runs BimArt's unmodified training / inference scripts with those datasets |
+| `check.py` | `bimart_env` | checks: ARCTIC reproduction, windows, sample formats, mesh dict, contact sanity, template frames |
+| `hoigen_utils.py` | both | names, the crop, the window rule, the template rule (`gravity_axes`) |
 | `configs/*.yaml` | | BimArt configs that inherit `config_files/*` and point at the hoi_gen data |
 
 ## Run
@@ -25,26 +26,59 @@ python preprocess/hoigen/export.py --workers 48             # 13 min on 48 cores
 conda activate bimart_env
 python preprocess/hoigen/features.py --workers 48           # 1.5 min; data/hoigen_processed_data (108 GB)
 python preprocess/hoigen/stats.py --workers 48              # 1 min; shared translation spread (see below)
+python preprocess/hoigen/arctic_frame.py --workers 24       # 2 min; ARCTIC in the same frame (56 GB), checked
 python preprocess/hoigen/check.py --arctic box/s01/box_grab_01 laptop/s10/laptop_use_01 \
-       --base_dir data/hoigen_processed_data                # all checks should PASS
+       --base_dir data/hoigen_processed_data --frames       # all checks should PASS
 
 # train BimArt's two models (GPU) with its own scripts:
 python preprocess/hoigen/run_bimart.py train_motion  --yaml_file preprocess/hoigen/configs/train_motion_hoigen.yaml
 python preprocess/hoigen/run_bimart.py train_contact --yaml_file preprocess/hoigen/configs/train_contact_hoigen.yaml
 ```
 
-The models land in `experiments/motion_model_hoigen` and `experiments/contact_model_hoigen`, next to BimArt's own.
-All hoi_gen sequences are training data; evaluate on ARCTIC's test set with BimArt's own scripts, run directly:
+The models land in `experiments/<exp_name>` next to BimArt's own (set `exp_name` in a config that inherits these).
+All hoi_gen sequences are training data; evaluate on ARCTIC's test set **in the same template frame** (models
+trained on gravity-frame data, the default since 2026-12-06):
 
 ```bash
-python inference/bimart_inference.py --config_file preprocess/hoigen/configs/bimart_inference_hoigen_on_arctic.yaml
-python quant_eval/bimart_metrics.py --experiment_dir experiments/motion_model_hoigen/ --npy_dir eval_output/test_inference
+python preprocess/hoigen/run_bimart.py infer_arctic \
+       --config_file preprocess/hoigen/configs/bimart_inference_hoigen_on_arctic_gravity.yaml
+python quant_eval/bimart_metrics.py --experiment_dir experiments/motion_model_hoigen_gravity/ --npy_dir eval_output/test_inference
 ```
 
-That config is BimArt's `config_files/bimart_inference.yaml` (ARCTIC test windows, mesh dict, guidance) with three
-changes: the hoi_gen-trained motion model, its stats (`data.stat_dict_path`), and the hoi_gen-trained contact
-model with its stats (`contact_inference_hoigen_on_arctic.yaml`). Each model is always run with the stats it was
-trained with; BimArt's ARCTIC-trained models keep `assets/*_norm_stats.pkl`.
+That config is BimArt's `config_files/bimart_inference.yaml` (ARCTIC test windows, guidance) with these changes:
+the hoi_gen-trained motion model and its stats (`data.stat_dict_path`), the hoi_gen-trained contact model with its
+stats (`contact_inference_hoigen_on_arctic_gravity.yaml`), and the re-framed ARCTIC data (`data.base_dir:
+data/arctic_processed_data_gravity`). `run_bimart.py infer_arctic` makes BimArt read that folder's mesh dict instead
+of `assets/`'s. BimArt's own split picks the same 278 test windows, and the outputs (object and hands in the world)
+are identical to the original frame's (checked: 2e-8 m object, 1.2e-7 m hands on a ketchup window), so the metrics
+are directly comparable. Each model is always run with the stats it was trained with; BimArt's ARCTIC-trained models
+keep `assets/*_norm_stats.pkl` and ARCTIC's own frame (`bimart_inference_hoigen_on_arctic.yaml` /
+BimArt's configs, run directly). To fine-tune on ARCTIC in the gravity frame, use `run_bimart.py
+train_motion_arctic` / `train_contact_arctic` with a config whose base dir is `data/arctic_processed_data_gravity`.
+
+## hoi_gen + ARCTIC (mixed training)
+
+Both datasets in the gravity frame, concatenated with the natural mix: every hoi_gen training window (292,548) and
+every window of ARCTIC's 257 training sequences by BimArt's own split and window rule (119,905), once each
+(`data.MixedMotionDataset` / `MixedContactData`: each part is built by its own class, the parts' sequences, windows
+and mesh dicts are then concatenated). ARCTIC's test sequences stay out, so its 278 test windows remain a test set.
+
+```bash
+python preprocess/hoigen/stats.py --workers 48 --arctic_dir data/arctic_processed_data_gravity \
+       --out_dir data/hoigen_arctic_mixed                    # 2 min; stats over all 412,453 mixed windows
+python preprocess/hoigen/check.py --mixed preprocess/hoigen/configs/train_contact_mixed.yaml \
+       preprocess/hoigen/configs/train_motion_mixed.yaml     # 3.5 min; all checks should PASS
+python preprocess/hoigen/run_bimart.py train_contact_mixed --yaml_file preprocess/hoigen/configs/train_contact_mixed.yaml
+python preprocess/hoigen/run_bimart.py train_motion_mixed  --yaml_file preprocess/hoigen/configs/train_motion_mixed.yaml
+python preprocess/hoigen/run_bimart.py infer_arctic --config_file preprocess/hoigen/configs/bimart_inference_mixed_on_arctic.yaml
+```
+
+The configs are BimArt's training configs plus the two data folders (`base_dir` for hoi_gen, `arctic_base_dir` for
+ARCTIC; under `data:` in the motion config) and the mixed stats. The mixed stats (2026-12-06) differ from hoi_gen's
+mainly in the object translation: per-axis std 34 / 33 / 46 mm, shared 38.2 mm (hoi_gen alone: 18.1 mm).
+`check.py --mixed` checks, for both models: the window counts of each part against its own rule, every window's
+sequence and object, three windows of each part equal to the same window built from its own data alone, equal
+formats across the parts, and DataLoader batches.
 
 ## Which clips
 
@@ -65,21 +99,30 @@ template and states must rebuild the object at every kept frame (to 1e-4 m; in p
 below it; part 1 (bottom) is every other link. The global rotation and translation are the base link's world pose
 composed with the template frame. The base may move (lifted objects). Metres.
 
-**Template orientation** (`--template_frame`, `export.template_frame`). BimArt's models read the object's shape and
-contacts in the template frame, so the way an object sits in it must look the same in hoi_gen as in ARCTIC.
-ARCTIC's templates (measured on its 11 objects at rest) follow three conventions, which the default
-`arctic_random` borrows, using hoi_gen's world (up, the person's side) and each clip's own motion:
-* vertical hinges (within 45 deg of up) point up (ARCTIC: 3 of 3);
-* other hinges are signed so that a positive angle opens the part (ARCTIC: 7 of 8), opening meaning away from the
-  joint limit the clip starts nearest to; joints without limits point to the person's right;
-* angle 0 is that closed pose (the template shows the object closed).
+**Template orientation** (`--template_frame`, `export.template_frame`). BimArt's models read the object's shape,
+contacts and hands in the template frame, so an object must sit in it the same way in hoi_gen as in ARCTIC. The
+default rule, `gravity`, fixes all three rotational degrees of freedom from the hinge and the world at rest:
+* z along the hinge. Vertical hinges (within 45 deg of up) point up; other hinges are signed so that a positive
+  angle opens the part, opening meaning away from the joint limit the clip starts nearest to; joints without limits
+  point to the person's right. Angle 0 is that closed pose.
+* the turn about the hinge (`hoigen_utils.gravity_axes`, with the base pose at the clip's first frame): horizontal
+  hinges get **y = world up**; vertical hinges, whose z is already up, get **x = toward the person**.
 
-The fourth degree of freedom, how the object is turned about its hinge, ARCTIC fixes differently for each object
-(up is -y for its laptop, +x for its mixer, +y for its notebook, ...). So `arctic_random` turns each hoi_gen object by
-a random angle about the hinge (fixed per object), and the models learn every turn; gravity stays known through
-the global rotation input. `urdf` is the earlier rule (z = minus the URDF joint axis, x from the URDF base frame,
-whose up axis varies by source: z for 882 clips, y for 534); it reproduces the first converted data exactly.
-Neither changes the angle's role: BimArt only uses it to pose the template, never as a model input.
+So every object's "up" (and, for vertical hinges, the person's side) is the same template direction, and
+`arctic_frame.py` re-frames ARCTIC by the same function (see below). In the data: hoi_gen 926 horizontal / 531
+vertical hinges, world up at rest exactly on +y / +z (p90 0 deg; up to 44 deg for the 8 hinges tilted within 15 deg
+of the 45 deg split); ARCTIC within 2 deg (phone 7 deg).
+
+Earlier rules, still available: `arctic_random` has the same z conventions but turns each object about its hinge by
+a random angle (fixed per object), so that the models would learn every turn. They did not: with one clip per
+object they memorised each object at its one turn (2026-12-06: on 110 training clips re-exported at a new turn,
+the motion model given GT contact went from 0.7 to 6.6 cm hand error, the contact model's IoU with GT from 0.28 to
+0.09), and transferred nothing to ARCTIC. `urdf` is the first rule (z = minus the URDF joint axis, x from the URDF
+base frame, whose up axis varies by source: z for 882 clips, y for 534). Both reproduce their old data exactly.
+No rule changes the world: object and hands in the world are identical under every rule (checked on all 1,457
+clips: original meshes posed 8.6e-8 m, MANO bit-identical). The template's 4,000 surface samples are drawn in the
+template frame, so for 22% of objects a different rule gives a different, equally even sampling of the same surface
+(float rounding in the area-weighted draw). BimArt uses the angle only to pose the template, never as a model input.
 
 **World frame.** BimArt reads the object's world rotation and translation, so training data must share the world
 frame of the test data. ARCTIC's world is z up with the subject facing -y (the SMPL-X body axes in its raw_seqs);
@@ -131,6 +174,27 @@ ARCTIC's test objects into inputs ~150 training stds away; shared, they stay at 
 and changes no other number. `norm_stats_info.json` records the choice and the per-axis values. Changing it means
 retraining: a model must be tested with the stats it was trained with.
 
+## ARCTIC in the same frame (`arctic_frame.py`)
+
+ARCTIC's templates also turn the top part about z through the origin, so re-framing ARCTIC is one rotation per
+object (`arctic_frames.json` has every number):
+* z sign: the 3 vertical hinges (espresso machine, microwave, scissors) already point up. Of the 8 horizontal ones,
+  ketchup and phone open with a negative angle (ARCTIC's sequences start closed: ketchup at 2.40 rad, phone at 2.87,
+  and the angle falls as they open), so their z flips and their angle is negated.
+* turn about z: `gravity_axes` with world up (+z) and the person's side (+y; object -> pelvis is +y in every
+  object's sequences) at each sequence's first frame, averaged per object. Up varies by at most 6 deg across an
+  object's sequences; the person's side by up to 25 / 57 / 78 deg for the espresso machine / microwave / scissors,
+  which ARCTIC places at varying turns.
+* new template coordinates `v' = M v`; per frame angle `sigma * angle`, rotation `Rg M^T`, translation, MANO,
+  points, faces, parts and scale unchanged.
+
+It writes all 301 sequences (so BimArt's own split picks the same 44 test sequences and 278 windows) with
+`features.features()`, plus the re-framed mesh dict, into `data/arctic_processed_data_gravity`. BimArt's
+`data/arctic_processed_data` and `assets/` are untouched. Checks on every sequence against BimArt's own ARCTIC
+features: posed object in the world 4e-8 m, contact distances 2.4e-7 m, object-frame hands equal to ARCTIC's turned
+by M 2.4e-7 m, world hands 2.4e-7 m, same keys. Under hoi_gen's gravity-frame stats, ARCTIC's test rotation input is
+closer to the training range than before (99th percentile |z| 3.9 / 2.4 / 2.4, was 4.5 / 4.8 / 2.4).
+
 ## Outputs
 
 ```
@@ -149,12 +213,22 @@ data/hoigen_processed_data/                     what BimArt's loaders read
   split.json, features_report.jsonl
   motion_norm_stats.pkl, contact_norm_stats.pkl           (stats.py; BimArt's format)
   norm_stats_info.json                                    how they were computed (shared translation spread or not)
+data/arctic_processed_data_gravity/             ARCTIC in the gravity frame (arctic_frame.py), BimArt's layout
+  <category>/<subject>/<sequence>_processed_{hand,obj}_features.npy
+  mesh_dict_unit_sphere_085_no_recenter.npy, arctic_frames.json, features_report.jsonl
 ```
 
 Names: `<key>` is the hoi_gen folder with every non-alphanumeric run replaced by `-` (BimArt takes the category
 from the first `_` token of a sequence name); `<sequence>` = `<key>_<motion name>`; `<source>` plays ARCTIC's
 subject. Both feature files also hold `hand_state` and `frame_offset` (hoi_gen frame number of saved frame 0);
 BimArt ignores extra keys.
+
+## The 2026-12-06 re-export (gravity frame)
+
+Same 1,457 clips and skips as below; 292,548 windows. All checks pass (object pose 1.4e-7 m, MANO 2.4e-7 m;
+`check.py --base_dir ... --frames`). Normalization stats: only the three rotation dimensions changed (translation
+and scale identical). The arctic_random data was moved to `data/hoigen_{raw,processed_data}_arctic_random_old`
+(its stats also in `data/hoigen_logs/old_stats_arctic_random/`).
 
 ## The 2026-12-01 run
 

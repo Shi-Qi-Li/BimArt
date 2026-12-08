@@ -1,0 +1,12 @@
+# BimArt inference on ARCTIC's test set in the gravity template frame (arctic_frame.py ->
+# data/arctic_processed_data_gravity), with models trained on hoi_gen data exported with the same rule
+# (export.py --template_frame gravity, the default). Same as bimart_inference_hoigen_on_arctic.yaml except the data
+# folder and the model names. Run through run_bimart.py, which makes BimArt read the re-framed mesh dict:
+#   python preprocess/hoigen/run_bimart.py infer_arctic --config_file preprocess/hoigen/configs/bimart_inference_hoigen_on_arctic_gravity.yaml
+# Outputs (object and hands in the world) are scored by BimArt's quant_eval/bimart_metrics.py as usual.
+inherit: preprocess/hoigen/configs/bimart_inference_hoigen_on_arctic.yaml
+exp_name: motion_model_hoigen_gravity
+data:
+  base_dir: data/arctic_processed_data_gravity
+test:
+  contact_config_file: preprocess/hoigen/configs/contact_inference_hoigen_on_arctic_gravity.yaml

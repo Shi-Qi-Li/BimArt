@@ -1,0 +1,4 @@
+# The contact prior trained on gravity-frame hoi_gen data, at inference on ARCTIC's test set in the same frame
+# (used by bimart_inference_hoigen_on_arctic_gravity.yaml). Keeps the stats it was trained with.
+inherit: preprocess/hoigen/configs/contact_inference_hoigen_on_arctic.yaml
+exp_name: contact_model_hoigen_gravity

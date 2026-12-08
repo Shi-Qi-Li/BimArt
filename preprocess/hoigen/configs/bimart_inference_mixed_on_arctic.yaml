@@ -1,0 +1,9 @@
+# BimArt inference on ARCTIC's test set (gravity frame) with the models trained on hoi_gen + ARCTIC
+# (train_*_mixed.yaml) and their stats. Run through run_bimart.py:
+#   python preprocess/hoigen/run_bimart.py infer_arctic --config_file preprocess/hoigen/configs/bimart_inference_mixed_on_arctic.yaml
+inherit: preprocess/hoigen/configs/bimart_inference_hoigen_on_arctic_gravity.yaml
+exp_name: motion_model_mixed
+data:
+  stat_dict_path: data/hoigen_arctic_mixed/motion_norm_stats.pkl
+test:
+  contact_config_file: preprocess/hoigen/configs/contact_inference_mixed_on_arctic.yaml

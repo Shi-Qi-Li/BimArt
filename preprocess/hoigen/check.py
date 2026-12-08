@@ -7,6 +7,10 @@ Checks for the hoi_gen -> BimArt conversion. Run in `bimart_env` from the BimArt
         the converted data: windows obey the crop and the no-hand rule, samples have the keys, shapes and dtypes
         of BimArt's ARCTIC samples, the mesh dict is consistent, and attached hands touch the object in the features
         (without a test split, the test-mode checks use train sequences)
+    python preprocess/hoigen/check.py --frames [--raw_dir data/hoigen_raw] [--arctic_dir data/arctic_processed_data_gravity]
+        the gravity template frame as the stored states show it: world up / the person's side at rest
+    python preprocess/hoigen/check.py --mixed preprocess/hoigen/configs/train_contact_mixed.yaml preprocess/hoigen/configs/train_motion_mixed.yaml
+        the hoi_gen + ARCTIC training datasets: window counts, merged mesh dict, samples equal to their parts' own
 '''
 import argparse
 import os
@@ -216,6 +220,139 @@ def hoigen(base_dir, max_seqs, seed):
     check(np.percentile(on, 90) < 0.01, "attached hands are within 1 cm of a surface sample in 90% of frames")
 
 
+# ------------------------------------------------------------- hoi_gen + ARCTIC
+def mixed(contact_cfg_path, motion_cfg_path):
+    '''The mixed datasets (data.py's MixedContactData / MixedMotionDataset), built through install_mixed() as the
+    *_mixed training modes build them: window counts against each part's own rule, every window's object in the
+    merged mesh dict, mixed samples equal to the same window built from its own file alone, and formats.'''
+    import torch
+    from torch.utils.data import DataLoader, default_collate
+    from preprocess.hoigen import data
+    from contact_prior import contact_prior_util
+    from dataset import motion_data
+    from utils import yaml_util
+    import json
+    for label, cfg_path in (("contact", contact_cfg_path), ("motion", motion_cfg_path)):
+        if not cfg_path:
+            continue
+        cfg = yaml_util.load_yaml(cfg_path)
+        data.install_mixed(cfg)
+        dcfg = cfg if label == "contact" else cfg["data"]
+        hoi_dir, arc_dir = dcfg["base_dir"], dcfg["arctic_base_dir"]
+        ph = dcfg["pred_horizon"]
+        if label == "contact":
+            ds = contact_prior_util.load_contact_dataset(cfg)
+            datas = [ds.process_data_all]
+        else:
+            ds = motion_data.MotionDataset(cfg, split="train", return_aux_info=False)
+            datas = [ds.process_data_all, ds.obj_process_data_all]
+        # expected windows: hoi_gen by its hold-span rule, ARCTIC by BimArt's (split and base_frame)
+        # (hoi_gen: hand_state from the exported raw clips; ARCTIC: sequence lengths from its raw data)
+        raw = {json.loads(l)["seq"]: json.loads(l) for l in open(os.path.join("data/hoigen_raw", "clips.jsonl"))}
+        exp_h = sum(len(hu.split_windows(np.load(os.path.join("data/hoigen_raw/raw_seqs", raw[rel.split("/")[-1]]["subject"],
+                                                              rel.split("/")[-1] + ".hand_state.npy")),
+                                         "train", ph, dcfg.get("max_no_hand_frac", hu.MAX_NO_HAND_FRAC)))
+                    for rel in hu.load_split(hoi_dir)["train"])
+        lens = [len(np.load(os.path.join("data/arctic_raw/raw_seqs", f.split("/")[-2],
+                                         os.path.basename(f)[:-len("_processed_obj_features.npy")] + ".object.npy"), allow_pickle=True))
+                for f in hu.arctic_split_files(arc_dir, "train", "obj")]
+        exp_a = sum(len(hu.arctic_train_starts(T, ph)) for T in lens)
+        print("      %s: hoi_gen %d + ARCTIC %d windows, %d sequences" % (label, ds.mix["hoi_gen"], ds.mix["arctic"], len(datas[0])))
+        check(ds.mix["arctic"] == exp_a, "%s: ARCTIC windows = BimArt's rule on its %d training sequences (%d)" % (label, len(lens), exp_a))
+        check(ds.mix["hoi_gen"] == exp_h, "%s: hoi_gen windows = the hold-span rule on the exported clips (%d)" % (label, exp_h))
+        check(len(ds) == ds.mix["hoi_gen"] + ds.mix["arctic"] and all(0 <= ix["file_idx"] < len(datas[0]) for ix in ds.indices),
+              "%s: one index per window, all pointing at loaded sequences" % label)
+        check(all(d["category"] in ds.mesh_dict for d in datas[0]), "%s: every sequence's object is in the merged mesh dict" % label)
+        # one window of each part, rebuilt from its own file alone with that part's own class
+        rng = np.random.default_rng(0)
+        is_arc = np.array([datas[0][ix["file_idx"]]["category"] in hu.ARCTIC_CATEGORIES for ix in ds.indices])
+        samples = {}
+        for part, pool in (("hoi_gen", np.where(~is_arc)[0]), ("ARCTIC", np.where(is_arc)[0])):
+            for k in rng.choice(pool, 3, replace=False):
+                ix = ds.indices[k]
+                got = ds[k]
+                base = arc_dir if part == "ARCTIC" else hoi_dir
+                cat = datas[0][ix["file_idx"]]["category"]
+                mesh = {cat: data.load_mesh_dict(base)[cat]}
+                if label == "contact":
+                    one = (data.ArcticFrameContactData if part == "ARCTIC" else data.HoiGenContactData).__new__(
+                        data.ArcticFrameContactData if part == "ARCTIC" else data.HoiGenContactData)
+                    one.process_data_all, one.mesh_dict, one.pred_horizon, one.split, one.return_aux_info = (
+                        [datas[0][ix["file_idx"]]], mesh, ph, "train", False)
+                    ref = one.subsample(0, ix["subsequence_idx"], "x")
+                    pairs = [("action", got["action"], ref["action"])] + [(q, got["obs"][q], ref["obs"][q]) for q in ref["obs"]]
+                else:
+                    one = data.HoiGenMotionDataset.__new__(data.HoiGenMotionDataset)
+                    one.cfg, one.return_aux_info, one.bps_feature_dim, one.num_bps_points, one.mesh_dict = cfg, False, 3, 1024, mesh
+                    s0 = ix["subsequence_idx"]
+                    ref = one.subsample(s0, s0 + ph, "x", datas[0][ix["file_idx"]], datas[1][ix["file_idx"]])
+                    pairs = [("action", got["action"], ref["action"])] + [(q, got["obs"][q], ref["obs"][q]) for q in ref["obs"]]
+                same = all(np.array_equal(np.asarray(a), np.asarray(b)) for _, a, b in pairs)
+                check(same, "%s: %s window %s/%d equals the window built from its own data" % (label, part, cat, ix["subsequence_idx"]))
+                samples[part] = got
+        shapes = lambda d: {k: (np.shape(v), np.asarray(v).dtype) for k, v in d.items() if not isinstance(v, (dict, str))}
+        sub = "obs"
+        check(shapes(samples["hoi_gen"]) == shapes(samples["ARCTIC"]) and shapes(samples["hoi_gen"][sub]) == shapes(samples["ARCTIC"][sub]),
+              "%s: hoi_gen and ARCTIC samples have the same keys, shapes and dtypes" % label)
+        b = default_collate([samples["hoi_gen"], samples["ARCTIC"]])
+        check(all(torch.isfinite(v).all() for v in b[sub].values()), "%s: a collated mixed batch is finite" % label)
+        dl = DataLoader(ds, batch_size=200, shuffle=True, num_workers=4, drop_last=True)
+        it = iter(dl)
+        n = sum(next(it)["action"].shape[0] for _ in range(3))
+        check(n == 600, "%s: DataLoader yields batches of 200 (3 batches)" % label)
+        del ds, datas
+
+
+# ------------------------------------------------------------- template frames
+def frame_angles(rotvec, hinge):
+    '''Where world up and the object -> person direction land in the template frame, for an object at rest with
+    world rotation rotvec (ARCTIC's world: up +z, person +y). Returns the angle (deg) between the direction the
+    gravity rule fixes and its target: horizontal hinge up vs +y; vertical hinge up vs +z and person vs +x.'''
+    from scipy.spatial.transform import Rotation as Rot
+    Rg = Rot.from_rotvec(rotvec).as_matrix()
+    up, tow = Rg.T @ np.array([0.0, 0.0, 1.0]), Rg.T @ np.array([0.0, 1.0, 0.0])
+    ang = lambda a, b: float(np.degrees(np.arccos(np.clip(a @ b / np.linalg.norm(a) / np.linalg.norm(b), -1, 1))))
+    if hinge == "horizontal":
+        return {"up_vs_+y": ang(up, np.array([0.0, 1.0, 0.0]))}
+    t = tow - tow[2] * np.array([0.0, 0.0, 1.0])
+    return {"up_vs_+z": ang(up, np.array([0.0, 0.0, 1.0])), "person_vs_+x": ang(t, np.array([1.0, 0.0, 0.0]))}
+
+
+def frames(raw_dir, arctic_dir):
+    '''The gravity rule as the data shows it, from the stored object states (not from the rule's code): at each
+    sequence's first frame (object at rest), world up / the person's side in the template frame.'''
+    import glob
+    import json
+    print("template frames at rest (first saved frame), angle to the rule's target axis, deg:")
+    rows = {}
+    if raw_dir:
+        with open(os.path.join(raw_dir, "clips.jsonl")) as f:
+            clips = [json.loads(l) for l in f]
+        rules = sorted({c["template_frame"]["rule"] for c in clips})
+        check(rules == ["gravity"], "hoi_gen clips use the gravity rule (%s)" % rules)
+        for c in clips:
+            st = np.load(os.path.join(raw_dir, "raw_seqs", c["subject"], c["seq"] + ".object.npy"))
+            rows.setdefault(("hoi_gen", c["template_frame"]["hinge"]), []).append(frame_angles(st[0, 1:4], c["template_frame"]["hinge"]))
+        cos = np.abs([c["template_frame"]["hinge_up_cos"] for c in clips])
+        print("      hoi_gen hinges: %d vertical, %d horizontal; %d within 15 deg of the 45 deg split"
+              % ((cos >= hu.VERTICAL_COS).sum(), (cos < hu.VERTICAL_COS).sum(), ((cos > 0.5) & (cos < 0.866)).sum()))
+    if arctic_dir:
+        with open(os.path.join(arctic_dir, "arctic_frames.json")) as f:
+            objs = json.load(f)["objects"]
+        for cat, info in objs.items():
+            for fp in sorted(glob.glob(os.path.join(arctic_dir, cat, "*", "*_processed_obj_features.npy"))):
+                o = np.load(fp, allow_pickle=True).item()
+                rows.setdefault(("ARCTIC " + cat, info["hinge"]), []).append(frame_angles(o["obj_world_state"][0, 1:4], info["hinge"]))
+    for (name, hinge), rs in sorted(rows.items()):
+        for k in rs[0]:
+            v = np.array([r[k] for r in rs])
+            print("      %-24s %-10s %4d seqs  %-13s median %5.1f  p90 %5.1f  max %5.1f" % (
+                name, hinge, len(v), k, np.median(v), np.percentile(v, 90), v.max()))
+    up = np.concatenate([[r[k] for r in rs for k in r if k.startswith("up")] for rs in rows.values()])
+    check(np.percentile(up, 90) < 5, "world up at rest within 5 deg of the rule's axis in 90%% of sequences (p90 %.1f)"
+          % np.percentile(up, 90))
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--arctic", nargs="*", default=None, help="ARCTIC sequences <category>/<subject>/<sequence>")
@@ -223,12 +360,24 @@ def main():
     p.add_argument("--max_seqs", type=int, default=200, help="sequences per split to load (0 = all)")
     p.add_argument("--device", default="cpu")
     p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--frames", action="store_true",
+                   help="the gravity template frame at rest, for --raw_dir (hoi_gen) and --arctic_dir (arctic_frame.py)")
+    p.add_argument("--raw_dir", default="data/hoigen_raw", help="export.py output (for --frames; '' to skip)")
+    p.add_argument("--arctic_dir", default="data/arctic_processed_data_gravity",
+                   help="arctic_frame.py output (for --frames; '' to skip)")
+    p.add_argument("--mixed", nargs=2, default=None, metavar=("CONTACT_CFG", "MOTION_CFG"),
+                   help="the hoi_gen + ARCTIC datasets of these training configs ('' to skip one), e.g. "
+                        "preprocess/hoigen/configs/train_contact_mixed.yaml preprocess/hoigen/configs/train_motion_mixed.yaml")
     args = p.parse_args()
     os.chdir(ROOT)
     if args.arctic:
         arctic(args.arctic, args.device)
     if args.base_dir:
         hoigen(os.path.abspath(args.base_dir), args.max_seqs, args.seed)
+    if args.frames:
+        frames(args.raw_dir, args.arctic_dir)
+    if args.mixed:
+        mixed(*args.mixed)
     print("\n%d check(s) failed" % len(FAILS) if FAILS else "\nall checks passed")
     sys.exit(1 if FAILS else 0)
 

@@ -17,6 +17,12 @@ root of the mean of their three variances, in both files; their means and every 
 dimension. hoi_gen objects almost never move sideways (std ~1 mm against 14 / 28 mm front-back / up), so a per-axis
 std would turn the sideways motion of a test set like ARCTIC's into inputs ~150 training stds away; one shared
 spread keeps them at ~10-16. It uses only the training windows. norm_stats_info.json records which was used.
+
+hoi_gen + ARCTIC (the mixed training of data.py's MixedMotionDataset / MixedContactData): --arctic_dir adds ARCTIC's
+training sequences (BimArt's split and windows, e.g. data/arctic_processed_data_gravity) to the same moments, so
+the stats cover every window the mixed training iterates, once; --out_dir says where to write them:
+
+    python preprocess/hoigen/stats.py --arctic_dir data/arctic_processed_data_gravity --out_dir data/hoigen_arctic_mixed
 '''
 import argparse
 import copy
@@ -66,14 +72,22 @@ class Moments:
 
 
 def sequence_moments(job):
-    rel, base_dir, pred_horizon, max_no_hand_frac = job
+    source, item, base_dir, pred_horizon, max_no_hand_frac = job
     from preprocess.hoigen.data import HoiGenContactData, HoiGenMotionDataset
-    hand_file, obj_file = hu.processed_paths(base_dir, rel)
+    if source == "hoigen":  # item: "<key>/<source>/<sequence>"
+        rel = item
+        hand_file, obj_file = hu.processed_paths(base_dir, rel)
+    else:                   # ARCTIC, item: its hand feature file (BimArt's split)
+        hand_file, obj_file = item, item.replace("_processed_hand_features.npy", "_processed_obj_features.npy")
+        rel = os.path.basename(hand_file)
     hand = np.load(hand_file, allow_pickle=True).item()
     obj = np.load(obj_file, allow_pickle=True).item()
     key = hand["category"]
     mesh = {key: {"scale": SCALES[key]}}
-    starts = hu.split_windows(hand["hand_state"], "train", pred_horizon, max_no_hand_frac)
+    if source == "hoigen":
+        starts = hu.split_windows(hand["hand_state"], "train", pred_horizon, max_no_hand_frac)
+    else:
+        starts = hu.arctic_train_starts(len(obj["obj_world_state"]), pred_horizon)
 
     md = HoiGenMotionDataset.__new__(HoiGenMotionDataset)  # only the attributes subsample() reads
     md.cfg = {"data": {"num_bps_points": 512}}
@@ -93,16 +107,17 @@ def sequence_moments(job):
         for k in ("obj_feat", "curr_global_states"):
             c[k].add(d["obs"][k])
     return {"motion": {k: (v.n, v.mean, v.m2) for k, v in m.items()},
-            "contact": {k: (v.n, v.mean, v.m2) for k, v in c.items()}, "windows": len(starts)}
+            "contact": {k: (v.n, v.mean, v.m2) for k, v in c.items()}, "windows": len(starts), "source": source}
 
 
 SCALES = {}
 
 
-def init_worker(base_dir):
+def init_worker(base_dirs):
     from preprocess.hoigen.data import load_mesh_dict
     os.chdir(ROOT)
-    SCALES.update({k: v["scale"] for k, v in load_mesh_dict(base_dir).items()})
+    for base_dir in base_dirs:
+        SCALES.update({k: v["scale"] for k, v in load_mesh_dict(base_dir).items()})
 
 
 def main():
@@ -114,16 +129,28 @@ def main():
     p.add_argument("--shared_translation_std", action=argparse.BooleanOptionalAction, default=True,
                    help="one std for the three window-relative translation dims of the global states (default); "
                         "--no-shared_translation_std keeps BimArt's one std per dimension")
+    p.add_argument("--arctic_dir", default=None,
+                   help="also ARCTIC's training sequences from this folder (gravity frame, arctic_frame.py output)")
+    p.add_argument("--out_dir", default=None, help="where to write the stats (default: --base_dir)")
     args = p.parse_args()
     base_dir = os.path.abspath(args.base_dir)
+    out_dir = os.path.abspath(args.out_dir or args.base_dir)
+    os.makedirs(out_dir, exist_ok=True)
     train = hu.load_split(base_dir)["train"]
     motion = {k: Moments() for k in ("action", "object", "contact_points", "global_states")}
     contact = {k: Moments() for k in ("action", "obj_feat", "curr_global_states")}
-    windows = 0
-    jobs = [(rel, base_dir, args.pred_horizon, args.max_no_hand_frac) for rel in train]
-    with Pool(args.workers, initializer=init_worker, initargs=(base_dir,)) as pool:
+    windows, by_source = 0, {}
+    jobs = [("hoigen", rel, base_dir, args.pred_horizon, args.max_no_hand_frac) for rel in train]
+    mesh_dirs = [base_dir]
+    if args.arctic_dir:
+        arctic_dir = os.path.abspath(args.arctic_dir)
+        jobs += [("arctic", f, arctic_dir, args.pred_horizon, args.max_no_hand_frac)
+                 for f in hu.arctic_split_files(arctic_dir, "train", "hand")]
+        mesh_dirs.append(arctic_dir)
+    with Pool(args.workers, initializer=init_worker, initargs=(mesh_dirs,)) as pool:
         for i, r in enumerate(pool.imap_unordered(sequence_moments, jobs, chunksize=2)):
             windows += r["windows"]
+            by_source[r["source"]] = by_source.get(r["source"], 0) + r["windows"]
             for k, v in r["motion"].items():
                 if v[0]:
                     motion[k].merge(*v)
@@ -141,7 +168,8 @@ def main():
     motion_stats = {k: entry(v) for k, v in motion.items()}
     contact_stats = {"action": entry(contact["action"]), "obj_feat": entry(contact["obj_feat"]),
                      "curr_global_states": entry(contact["curr_global_states"], (1, -1))}
-    info = {"train_windows": windows, "frames": int(motion["action"].n),
+    info = {"train_windows": windows, "train_windows_by_source": by_source, "frames": int(motion["action"].n),
+            "sources": {"hoigen": base_dir, "arctic": os.path.abspath(args.arctic_dir) if args.arctic_dir else None},
             "recipe": "mean and std per dimension over every frame of every train window (BimArt's)",
             "shared_translation_std": bool(args.shared_translation_std)}
     for name, st in (("motion global_states", motion_stats["global_states"]),
@@ -159,13 +187,13 @@ def main():
     contact_stats["prev_obj_feat"] = copy.deepcopy(contact_stats["obj_feat"])
     contact_stats["prev_global_states"] = copy.deepcopy(contact_stats["curr_global_states"])
     for name, stats in (("motion_norm_stats.pkl", motion_stats), ("contact_norm_stats.pkl", contact_stats)):
-        with open(os.path.join(base_dir, name), "wb") as f:
+        with open(os.path.join(out_dir, name), "wb") as f:
             pickle.dump(stats, f)
         small = {k: float(v["std"].min()) for k, v in stats.items()}
         print("wrote %s (min std per key: %s)" % (name, ", ".join("%s %.2e" % kv for kv in small.items())))
-    with open(os.path.join(base_dir, "norm_stats_info.json"), "w") as f:  # the pkls must stay in BimArt's format
+    with open(os.path.join(out_dir, "norm_stats_info.json"), "w") as f:  # the pkls must stay in BimArt's format
         json.dump(info, f, indent=1)
-    print("%d train windows, %d frames" % (windows, motion["action"].n))
+    print("%d train windows (%s), %d frames -> %s" % (windows, by_source, motion["action"].n, out_dir))
 
 
 if __name__ == "__main__":

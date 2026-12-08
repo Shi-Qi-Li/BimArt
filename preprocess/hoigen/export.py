@@ -11,11 +11,12 @@ whose top part turns about the template's z axis through its origin.
 Per clip (see README.md in this folder):
   * object: geometry from hoi_gen.assets.urdf.load_object (collision meshes, else visual), the same surface the
     hands were generated against. Template frame (--template_frame, see template_frame()): origin on the hinge,
-    z along it; by default with ARCTIC's conventions (vertical hinges point up, otherwise a positive angle opens
-    the part, angle 0 = closed) and a random turn about the hinge per object, since ARCTIC fixes that turn
-    differently for each object. Part 0 (top) = the moving joint's child subtree, part 1 (bottom) = every other link. The template is like ARCTIC's: its vertices are N points sampled
-    evenly over the surface (area-weighted pool, then farthest-point sampling; at least MIN_PART per part) and its
-    faces a mesh on exactly those points (sample_mesh), so BimArt's BPS, contacts, guidance, refinement and
+    z along it with ARCTIC's conventions (vertical hinges point up, otherwise a positive angle opens the part,
+    angle 0 = closed); by default ("gravity") the turn about the hinge is fixed by the world at rest: horizontal
+    hinges get y = world up, vertical hinges x = toward the person. arctic_frame.py re-frames ARCTIC the same way.
+    Part 0 (top) = the moving joint's child subtree, part 1 (bottom) = every other link. The template is like
+    ARCTIC's: its vertices are N points sampled evenly over the surface (area-weighted pool, then farthest-point
+    sampling; at least MIN_PART per part) and its faces a mesh on exactly those points (sample_mesh), so BimArt's BPS, contacts, guidance, refinement and
     metrics all see the same ~1 cm-resolution surface. template.npz also keeps the original mesh (mesh_*).
   * hands: MANO params with the hand pose made relative to MANO's mean pose (BimArt's layer has flat_hand_mean
     False; hoi_gen stores the absolute pose).
@@ -59,8 +60,8 @@ WELD_TOL = 1e-6     # m: vertices closer than this are one vertex when building 
 WORLDS = {"arctic": R.from_euler("x", 90, degrees=True).as_matrix(), "hoigen": np.eye(3)}
 WORLD_UP = {"arctic": np.array([0.0, 0.0, 1.0]), "hoigen": np.array([0.0, 1.0, 0.0])}
 TOWARD_PERSON = {"arctic": np.array([0.0, 1.0, 0.0]), "hoigen": np.array([0.0, 0.0, -1.0])}  # object -> person
-VERTICAL_COS = np.cos(np.radians(45))  # a hinge within 45 deg of up counts as vertical
-TEMPLATE_FRAMES = ("arctic_random", "urdf")
+VERTICAL_COS = hu.VERTICAL_COS  # a hinge within 45 deg of up counts as vertical
+TEMPLATE_FRAMES = ("gravity", "arctic_random", "urdf")
 
 
 def parse_args():
@@ -72,9 +73,11 @@ def parse_args():
     p.add_argument("--margin", type=int, default=hu.MARGIN, help="frames kept around the hold span")
     p.add_argument("--world", choices=sorted(WORLDS), default="arctic",
                    help="world frame of the output: arctic = z up, person facing -y (default); hoigen = as stored")
-    p.add_argument("--template_frame", choices=TEMPLATE_FRAMES, default="arctic_random",
-                   help="template axes: arctic_random = ARCTIC's conventions + a random turn about the hinge per object "
-                        "(default, see template_frame); urdf = the earlier rule (z = -joint axis, x from the base frame)")
+    p.add_argument("--template_frame", choices=TEMPLATE_FRAMES, default="gravity",
+                   help="template axes (see template_frame): gravity = ARCTIC's hinge conventions + the turn about the "
+                        "hinge fixed by world up / the person's side at rest (default; arctic_frame.py applies the same "
+                        "rule to ARCTIC); arctic_random = the same hinge conventions + a random turn per object; "
+                        "urdf = the earliest rule (z = -joint axis, x from the base frame)")
     p.add_argument("--workers", type=int, default=24)
     p.add_argument("--limit", type=int, default=0, help="export only the first N usable clips (0 = all)")
     p.add_argument("--only", nargs="*", default=None, help="folder names to export")
@@ -253,14 +256,19 @@ def template_frame(rule, axis_base, R_WB0, q, joint, key, zero_q, world):
     '''Template axes for one clip -> (sigma, q_ref, z_base, x_base, info). The template z axis is -sigma * the joint
     axis (unit, base frame), BimArt's angle is sigma * (qpos - q_ref), and the template shows the object at q_ref.
 
-    "arctic_random" borrows ARCTIC's template conventions (measured on its 11 objects at rest):
+    "gravity" and "arctic_random" share ARCTIC's hinge conventions (measured on its 11 objects at rest):
       * vertical hinges (|cos(axis, up)| >= VERTICAL_COS): z points up (ARCTIC 3 of 3);
-      * other hinges: z is signed so that a positive angle opens the part (ARCTIC 7 of 8), opening meaning away from
-        the joint limit the clip starts nearest to; joints without limits: z points to the person's right;
-      * q_ref = that closed limit (the clip's first qpos without limits), so angle 0 is the closed pose;
-      * the turn of the object about z, which ARCTIC fixes differently per object, is random and fixed per object,
-        so the models see every turn about the hinge (gravity stays known through the global rotation input).
-    "urdf" is the earlier rule: z = -joint axis, x from the URDF base frame, q_ref = the joint's zero.
+      * other hinges: z is signed so that a positive angle opens the part, opening meaning away from the joint limit
+        the clip starts nearest to; joints without limits: z points to the person's right;
+      * q_ref = that closed limit (the clip's first qpos without limits), so angle 0 is the closed pose.
+    They differ in the turn of the object about z:
+      * "gravity" (default) fixes it from the world with the object at rest (the base pose at the clip's first frame),
+        hoigen_utils.gravity_axes: horizontal hinges y = world up, vertical hinges x = toward the person. So "up" and
+        "the person's side" are the same template directions for every object. arctic_frame.py re-frames ARCTIC with
+        the same rule (and flips the z of its two objects whose positive angle closes), so both datasets match.
+      * "arctic_random" turns each object by a random angle (fixed per object). The models trained on it memorised
+        each object at its one turn (2026-12-06: a new turn on training clips, 0.7 -> 6.6 cm with GT contact).
+    "urdf" is the earliest rule: z = -joint axis, x from the URDF base frame, q_ref = the joint's zero.
     '''
     a = axis_base / np.linalg.norm(axis_base)
     if rule == "urdf":
@@ -282,18 +290,27 @@ def template_frame(rule, axis_base, R_WB0, q, joint, key, zero_q, world):
         ref = right if abs(a_w @ right) >= 0.3 else toward
         sigma, z_rule = (-1.0 if a_w @ ref > 0 else 1.0), "no limits: z to the person's right"
     z_b = -sigma * a
-    e = np.eye(3)[0] if abs(z_b[0]) < 0.9 else np.eye(3)[1]
-    e1 = e - e.dot(z_b) * z_b
-    e1 /= np.linalg.norm(e1)
-    turn = float(np.random.default_rng(zlib.crc32(("turn:" + key).encode())).uniform(0, 2 * np.pi))
-    x_b = np.cos(turn) * e1 + np.sin(turn) * np.cross(z_b, e1)
-    info = {"rule": "arctic_random", "hinge": "vertical" if abs(cos_up) >= VERTICAL_COS else "horizontal",
-            "hinge_up_cos": round(cos_up, 4), "z_rule": z_rule, "sigma": sigma, "turn_deg": round(np.degrees(turn), 2),
-            "closed_q": float(closed)}
+    up_b, toward_b = R_WB0.T @ up, R_WB0.T @ toward   # world up / object -> person at rest, in the base frame
+    info = {"rule": rule, "hinge": "vertical" if abs(cos_up) >= VERTICAL_COS else "horizontal",
+            "hinge_up_cos": round(cos_up, 4), "z_rule": z_rule, "sigma": sigma, "closed_q": float(closed)}
+    if rule == "gravity":
+        x_b, _, _, hinge = hu.gravity_axes(z_b, up_b, toward_b)
+        assert hinge == info["hinge"]
+        info["turn_rule"] = "x = toward the person at rest" if hinge == "vertical" else "y = world up at rest"
+    else:
+        e = np.eye(3)[0] if abs(z_b[0]) < 0.9 else np.eye(3)[1]
+        e1 = e - e.dot(z_b) * z_b
+        e1 /= np.linalg.norm(e1)
+        turn = float(np.random.default_rng(zlib.crc32(("turn:" + key).encode())).uniform(0, 2 * np.pi))
+        x_b = np.cos(turn) * e1 + np.sin(turn) * np.cross(z_b, e1)
+        info["turn_deg"] = round(np.degrees(turn), 2)
+    RM = np.stack([x_b, np.cross(z_b, x_b), z_b], 1)   # columns: template axes in the base frame
+    info["up_template"] = np.round(RM.T @ up_b, 4).tolist()          # world up at rest, template coordinates
+    info["toward_template"] = np.round(RM.T @ toward_b, 4).tolist()  # object -> person at rest, template coordinates
     return sigma, float(closed), z_b, x_b, info
 
 
-def export_clip(npz_path, out_dir, num_points, margin, force, world="arctic", frame_rule="arctic_random"):
+def export_clip(npz_path, out_dir, num_points, margin, force, world="arctic", frame_rule="gravity"):
     from hoi_gen.assets.urdf import load_object
     from hoi_gen.io.mano import mano_forward
 

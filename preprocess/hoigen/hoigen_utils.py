@@ -14,6 +14,25 @@ MAX_NO_HAND_FRAC = 0.5  # a window is dropped when more than this fraction of it
 PRED_HORIZON = 64       # BimArt's window length (config data.pred_horizon)
 MESH_DICT_NAME = "mesh_dict_unit_sphere_085_no_recenter.npy"
 SPLIT_NAME = "split.json"
+VERTICAL_COS = float(np.cos(np.radians(45)))  # a hinge within 45 deg of world up counts as vertical
+
+
+def gravity_axes(z, up, toward):
+    '''Template axes of the "gravity" rule, given the template z axis (the hinge, already signed) and, in the same
+    coordinates, world up and the object -> person direction with the object at rest. export.py (hoi_gen) and
+    arctic_frame.py (ARCTIC) both call this, so the two datasets get exactly the same rule:
+      * horizontal hinge (|cos(z, up)| < VERTICAL_COS): y = world up, projected perpendicular to z;
+      * vertical hinge: z is (about) up already, so x = toward the person, projected perpendicular to z.
+    Returns (x, y, z, hinge): orthonormal, right-handed axes and "vertical" / "horizontal".'''
+    z = np.asarray(z, np.float64) / np.linalg.norm(z)
+    up, toward = np.asarray(up, np.float64), np.asarray(toward, np.float64)
+    if abs(float(z @ up)) >= VERTICAL_COS:
+        x = toward - (toward @ z) * z
+        x /= np.linalg.norm(x)
+        return x, np.cross(z, x), z, "vertical"
+    y = up - (up @ z) * z
+    y /= np.linalg.norm(y)
+    return np.cross(y, z), y, z, "horizontal"
 
 
 def object_key(folder):
@@ -87,3 +106,26 @@ def processed_paths(base_dir, rel):
     '''rel = "<object key>/<source>/<sequence>" -> (hand features file, object features file).'''
     stem = os.path.join(base_dir, rel)
     return stem + "_processed_hand_features.npy", stem + "_processed_obj_features.npy"
+
+
+# ------------------------------------------------------------------ ARCTIC (BimArt's own rules, restated)
+ARCTIC_CATEGORIES = ["box", "espressomachine", "ketchup", "laptop", "microwave", "mixer", "notebook", "phone",
+                     "scissors", "waffleiron", "capsulemachine"]
+ARCTIC_BASE_FRAME = 100  # BimArt's base_frame: the first and last frames it skips (T pose)
+
+
+def arctic_split_files(base_dir, split, kind="obj"):
+    '''ARCTIC feature files of one split, by BimArt's rule (dataset/motion_data.py, contact_data.py): per category,
+    sorted files, test = the first and the last three, train = the rest.'''
+    import glob
+    out = []
+    for c in ARCTIC_CATEGORIES:
+        files = sorted(glob.glob(os.path.join(base_dir, c, "*", "*_processed_%s_features.npy" % kind)))
+        test = sorted(np.array(files)[[0, -1, -2, -3]].tolist())
+        out += test if split == "test" else sorted(set(files) - set(test))
+    return out
+
+
+def arctic_train_starts(seq_len, pred_horizon=PRED_HORIZON, base_frame=ARCTIC_BASE_FRAME):
+    '''BimArt's ARCTIC train windows (end_frame None): every start in [base_frame, seq_len - pred_horizon - base_frame).'''
+    return list(range(base_frame, seq_len - pred_horizon - base_frame))
