@@ -33,6 +33,16 @@ Features: features.features() (BimArt's feature code; check.py --arctic shows it
 data/arctic_processed_data) on the re-framed template and states. Checks per sequence, against
 data/arctic_processed_data: posed object in the world (template + state), contact distances (frame-independent),
 and the object-frame hand keypoints and object points (must be ARCTIC's turned by M).
+
+Standalone, test set only (another machine, without BimArt's processed ARCTIC data): only ARCTIC's raw data
+(raw_seqs/<subject>/<sequence>.{object,mano}.npy of the 44 test sequences, ~14 MB, and meta/object_vtemplates,
+~3 MB), assets/ and MANO are needed. The frames come from the committed preprocess/hoigen/arctic_frames.json (the
+frames this script computed from all 301 sequences), the sequences from assets/test_filenames.txt:
+
+    python preprocess/hoigen/arctic_frame.py --ref_dir "" --frames_json preprocess/hoigen/arctic_frames.json
+
+It writes the 44 test sequences and the mesh dict; BimArt's split then picks the same 278 test windows. Only the
+world-space object check runs (the others need data/arctic_processed_data).
 '''
 import argparse
 import glob
@@ -65,7 +75,11 @@ def parse_args():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--raw_dir", default="data/arctic_raw")
     p.add_argument("--ref_dir", default="data/arctic_processed_data",
-                   help="BimArt's ARCTIC features: the sequence list and the reference for the checks")
+                   help="BimArt's ARCTIC features: the sequence list and the reference for the checks; '' = without "
+                        "them: the test sequences of assets/test_filenames.txt, frames from --frames_json")
+    p.add_argument("--frames_json", default=None,
+                   help="take each object's frame from this arctic_frames.json (e.g. preprocess/hoigen/arctic_frames.json) "
+                        "instead of computing it from all sequences")
     p.add_argument("--out", default="data/arctic_processed_data_gravity")
     p.add_argument("--workers", type=int, default=24)
     p.add_argument("--threads", type=int, default=1, help="torch threads per worker")
@@ -74,6 +88,18 @@ def parse_args():
     p.add_argument("--only", nargs="*", default=None, help="only these sequences, <category>/<subject>/<sequence> "
                    "(the object frames still come from all of them)")
     return p.parse_args()
+
+
+def test_sequences():
+    '''(category, subject, sequence) of ARCTIC's test sequences, from BimArt's assets/test_filenames.txt (window
+    names <sequence>_<subject>_<start>), in BimArt's order.'''
+    out = []
+    for line in open(os.path.join(ROOT, "assets/test_filenames.txt")):
+        if line.strip():
+            seq, subject, _ = line.strip().rsplit("_", 2)
+            if (seq.split("_")[0], subject, seq) not in out:
+                out.append((seq.split("_")[0], subject, seq))
+    return out
 
 
 def sequences(ref_dir):
@@ -166,9 +192,6 @@ def process(job):
         state = reframe_state(state_old, M, sigma)
         hand, obj, _, _ = F.features(mano, state, o["verts"], o["parts"], o["unit"], len(o["verts"]),
                                      _W["layer"], _W["hand_index"], _W["bps"], _W["device"], cat)
-        # checks against ARCTIC's own data
-        ref_h = np.load(os.path.join(ref_dir, cat, subject, seq + "_processed_hand_features.npy"), allow_pickle=True).item()
-        ref_o = np.load(os.path.join(ref_dir, cat, subject, seq + "_processed_obj_features.npy"), allow_pickle=True).item()
         T = len(state)
         f = np.unique(np.linspace(0, T - 1, 9).astype(int))
         sd, so = state[f].astype(np.float64), state_old[f].astype(np.float64)
@@ -177,6 +200,17 @@ def process(job):
         world_new = data_util.object_verts_to_world_batch(o["verts"], o["parts"], sd)
         world_old = data_util.object_verts_to_world_batch(o["verts_old"], o["parts"], so)
         res["world_object_err_m"] = float(np.abs(world_new - world_old).max())
+        if not ref_dir:   # standalone: no BimArt features to compare with
+            if res["world_object_err_m"] > CHECK_TOL:
+                raise ValueError("check failed: world object %.2e m" % res["world_object_err_m"])
+            os.makedirs(os.path.dirname(hand_path), exist_ok=True)
+            np.save(hand_path, hand)
+            np.save(obj_path, obj)
+            res.update(frames=T, seconds=round(time.time() - t0, 1))
+            return res
+        # checks against ARCTIC's own data
+        ref_h = np.load(os.path.join(ref_dir, cat, subject, seq + "_processed_hand_features.npy"), allow_pickle=True).item()
+        ref_o = np.load(os.path.join(ref_dir, cat, subject, seq + "_processed_obj_features.npy"), allow_pickle=True).item()
         res["contact_dist_err_m"] = float(max(np.abs(obj["contact_dict"][s]["dist"] - ref_o["contact_dict"][s]["dist"]).max()
                                               for s in ("left", "right")))
         kp = hand["kp"].reshape(T, -1, 3)
@@ -201,10 +235,21 @@ def process(job):
 def main():
     args = parse_args()
     from utils import data_util
-    seqs = sequences(args.ref_dir)
-    print("%d ARCTIC sequences in %s" % (len(seqs), args.ref_dir), flush=True)
+    if args.ref_dir:
+        seqs = sequences(args.ref_dir)
+        print("%d ARCTIC sequences in %s" % (len(seqs), args.ref_dir), flush=True)
+    else:
+        if not args.frames_json:
+            sys.exit("without --ref_dir the object frames must come from --frames_json (they are computed from all "
+                     "301 sequences, which need BimArt's processed list)")
+        seqs = test_sequences()
+        print("%d ARCTIC test sequences (assets/test_filenames.txt), standalone" % len(seqs), flush=True)
     frames = {}
-    for c in CATEGORIES:
+    if args.frames_json:
+        with open(args.frames_json) as f:
+            frames = json.load(f)["objects"]
+        print("object frames from %s" % args.frames_json, flush=True)
+    for c in ([] if args.frames_json else CATEGORIES):
         states = [np.load(os.path.join(args.raw_dir, "raw_seqs", s, q + ".object.npy"), allow_pickle=True)
                   for cc, s, q in seqs if cc == c]
         M, sigma, info = object_frame(c, states)
@@ -225,8 +270,8 @@ def main():
     np.save(os.path.join(args.out, hu.MESH_DICT_NAME), mesh_dict)
 
     todo = [s for s in seqs if args.only is None or "/".join(s) in set(args.only)]
-    jobs = [(s, os.path.abspath(args.raw_dir), os.path.abspath(args.ref_dir), os.path.abspath(args.out), args.force)
-            for s in todo]
+    jobs = [(s, os.path.abspath(args.raw_dir), os.path.abspath(args.ref_dir) if args.ref_dir else "", os.path.abspath(args.out),
+             args.force) for s in todo]
     results = []
     with Pool(args.workers, initializer=init_worker,
               initargs=(args.device, args.threads, os.path.abspath(args.raw_dir), frames)) as pool:
@@ -245,7 +290,7 @@ def main():
         print("FAILED", r["rel"], r["error"])
     for k in ("world_object_err_m", "contact_dist_err_m", "object_frame_hands_err_m", "object_frame_points_err",
               "world_hands_err_m"):
-        if done:
+        if done and all(k in r for r in done):
             print("  max %-26s %.2e" % (k, max(r[k] for r in done)))
 
 

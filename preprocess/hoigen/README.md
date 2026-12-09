@@ -92,9 +92,20 @@ For the multimodality metric (APD over 10 samples per window), `configs/bimart_i
 writes 10 samples per window to `eval_output/test_inference_10samples`; score it with `bimart_metrics.py
 --npy_dir eval_output/test_inference_10samples --run_multimodality`. About 10x the 1-sample cost (~6.4 GPU-minutes
 per sample on an H100). On another machine it needs, besides this repo and BimArt's assets/MANO:
-`data/arctic_processed_data_gravity/` (56 GB; or rebuild it with `arctic_frame.py` from `data/arctic_raw` and
-BimArt's `data/arctic_processed_data`), `data/hoigen_arctic_mixed/*_norm_stats.pkl`, and the two model folders
-`experiments/motion_model_mixed/` and `experiments/contact_model_mixed/` (at least `model_final.pth`).
+`data/hoigen_arctic_mixed/*_norm_stats.pkl`, the two model folders `experiments/motion_model_mixed/` and
+`experiments/contact_model_mixed/` (at least `model_final.pth`), and ARCTIC's test set in the gravity frame. Build
+the latter there instead of copying it (8.4 GB): from ARCTIC's raw data for the 44 test sequences (`object.npy` and
+`mano.npy`, 14 MB, plus the 11 `meta/object_vtemplates/<object>/{mesh.obj,parts.json}`, 3 MB) and the frames in
+`preprocess/hoigen/arctic_frames.json`,
+
+```bash
+python preprocess/hoigen/arctic_frame.py --raw_dir data/arctic_raw --ref_dir "" \
+       --frames_json preprocess/hoigen/arctic_frames.json      # 20 s; data/arctic_processed_data_gravity
+```
+
+writes the 44 test sequences and the mesh dict; BimArt's split picks the same 278 windows. Tested 2026-12-09 from a
+17 MB copy of just those raw files: all 88 feature files and the mesh dict bit-identical to the ones the mixed
+models were evaluated on.
 
 The configs are BimArt's training configs plus the two data folders (`base_dir` for hoi_gen, `arctic_base_dir` for
 ARCTIC; under `data:` in the motion config) and the mixed stats. The mixed stats (2026-12-06) differ from hoi_gen's
