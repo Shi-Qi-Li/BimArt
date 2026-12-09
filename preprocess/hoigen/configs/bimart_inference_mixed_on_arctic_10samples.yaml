@@ -1,0 +1,11 @@
+# 10 samples per ARCTIC test window with the mixed models (hoi_gen + ARCTIC), for BimArt's multimodality metric
+# (APD). Same as bimart_inference_mixed_on_arctic.yaml except n_sample and the output folder, which becomes
+# experiments/motion_model_mixed/eval_output/test_inference_10samples (apart from the 1-sample run). Each window is
+# seeded with its index; its 10 samples follow from that seed. Run on any number of GPUs, then score:
+#   python preprocess/hoigen/infer_parallel.py --config_file preprocess/hoigen/configs/bimart_inference_mixed_on_arctic_10samples.yaml --gpus 0 1 2 3 --procs_per_gpu 4
+#   python quant_eval/bimart_metrics.py --experiment_dir experiments/motion_model_mixed/ --npy_dir eval_output/test_inference_10samples --run_multimodality --prefix evaluation_10samples
+inherit: preprocess/hoigen/configs/bimart_inference_mixed_on_arctic.yaml
+viz:
+  viz_prefix: inference_10samples
+test:
+  n_sample: 10

@@ -12,6 +12,7 @@ under `data/`.
 | `arctic_frame.py` | `bimart_env` | ARCTIC re-framed with the same template rule (`data/arctic_processed_data_gravity`) |
 | `data.py` | `bimart_env` | BimArt's two datasets, subclassed: hoi_gen file list, mesh dict, windows from the hold span; for re-framed ARCTIC, its mesh dict; hoi_gen + ARCTIC mixed |
 | `run_bimart.py` | `bimart_env` | runs BimArt's unmodified training / inference scripts with those datasets |
+| `infer_parallel.py` | `bimart_env` | BimArt's inference on ARCTIC's test windows split over GPU worker processes (same outputs, per-window seeds, resumable) |
 | `check.py` | `bimart_env` | checks: ARCTIC reproduction, windows, sample formats, mesh dict, contact sanity, template frames |
 | `hoigen_utils.py` | both | names, the crop, the window rule, the template rule (`gravity_axes`) |
 | `configs/*.yaml` | | BimArt configs that inherit `config_files/*` and point at the hoi_gen data |
@@ -72,6 +73,28 @@ python preprocess/hoigen/run_bimart.py train_contact_mixed --yaml_file preproces
 python preprocess/hoigen/run_bimart.py train_motion_mixed  --yaml_file preprocess/hoigen/configs/train_motion_mixed.yaml
 python preprocess/hoigen/run_bimart.py infer_arctic --config_file preprocess/hoigen/configs/bimart_inference_mixed_on_arctic.yaml
 ```
+
+Inference with both mixed models on ARCTIC's test set, split over 16 workers (4 per H100; ~1.4x the throughput of
+one process per GPU; each worker runs BimArt's unmodified inference script on every 16th window):
+
+```bash
+python preprocess/hoigen/infer_parallel.py --config_file experiments/motion_model_mixed/inference_arctic.yaml \
+       --gpus 0 1 2 3 --procs_per_gpu 4
+python quant_eval/bimart_metrics.py --experiment_dir experiments/motion_model_mixed/ --npy_dir eval_output/test_inference
+```
+
+Outputs are named and placed exactly as by one sequential run (`<filename>_batch<b>_run0_kp.npy`, b = the window's
+line in `assets/test_filenames.txt`); each window is seeded with b, and finished windows are skipped on a rerun.
+The 2026-12-08 run (1 sample, 16 workers on 4 H100s, 6.8 h): Pen 1.57, Contact 99.06, Art 83.56, Accel 0.159
+(`experiments/motion_model_mixed/metrics/evaluation.json`).
+
+For the multimodality metric (APD over 10 samples per window), `configs/bimart_inference_mixed_on_arctic_10samples.yaml`
+writes 10 samples per window to `eval_output/test_inference_10samples`; score it with `bimart_metrics.py
+--npy_dir eval_output/test_inference_10samples --run_multimodality`. About 10x the 1-sample cost (~6.4 GPU-minutes
+per sample on an H100). On another machine it needs, besides this repo and BimArt's assets/MANO:
+`data/arctic_processed_data_gravity/` (56 GB; or rebuild it with `arctic_frame.py` from `data/arctic_raw` and
+BimArt's `data/arctic_processed_data`), `data/hoigen_arctic_mixed/*_norm_stats.pkl`, and the two model folders
+`experiments/motion_model_mixed/` and `experiments/contact_model_mixed/` (at least `model_final.pth`).
 
 The configs are BimArt's training configs plus the two data folders (`base_dir` for hoi_gen, `arctic_base_dir` for
 ARCTIC; under `data:` in the motion config) and the mixed stats. The mixed stats (2026-12-06) differ from hoi_gen's
@@ -227,8 +250,8 @@ BimArt ignores extra keys.
 
 Same 1,457 clips and skips as below; 292,548 windows. All checks pass (object pose 1.4e-7 m, MANO 2.4e-7 m;
 `check.py --base_dir ... --frames`). Normalization stats: only the three rotation dimensions changed (translation
-and scale identical). The arctic_random data was moved to `data/hoigen_{raw,processed_data}_arctic_random_old`
-(its stats also in `data/hoigen_logs/old_stats_arctic_random/`).
+and scale identical). The arctic_random data was deleted on 2026-12-08 (rebuild with `export.py --template_frame
+arctic_random`); its stats are kept in `data/hoigen_logs/old_stats_arctic_random/`.
 
 ## The 2026-12-01 run
 

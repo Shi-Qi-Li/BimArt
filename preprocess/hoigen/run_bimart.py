@@ -48,6 +48,10 @@ def main():
         data.install()
     elif datasets == "arctic":
         data.install_arctic()
+        from preprocess.hoigen import infer_parallel
+        if sys.argv[1] == "infer_arctic" and os.environ.get(infer_parallel.SHARD_ENV):
+            args = sys.argv[2:]
+            infer_parallel.install_shard(args[args.index("--config_file") + 1])  # a worker of infer_parallel.py
     else:
         from utils import yaml_util
         args = sys.argv[2:]
