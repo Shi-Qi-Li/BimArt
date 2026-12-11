@@ -19,9 +19,10 @@ The rule, per object. ARCTIC's template already turns the top part about its z a
 export.py's frames do, so only two things can differ from export.py's "gravity" rule:
   * z sign. Vertical hinges (world up within 45 deg of z at rest) keep z up, as all 3 of ARCTIC's (espresso
     machine, microwave, scissors) already do. Other hinges: z is signed so that a positive angle opens the part,
-    opening meaning away from the object's median starting angle (ARCTIC's sequences start closed). ketchup and
-    phone open with a negative angle, so their z flips and their angle is negated (angle 0 stays where ARCTIC put
-    it: no model input depends on it, the features see the posed object).
+    read from the shape (hoigen_utils.opening_sign, as export.py does). All 8 already do, so no z flips: ARCTIC's
+    angle 0 is the closed pose of every object. (Until 2026-12-11 opening was taken as away from the median starting
+    angle; ketchup and phone sequences start open, so their z was flipped by mistake. Models trained on those frames
+    need them for evaluation: arctic_frames_before_20261211.json.)
   * the turn about z: hoigen_utils.gravity_axes, the function export.py uses, with world up (+z) and the
     object -> person direction (+y: ARCTIC's subject faces -y; measured, object -> pelvis is +y in every object's
     sequences) at rest, i.e. at each sequence's first frame, averaged over the object's sequences.
@@ -67,7 +68,6 @@ CATEGORIES = ["box", "espressomachine", "ketchup", "laptop", "microwave", "mixer
               "scissors", "waffleiron", "capsulemachine"]
 WORLD_UP = np.array([0.0, 0.0, 1.0])
 TOWARD_PERSON = np.array([0.0, 1.0, 0.0])  # object -> person in ARCTIC's world (export.TOWARD_PERSON["arctic"])
-OPEN_MIN = 0.2      # rad: frames at least this far from the starting angle decide which way the part opens
 CHECK_TOL = 1e-5    # m
 
 
@@ -80,6 +80,8 @@ def parse_args():
     p.add_argument("--frames_json", default=None,
                    help="take each object's frame from this arctic_frames.json (e.g. preprocess/hoigen/arctic_frames.json) "
                         "instead of computing it from all sequences")
+    p.add_argument("--frames_only", default=None, metavar="JSON",
+                   help="compute the object frames, write them to this file and stop (no features)")
     p.add_argument("--out", default="data/arctic_processed_data_gravity")
     p.add_argument("--workers", type=int, default=24)
     p.add_argument("--threads", type=int, default=1, help="torch threads per worker")
@@ -116,21 +118,23 @@ def unit_mean(vs):
     return m / np.linalg.norm(m)
 
 
-def object_frame(cat, states):
-    '''The rule for one object from the first-frame states of its sequences -> (M, sigma, info).'''
+def object_frame(cat, states, verts, parts):
+    '''The rule for one object from its template (as stored) and its sequences' states -> (M, sigma, info).'''
     rest = [R.from_rotvec(st[0, 1:4]).as_matrix() for st in states]
     ups = np.array([Rg.T @ WORLD_UP for Rg in rest])        # world up at rest, ARCTIC template coordinates
     tows = np.array([Rg.T @ TOWARD_PERSON for Rg in rest])  # object -> person at rest
     up, tow = unit_mean(ups), unit_mean(tows)
     cos_up = float(up[2])
     start = float(np.median([st[0, 0] for st in states]))
-    d = np.concatenate([st[:, 0] for st in states]) - start
-    moved = d[np.abs(d) >= OPEN_MIN]
-    pos_share = float((moved > 0).mean()) if len(moved) else 1.0
+    # ARCTIC turns the top part (0) about -z by its angle; compare the closest and widest angles in use
+    lo, hi = np.percentile(np.concatenate([st[:, 0] for st in states]), [1, 99])
+    opens, margin = hu.opening_sign(verts[parts == 0].astype(np.float64), verts[parts == 1].astype(np.float64),
+                                    np.array([0.0, 0.0, -1.0]), float(lo), float(hi))
     if abs(cos_up) >= hu.VERTICAL_COS:
         sigma, z_rule = (1.0 if cos_up > 0 else -1.0), "vertical hinge: z up"
     else:
-        sigma, z_rule = (1.0 if pos_share >= 0.5 else -1.0), "positive angle opens (away from the median start)"
+        assert opens, "%s: no closed side" % cat
+        sigma, z_rule = opens, "positive angle opens (from the shape)"
     x, y, z, hinge = hu.gravity_axes(sigma * np.array([0.0, 0.0, 1.0]), up, tow)
     M = np.stack([x, y, z])
     assert np.allclose(M @ M.T, np.eye(3), atol=1e-9) and np.linalg.det(M) > 0
@@ -138,7 +142,7 @@ def object_frame(cat, states):
     info = {"category": cat, "sequences": len(states), "hinge": hinge, "hinge_up_cos": round(cos_up, 4),
             "z_rule": z_rule, "sigma": sigma, "flipped_z": sigma < 0,
             "turn_rule": "x = toward the person at rest" if hinge == "vertical" else "y = world up at rest",
-            "start_angle_median": round(start, 4), "opening_positive_share": round(pos_share, 4),
+            "start_angle_median": round(start, 4), "opens": opens, "open_margin": round(margin, 4),
             "up_rest_arctic": np.round(up, 4).tolist(), "up_rest_spread_deg": round(spread(ups, up), 2),
             "toward_rest_arctic": np.round(tow, 4).tolist(), "toward_rest_spread_deg": round(spread(tows, tow), 2),
             "M": M.tolist(), "up_template": np.round(M @ up, 4).tolist(), "toward_template": np.round(M @ tow, 4).tolist(),
@@ -249,17 +253,21 @@ def main():
         with open(args.frames_json) as f:
             frames = json.load(f)["objects"]
         print("object frames from %s" % args.frames_json, flush=True)
+    raw = {} if args.frames_json else data_util.load_mesh_dict(args.raw_dir + "/", CATEGORIES)
     for c in ([] if args.frames_json else CATEGORIES):
         states = [np.load(os.path.join(args.raw_dir, "raw_seqs", s, q + ".object.npy"), allow_pickle=True)
                   for cc, s, q in seqs if cc == c]
-        M, sigma, info = object_frame(c, states)
+        M, sigma, info = object_frame(c, states, np.asarray(raw[c]["verts"]), np.asarray(raw[c]["parts"]))
         frames[c] = info
         print("%-16s %-10s z %s, %s; turn about z %+7.1f deg; rest up spread %.1f deg, toward spread %.1f deg"
               % (c, info["hinge"], "flipped" if info["flipped_z"] else "kept", info["turn_rule"],
                  info["turn_about_z_deg"], info["up_rest_spread_deg"], info["toward_rest_spread_deg"]), flush=True)
-    os.makedirs(args.out, exist_ok=True)
-    with open(os.path.join(args.out, "arctic_frames.json"), "w") as f:
+    os.makedirs(args.out if not args.frames_only else os.path.dirname(os.path.abspath(args.frames_only)), exist_ok=True)
+    with open(args.frames_only or os.path.join(args.out, "arctic_frames.json"), "w") as f:
         json.dump({"rule": "gravity (hoigen_utils.gravity_axes), see arctic_frame.py", "objects": frames}, f, indent=1)
+    if args.frames_only:
+        print("object frames written to %s" % args.frames_only)
+        return
     unit = data_util.load_unit_mesh_dict()
     mesh_dict = {}
     for c, e in unit.items():

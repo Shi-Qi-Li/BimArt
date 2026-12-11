@@ -51,7 +51,7 @@ def parse_args():
     p.add_argument("--test_frac", type=float, default=0.0,
                    help="objects held out for test, per source (default 0: every sequence is training data)")
     p.add_argument("--seed", type=int, default=0)
-    p.add_argument("--force", action="store_true", help="recompute clips whose features exist")
+    p.add_argument("--force", action="store_true", help="recompute clips whose features exist (those older than their export always are)")
     return p.parse_args()
 
 
@@ -205,7 +205,10 @@ def process(job):
     try:
         state = np.load(stem + ".object.npy")
         hs = np.load(stem + ".hand_state.npy")
-        if not (os.path.exists(hand_path) and os.path.exists(obj_path)) or force:
+        raw_time = max(os.path.getmtime(f) for f in (os.path.join(raw_dir, "meta/object_vtemplates", key, "template.npz"),
+                                                     stem + ".object.npy", stem + ".mano.npy"))
+        done = all(os.path.exists(f) and os.path.getmtime(f) >= raw_time for f in (hand_path, obj_path))
+        if not done or force:  # missing, or older than the export they come from (the mesh dict is always the new one)
             mano = np.load(stem + ".mano.npy", allow_pickle=True).item()
             n = entry["num_feature_verts"]
             hand, obj, vl, vr = features(mano, state, template["verts"], template["parts"], entry["verts"], n,

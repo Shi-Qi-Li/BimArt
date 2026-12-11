@@ -14,7 +14,8 @@ under `data/`.
 | `run_bimart.py` | `bimart_env` | runs BimArt's unmodified training / inference scripts with those datasets |
 | `infer_parallel.py` | `bimart_env` | BimArt's inference on ARCTIC's test windows split over GPU worker processes (same outputs, per-window seeds, resumable) |
 | `check.py` | `bimart_env` | checks: ARCTIC reproduction, windows, sample formats, mesh dict, contact sanity, template frames |
-| `hoigen_utils.py` | both | names, the crop, the window rule, the template rule (`gravity_axes`) |
+| `hoigen_utils.py` | both | names, the crop, the window rule, the template rules (`opening_sign`, `gravity_axes`, `arctic_counterpart`) |
+| `arctic_frames.json` | | ARCTIC's 11 objects under the gravity rule (`arctic_frame.py --frames_only`); `arctic_frames_before_20261211.json` is the version with ketchup and phone flipped by mistake, needed to evaluate models trained before 2026-12-11 |
 | `configs/*.yaml` | | BimArt configs that inherit `config_files/*` and point at the hoi_gen data |
 
 ## Run
@@ -29,7 +30,7 @@ python preprocess/hoigen/features.py --workers 48           # 1.5 min; data/hoig
 python preprocess/hoigen/stats.py --workers 48              # 1 min; shared translation spread (see below)
 python preprocess/hoigen/arctic_frame.py --workers 24       # 2 min; ARCTIC in the same frame (56 GB), checked
 python preprocess/hoigen/check.py --arctic box/s01/box_grab_01 laptop/s10/laptop_use_01 \
-       --base_dir data/hoigen_processed_data --frames       # all checks should PASS
+       --base_dir data/hoigen_processed_data --frames --opening   # all checks should PASS
 
 # train BimArt's two models (GPU) with its own scripts:
 python preprocess/hoigen/run_bimart.py train_motion  --yaml_file preprocess/hoigen/configs/train_motion_hoigen.yaml
@@ -95,12 +96,12 @@ per sample on an H100). On another machine it needs, besides this repo and BimAr
 `data/hoigen_arctic_mixed/*_norm_stats.pkl`, the two model folders `experiments/motion_model_mixed/` and
 `experiments/contact_model_mixed/` (at least `model_final.pth`), and ARCTIC's test set in the gravity frame. Build
 the latter there instead of copying it (8.4 GB): from ARCTIC's raw data for the 44 test sequences (`object.npy` and
-`mano.npy`, 14 MB, plus the 11 `meta/object_vtemplates/<object>/{mesh.obj,parts.json}`, 3 MB) and the frames in
-`preprocess/hoigen/arctic_frames.json`,
+`mano.npy`, 14 MB, plus the 11 `meta/object_vtemplates/<object>/{mesh.obj,parts.json}`, 3 MB) and the frames these
+models were trained with, `preprocess/hoigen/arctic_frames_before_20261211.json`,
 
 ```bash
 python preprocess/hoigen/arctic_frame.py --raw_dir data/arctic_raw --ref_dir "" \
-       --frames_json preprocess/hoigen/arctic_frames.json      # 20 s; data/arctic_processed_data_gravity
+       --frames_json preprocess/hoigen/arctic_frames_before_20261211.json   # 20 s; data/arctic_processed_data_gravity
 ```
 
 writes the 44 test sequences and the mesh dict; BimArt's split picks the same 278 windows. Tested 2026-12-09 from a
@@ -137,8 +138,10 @@ composed with the template frame. The base may move (lifted objects). Metres.
 contacts and hands in the template frame, so an object must sit in it the same way in hoi_gen as in ARCTIC. The
 default rule, `gravity`, fixes all three rotational degrees of freedom from the hinge and the world at rest:
 * z along the hinge. Vertical hinges (within 45 deg of up) point up; other hinges are signed so that a positive
-  angle opens the part, opening meaning away from the joint limit the clip starts nearest to; joints without limits
-  point to the person's right. Angle 0 is that closed pose.
+  angle opens the part, and angle 0 is the closed side, as for all 11 ARCTIC objects. **Which side is closed is read
+  from the shape** (`hoigen_utils.opening_sign`): the side on which the moving and the fixed part lie closer together
+  (mean inverse distance over pairs of surface points), compared at the angles the clip visits, widened by 20 deg.
+  Parts with no closed side (wheels, knobs, screw caps: under 2% difference) point to the person's right.
 * the turn about the hinge (`hoigen_utils.gravity_axes`, with the base pose at the clip's first frame): horizontal
   hinges get **y = world up**; vertical hinges, whose z is already up, get **x = toward the person**.
 
@@ -147,12 +150,29 @@ So every object's "up" (and, for vertical hinges, the person's side) is the same
 vertical hinges, world up at rest exactly on +y / +z (p90 0 deg; up to 44 deg for the 8 hinges tilted within 15 deg
 of the 45 deg split); ARCTIC within 2 deg (phone 7 deg).
 
+**Bug fixed on 2026-12-11.** Until then "closed" was the joint limit nearest to the pose the clip *starts* in. A clip
+that starts open got its z reversed, and with "up" fixed that turns the object by 180 deg about up: 131 of the 197
+laptops with a clear base side lay on the other side of the hinge from ARCTIC's laptop, and the positive angle opened
+only 47 of the 93 flat-hinge clips whose name says open or close. Now 194 of 195 laptops lie on ARCTIC's side, and 85
+of the 93 open with a positive angle (3 of the other 8 move both ways, so their name does not settle it). It affected
+every rule but `urdf`, so all data and models from before that date. `check.py --opening` re-measures it on the stored
+templates, and rejects data exported before the fix. Known limits: some URDFs let a door swing into the body
+(microwaves); there the parts are closest at the impossible end. Those hinges are vertical, so only the pose at angle
+0 is wrong, not the direction, and `arctic_original` corrects it for microwaves.
+
+`arctic_original` is for training together with ARCTIC in ARCTIC's own frame. ARCTIC turns each object about its hinge
+differently (world up at rest lies at -49 deg from x for the box, +100 for the notebook, ...), so no rule
+reproduces it. A clip whose object type and moving part ARCTIC also has (`hoigen_utils.arctic_counterpart`: 393
+clips, of which 238 laptops, 75 boxes, 58 scissors, 11 phones, 9 microwaves) gets the turn that lines its closed
+shape up with ARCTIC's (`export.match_turn`); the others get a random turn. Comparing shapes instead of "up" matters
+for the phone (ARCTIC's rests open and face down) and for scissors (no fixed side toward the person).
+
 Earlier rules, still available: `arctic_random` has the same z conventions but turns each object about its hinge by
 a random angle (fixed per object), so that the models would learn every turn. They did not: with one clip per
 object they memorised each object at its one turn (2026-12-06: on 110 training clips re-exported at a new turn,
 the motion model given GT contact went from 0.7 to 6.6 cm hand error, the contact model's IoU with GT from 0.28 to
 0.09), and transferred nothing to ARCTIC. `urdf` is the first rule (z = minus the URDF joint axis, x from the URDF
-base frame, whose up axis varies by source: z for 882 clips, y for 534). Both reproduce their old data exactly.
+base frame, whose up axis varies by source: z for 882 clips, y for 534). `urdf` reproduces its old data exactly.
 No rule changes the world: object and hands in the world are identical under every rule (checked on all 1,457
 clips: original meshes posed 8.6e-8 m, MANO bit-identical). The template's 4,000 surface samples are drawn in the
 template frame, so for 22% of objects a different rule gives a different, equally even sampling of the same surface
@@ -212,9 +232,13 @@ retraining: a model must be tested with the stats it was trained with.
 
 ARCTIC's templates also turn the top part about z through the origin, so re-framing ARCTIC is one rotation per
 object (`arctic_frames.json` has every number):
-* z sign: the 3 vertical hinges (espresso machine, microwave, scissors) already point up. Of the 8 horizontal ones,
-  ketchup and phone open with a negative angle (ARCTIC's sequences start closed: ketchup at 2.40 rad, phone at 2.87,
-  and the angle falls as they open), so their z flips and their angle is negated.
+* z sign: nothing flips. The 3 vertical hinges (espresso machine, microwave, scissors) already point up, and the 8
+  horizontal ones already open with a positive angle: ARCTIC's angle 0 is every object's closed pose. (Until
+  2026-12-11 ketchup and phone were flipped by mistake, because their sequences start open, at 2.40 and 2.87 rad.
+  `data/arctic_processed_data_gravity` built before then has the flip; rebuild it with `--force` before training on
+  re-exported gravity data, and keep or rebuild the old one, with `--frames_json
+  preprocess/hoigen/arctic_frames_before_20261211.json`, for models trained on it.) ARCTIC's phone rests face down, so
+  with y = world up it lies turned by 180 deg from a phone resting face up; `arctic_original` has no such difference.
 * turn about z: `gravity_axes` with world up (+z) and the person's side (+y; object -> pelvis is +y in every
   object's sequences) at each sequence's first frame, averaged per object. Up varies by at most 6 deg across an
   object's sequences; the person's side by up to 25 / 57 / 78 deg for the espresso machine / microwave / scissors,
@@ -257,7 +281,23 @@ from the first `_` token of a sequence name); `<sequence>` = `<key>_<motion name
 subject. Both feature files also hold `hand_state` and `frame_offset` (hoi_gen frame number of saved frame 0);
 BimArt ignores extra keys.
 
-## The 2026-12-06 re-export (gravity frame)
+## The 2026-12-11 re-export (ARCTIC's original frame, after the opening-direction fix)
+
+```bash
+python preprocess/hoigen/export.py --workers 48 --template_frame arctic_original --out data/hoigen_raw_arctic_original   # art
+python preprocess/hoigen/features.py --workers 48 --raw_dir data/hoigen_raw_arctic_original --out data/hoigen_processed_data_arctic_original
+python preprocess/hoigen/stats.py --workers 48 --base_dir data/hoigen_processed_data_arctic_original \
+       --arctic_dir data/arctic_processed_data --out_dir data/hoigen_arctic_mixed_original
+python preprocess/hoigen/check.py --opening --raw_dir data/hoigen_raw_arctic_original --base_dir data/hoigen_processed_data_arctic_original
+python preprocess/hoigen/check.py --mixed preprocess/hoigen/configs/train_contact_mixed_arctic_original.yaml ""
+```
+
+Same 1,457 clips and 292,548 windows as before the fix, the same motion in the world (7.5e-8 m, MANO files
+byte-identical); 885 clips byte-identical, 572 in a new frame (141 laptops, 57 scissors, 11 phones, 9 microwaves, the
+ketchup, the mixer, 352 objects ARCTIC does not have). Feature checks: object pose 1.5e-7 m, MANO 2.4e-7 m; all checks
+pass. `data/hoigen_raw` and `data/hoigen_processed_data` (gravity) were not re-exported and still have the old frames.
+
+## The 2026-12-06 re-export (gravity frame; made before the 2026-12-11 fix)
 
 Same 1,457 clips and skips as below; 292,548 windows. All checks pass (object pose 1.4e-7 m, MANO 2.4e-7 m;
 `check.py --base_dir ... --frames`). Normalization stats: only the three rotation dimensions changed (translation

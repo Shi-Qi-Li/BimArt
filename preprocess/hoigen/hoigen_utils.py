@@ -15,6 +15,35 @@ PRED_HORIZON = 64       # BimArt's window length (config data.pred_horizon)
 MESH_DICT_NAME = "mesh_dict_unit_sphere_085_no_recenter.npy"
 SPLIT_NAME = "split.json"
 VERTICAL_COS = float(np.cos(np.radians(45)))  # a hinge within 45 deg of world up counts as vertical
+OPEN_WIDEN = float(np.radians(20))  # opening_sign compares the clip's extreme angles, widened by this
+OPEN_TOL = 0.02         # relative closeness difference under which a part has no closed side (wheels, screw caps)
+SHAPE_POINTS = 2000     # surface samples per part for opening_sign and match_turn
+
+
+def axis_rotation(axis, angle):
+    '''Rotation matrix about the unit `axis` (Rodrigues).'''
+    x, y, z = axis
+    K = np.array([[0, -z, y], [z, 0, -x], [-y, x, 0]])
+    return np.eye(3) + np.sin(angle) * K + (1 - np.cos(angle)) * (K @ K)
+
+
+def closeness(moving, fixed, size):
+    '''How closely two point sets lie together: the mean of 1 / (distance + 1% of size) over all pairs, times size.
+    Highest with the part folded onto or shut against the other, whatever the hinge is (lid, door, cap, blade).'''
+    d2 = (moving ** 2).sum(1)[:, None] + (fixed ** 2).sum(1)[None] - 2 * moving @ fixed.T
+    return float((size / (np.sqrt(np.maximum(d2, 0)) + 0.01 * size)).mean())
+
+
+def opening_sign(moving, fixed, axis, lo, hi):
+    '''Which way a hinged part opens, from its shape alone -> (sign, margin). moving / fixed: surface points relative
+    to a point on the hinge, with the moving part at joint angle 0; lo < hi: the two joint angles to compare. sign +1:
+    a growing angle takes the part away from the fixed part (lo is the closed side), -1: hi is the closed side, 0: no
+    closed side (the two ends are equally close within OPEN_TOL). It does not look at where a clip starts: clips that
+    start open (every ARCTIC phone and ketchup sequence, most hoi_gen laptops) would come out reversed.'''
+    size = float(np.sqrt(max((moving ** 2).sum(1).max(), (fixed ** 2).sum(1).max())))
+    c_lo, c_hi = (closeness(moving @ axis_rotation(axis, a).T, fixed, size) for a in (lo, hi))
+    margin = (c_lo - c_hi) / max(c_lo, c_hi)
+    return (0.0 if abs(margin) < OPEN_TOL else float(np.sign(margin))), margin
 
 
 def gravity_axes(z, up, toward):
@@ -33,6 +62,28 @@ def gravity_axes(z, up, toward):
     y = up - (up @ z) * z
     y /= np.linalg.norm(y)
     return np.cross(y, z), y, z, "horizontal"
+
+
+# hoi_gen objects whose moving part is the one that moves on an ARCTIC object: object key, then clip name or joint
+# (both must match), and what must not appear. A mixer's speed knob or a microwave's turntable is no counterpart.
+ARCTIC_COUNTERPARTS = [
+    ("laptop", r"laptop", r"", r"key_|button|touchpad|trackpad|fan(_|\b)"),
+    ("microwave", r"microwave", r"door", r"turntable|knob|dial"),
+    ("box", r"(^|-)box(-|$)", r"lid|cover|top", r"latch|hasp|handle|drawer|crank|knob|adjuster"),
+    ("scissors", r"scissor", r"", r""),
+    ("phone", r"flip-phone|foldable", r"", r"wheel|button|key_"),
+    ("ketchup", r"bottle", r"flip_cap|flip_lid", r"jack"),
+    ("mixer", r"mixer", r"head", r"knob|lever|switch|dial"),
+]
+
+
+def arctic_counterpart(key, motion, joint_name):
+    '''The ARCTIC object a hoi_gen clip corresponds to (same object type and same moving part), or None.'''
+    part = (motion + " " + joint_name).lower()
+    for cat, key_re, part_re, not_re in ARCTIC_COUNTERPARTS:
+        if re.search(key_re, key.lower()) and re.search(part_re, part) and not (not_re and re.search(not_re, part)):
+            return cat
+    return None
 
 
 def object_key(folder):

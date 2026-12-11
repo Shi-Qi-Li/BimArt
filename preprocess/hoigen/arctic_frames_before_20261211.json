@@ -1,0 +1,577 @@
+{
+ "rule": "gravity (hoigen_utils.gravity_axes), see arctic_frame.py",
+ "objects": {
+  "box": {
+   "category": "box",
+   "sequences": 25,
+   "hinge": "horizontal",
+   "hinge_up_cos": 0.0002,
+   "z_rule": "positive angle opens (away from the median start)",
+   "sigma": 1.0,
+   "flipped_z": false,
+   "turn_rule": "y = world up at rest",
+   "start_angle_median": 0.0003,
+   "opening_positive_share": 1.0,
+   "up_rest_arctic": [
+    0.6583,
+    -0.7528,
+    0.0002
+   ],
+   "up_rest_spread_deg": 0.37,
+   "toward_rest_arctic": [
+    0.7527,
+    0.6582,
+    -0.017
+   ],
+   "toward_rest_spread_deg": 4.36,
+   "M": [
+    [
+     -0.7527507652895497,
+     -0.658305616986516,
+     0.0
+    ],
+    [
+     0.658305616986516,
+     -0.7527507652895497,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "up_template": [
+    -0.0,
+    1.0,
+    0.0002
+   ],
+   "toward_template": [
+    -0.9999,
+    0.0,
+    -0.017
+   ],
+   "turn_about_z_deg": -138.83
+  },
+  "espressomachine": {
+   "category": "espressomachine",
+   "sequences": 28,
+   "hinge": "vertical",
+   "hinge_up_cos": 0.9996,
+   "z_rule": "vertical hinge: z up",
+   "sigma": 1.0,
+   "flipped_z": false,
+   "turn_rule": "x = toward the person at rest",
+   "start_angle_median": 0.2121,
+   "opening_positive_share": 0.6383,
+   "up_rest_arctic": [
+    0.0089,
+    0.0268,
+    0.9996
+   ],
+   "up_rest_spread_deg": 0.45,
+   "toward_rest_arctic": [
+    -0.0556,
+    -0.9981,
+    0.0277
+   ],
+   "toward_rest_spread_deg": 24.86,
+   "M": [
+    [
+     -0.05566640996234414,
+     -0.998449423256834,
+     0.0
+    ],
+    [
+     0.998449423256834,
+     -0.05566640996234414,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "up_template": [
+    -0.0272,
+    0.0074,
+    0.9996
+   ],
+   "toward_template": [
+    0.9996,
+    -0.0,
+    0.0277
+   ],
+   "turn_about_z_deg": -93.19
+  },
+  "ketchup": {
+   "category": "ketchup",
+   "sequences": 28,
+   "hinge": "horizontal",
+   "hinge_up_cos": 0.0238,
+   "z_rule": "positive angle opens (away from the median start)",
+   "sigma": -1.0,
+   "flipped_z": true,
+   "turn_rule": "y = world up at rest",
+   "start_angle_median": 2.3954,
+   "opening_positive_share": 0.0419,
+   "up_rest_arctic": [
+    0.9949,
+    0.0978,
+    0.0238
+   ],
+   "up_rest_spread_deg": 1.78,
+   "toward_rest_arctic": [
+    -0.0408,
+    0.6857,
+    -0.7267
+   ],
+   "toward_rest_spread_deg": 153.59,
+   "M": [
+    [
+     -0.09786395006274927,
+     0.9951998026919597,
+     0.0
+    ],
+    [
+     0.9951998026919597,
+     0.09786395006274927,
+     0.0
+    ],
+    [
+     -0.0,
+     -0.0,
+     -1.0
+    ]
+   ],
+   "up_template": [
+    -0.0,
+    0.9997,
+    -0.0238
+   ],
+   "toward_template": [
+    0.6864,
+    0.0265,
+    0.7267
+   ],
+   "turn_about_z_deg": 95.62
+  },
+  "laptop": {
+   "category": "laptop",
+   "sequences": 29,
+   "hinge": "horizontal",
+   "hinge_up_cos": -0.0073,
+   "z_rule": "positive angle opens (away from the median start)",
+   "sigma": 1.0,
+   "flipped_z": false,
+   "turn_rule": "y = world up at rest",
+   "start_angle_median": 0.0014,
+   "opening_positive_share": 1.0,
+   "up_rest_arctic": [
+    0.1521,
+    -0.9883,
+    -0.0073
+   ],
+   "up_rest_spread_deg": 0.54,
+   "toward_rest_arctic": [
+    0.9884,
+    0.1519,
+    -0.0061
+   ],
+   "toward_rest_spread_deg": 32.54,
+   "M": [
+    [
+     -0.9883607117449323,
+     -0.15212857548485315,
+     0.0
+    ],
+    [
+     0.15212857548485315,
+     -0.9883607117449323,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "up_template": [
+    0.0,
+    1.0,
+    -0.0073
+   ],
+   "toward_template": [
+    -1.0,
+    0.0002,
+    -0.0061
+   ],
+   "turn_about_z_deg": -171.25
+  },
+  "microwave": {
+   "category": "microwave",
+   "sequences": 27,
+   "hinge": "vertical",
+   "hinge_up_cos": 0.9999,
+   "z_rule": "vertical hinge: z up",
+   "sigma": 1.0,
+   "flipped_z": false,
+   "turn_rule": "x = toward the person at rest",
+   "start_angle_median": 0.0,
+   "opening_positive_share": 1.0,
+   "up_rest_arctic": [
+    -0.0149,
+    -0.0055,
+    0.9999
+   ],
+   "up_rest_spread_deg": 1.03,
+   "toward_rest_arctic": [
+    0.9989,
+    -0.0432,
+    0.0181
+   ],
+   "toward_rest_spread_deg": 57.27,
+   "M": [
+    [
+     0.9990653343078156,
+     -0.043225661179588225,
+     0.0
+    ],
+    [
+     0.043225661179588225,
+     0.9990653343078156,
+     -0.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "up_template": [
+    -0.0147,
+    -0.0062,
+    0.9999
+   ],
+   "toward_template": [
+    0.9998,
+    0.0,
+    0.0181
+   ],
+   "turn_about_z_deg": -2.48
+  },
+  "mixer": {
+   "category": "mixer",
+   "sequences": 29,
+   "hinge": "horizontal",
+   "hinge_up_cos": -0.0006,
+   "z_rule": "positive angle opens (away from the median start)",
+   "sigma": 1.0,
+   "flipped_z": false,
+   "turn_rule": "y = world up at rest",
+   "start_angle_median": 0.0,
+   "opening_positive_share": 1.0,
+   "up_rest_arctic": [
+    0.9854,
+    -0.1701,
+    -0.0006
+   ],
+   "up_rest_spread_deg": 1.49,
+   "toward_rest_arctic": [
+    0.0881,
+    0.4215,
+    -0.9025
+   ],
+   "toward_rest_spread_deg": 167.42,
+   "M": [
+    [
+     -0.17006982658745523,
+     -0.9854320139332358,
+     0.0
+    ],
+    [
+     0.9854320139332358,
+     -0.17006982658745523,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "up_template": [
+    -0.0,
+    1.0,
+    -0.0006
+   ],
+   "toward_template": [
+    -0.4304,
+    0.0152,
+    -0.9025
+   ],
+   "turn_about_z_deg": -99.79
+  },
+  "notebook": {
+   "category": "notebook",
+   "sequences": 25,
+   "hinge": "horizontal",
+   "hinge_up_cos": 0.0117,
+   "z_rule": "positive angle opens (away from the median start)",
+   "sigma": 1.0,
+   "flipped_z": false,
+   "turn_rule": "y = world up at rest",
+   "start_angle_median": 0.0,
+   "opening_positive_share": 1.0,
+   "up_rest_arctic": [
+    -0.1685,
+    0.9856,
+    0.0117
+   ],
+   "up_rest_spread_deg": 1.24,
+   "toward_rest_arctic": [
+    0.0819,
+    0.0271,
+    -0.9963
+   ],
+   "toward_rest_spread_deg": 86.18,
+   "M": [
+    [
+     0.9856926137479112,
+     0.16855287361184623,
+     -0.0
+    ],
+    [
+     -0.16855287361184623,
+     0.9856926137479112,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "up_template": [
+    0.0,
+    0.9999,
+    0.0117
+   ],
+   "toward_template": [
+    0.0853,
+    0.0129,
+    -0.9963
+   ],
+   "turn_about_z_deg": 9.7
+  },
+  "phone": {
+   "category": "phone",
+   "sequences": 29,
+   "hinge": "horizontal",
+   "hinge_up_cos": -0.016,
+   "z_rule": "positive angle opens (away from the median start)",
+   "sigma": -1.0,
+   "flipped_z": true,
+   "turn_rule": "y = world up at rest",
+   "start_angle_median": 2.8683,
+   "opening_positive_share": 0.0,
+   "up_rest_arctic": [
+    -0.0448,
+    -0.9989,
+    -0.016
+   ],
+   "up_rest_spread_deg": 6.05,
+   "toward_rest_arctic": [
+    0.4642,
+    -0.062,
+    0.8836
+   ],
+   "toward_rest_spread_deg": 173.94,
+   "M": [
+    [
+     0.9989975323803493,
+     -0.04476528005020026,
+     0.0
+    ],
+    [
+     -0.04476528005020026,
+     -0.9989975323803493,
+     0.0
+    ],
+    [
+     -0.0,
+     -0.0,
+     -1.0
+    ]
+   ],
+   "up_template": [
+    0.0,
+    0.9999,
+    0.016
+   ],
+   "toward_template": [
+    0.4665,
+    0.0411,
+    -0.8836
+   ],
+   "turn_about_z_deg": -2.57
+  },
+  "scissors": {
+   "category": "scissors",
+   "sequences": 24,
+   "hinge": "vertical",
+   "hinge_up_cos": 0.9999,
+   "z_rule": "vertical hinge: z up",
+   "sigma": 1.0,
+   "flipped_z": false,
+   "turn_rule": "x = toward the person at rest",
+   "start_angle_median": 1.3108,
+   "opening_positive_share": 0.0,
+   "up_rest_arctic": [
+    -0.0104,
+    -0.0083,
+    0.9999
+   ],
+   "up_rest_spread_deg": 1.47,
+   "toward_rest_arctic": [
+    0.2357,
+    0.9717,
+    0.0139
+   ],
+   "toward_rest_spread_deg": 78.43,
+   "M": [
+    [
+     0.23570787110376593,
+     0.9718239549937686,
+     0.0
+    ],
+    [
+     -0.9718239549937686,
+     0.23570787110376593,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "up_template": [
+    -0.0105,
+    0.0081,
+    0.9999
+   ],
+   "toward_template": [
+    0.9999,
+    -0.0,
+    0.0139
+   ],
+   "turn_about_z_deg": 76.37
+  },
+  "waffleiron": {
+   "category": "waffleiron",
+   "sequences": 30,
+   "hinge": "horizontal",
+   "hinge_up_cos": 0.0067,
+   "z_rule": "positive angle opens (away from the median start)",
+   "sigma": 1.0,
+   "flipped_z": false,
+   "turn_rule": "y = world up at rest",
+   "start_angle_median": 0.0057,
+   "opening_positive_share": 1.0,
+   "up_rest_arctic": [
+    0.1428,
+    -0.9897,
+    0.0067
+   ],
+   "up_rest_spread_deg": 1.55,
+   "toward_rest_arctic": [
+    0.9098,
+    0.1139,
+    -0.399
+   ],
+   "toward_rest_spread_deg": 146.83,
+   "M": [
+    [
+     -0.9897574863324446,
+     -0.14275895155429139,
+     0.0
+    ],
+    [
+     0.14275895155429139,
+     -0.9897574863324446,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "up_template": [
+    0.0,
+    1.0,
+    0.0067
+   ],
+   "toward_template": [
+    -0.9168,
+    0.0171,
+    -0.399
+   ],
+   "turn_about_z_deg": -171.79
+  },
+  "capsulemachine": {
+   "category": "capsulemachine",
+   "sequences": 27,
+   "hinge": "horizontal",
+   "hinge_up_cos": 0.0157,
+   "z_rule": "positive angle opens (away from the median start)",
+   "sigma": 1.0,
+   "flipped_z": false,
+   "turn_rule": "y = world up at rest",
+   "start_angle_median": 0.0,
+   "opening_positive_share": 1.0,
+   "up_rest_arctic": [
+    -0.83,
+    -0.5576,
+    0.0157
+   ],
+   "up_rest_spread_deg": 1.54,
+   "toward_rest_arctic": [
+    0.4841,
+    -0.7527,
+    -0.4462
+   ],
+   "toward_rest_spread_deg": 149.1,
+   "M": [
+    [
+     -0.5576380032603269,
+     0.8300842471218423,
+     0.0
+    ],
+    [
+     -0.8300842471218423,
+     -0.5576380032603269,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "up_template": [
+    -0.0,
+    0.9999,
+    0.0157
+   ],
+   "toward_template": [
+    -0.8948,
+    0.0179,
+    -0.4462
+   ],
+   "turn_about_z_deg": 123.89
+  }
+ }
+}

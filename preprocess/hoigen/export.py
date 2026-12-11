@@ -12,7 +12,7 @@ Per clip (see README.md in this folder):
   * object: geometry from hoi_gen.assets.urdf.load_object (collision meshes, else visual), the same surface the
     hands were generated against. Template frame (--template_frame, see template_frame()): origin on the hinge,
     z along it with ARCTIC's conventions (vertical hinges point up, otherwise a positive angle opens the part,
-    angle 0 = closed); by default ("gravity") the turn about the hinge is fixed by the world at rest: horizontal
+    angle 0 = closed; closed is read from the shape, never from the pose the clip starts in); by default ("gravity") the turn about the hinge is fixed by the world at rest: horizontal
     hinges get y = world up, vertical hinges x = toward the person. arctic_frame.py re-frames ARCTIC the same way.
     Part 0 (top) = the moving joint's child subtree, part 1 (bottom) = every other link. The template is like
     ARCTIC's: its vertices are N points sampled evenly over the surface (area-weighted pool, then farthest-point
@@ -61,7 +61,8 @@ WORLDS = {"arctic": R.from_euler("x", 90, degrees=True).as_matrix(), "hoigen": n
 WORLD_UP = {"arctic": np.array([0.0, 0.0, 1.0]), "hoigen": np.array([0.0, 1.0, 0.0])}
 TOWARD_PERSON = {"arctic": np.array([0.0, 1.0, 0.0]), "hoigen": np.array([0.0, 0.0, -1.0])}  # object -> person
 VERTICAL_COS = hu.VERTICAL_COS  # a hinge within 45 deg of up counts as vertical
-TEMPLATE_FRAMES = ("gravity", "arctic_random", "urdf")
+TEMPLATE_FRAMES = ("gravity", "arctic_original", "arctic_random", "urdf")
+ARCTIC_FRAMES = os.path.join(HERE, "arctic_frames.json")  # ARCTIC's own frames relative to the gravity rule (arctic_frame.py)
 
 
 def parse_args():
@@ -76,8 +77,11 @@ def parse_args():
     p.add_argument("--template_frame", choices=TEMPLATE_FRAMES, default="gravity",
                    help="template axes (see template_frame): gravity = ARCTIC's hinge conventions + the turn about the "
                         "hinge fixed by world up / the person's side at rest (default; arctic_frame.py applies the same "
-                        "rule to ARCTIC); arctic_random = the same hinge conventions + a random turn per object; "
+                        "rule to ARCTIC); arctic_original = for training with ARCTIC in its original frame: the turn that "
+                        "lines the shape up with ARCTIC's corresponding object, random for objects without one; arctic_random = the same hinge conventions + a random turn per object; "
                         "urdf = the earliest rule (z = -joint axis, x from the base frame)")
+    p.add_argument("--arctic_raw", default="data/arctic_raw",
+                   help="ARCTIC's raw data (meta/object_vtemplates), the shapes arctic_original lines up with")
     p.add_argument("--workers", type=int, default=24)
     p.add_argument("--limit", type=int, default=0, help="export only the first N usable clips (0 = all)")
     p.add_argument("--only", nargs="*", default=None, help="folder names to export")
@@ -252,22 +256,75 @@ def quick_usable(npz_path):
     return int(((q.max(0) - q.min(0)) > MOVE_TOL).sum()) == 1
 
 
-def template_frame(rule, axis_base, R_WB0, q, joint, key, zero_q, world):
+def surface_points(meshes, seed):
+    '''hu.SHAPE_POINTS area-weighted samples of the union of (verts, faces) meshes.'''
+    tri = trimesh.util.concatenate([trimesh.Trimesh(v, f, process=False) for v, f in meshes])
+    return np.asarray(trimesh.sample.sample_surface(tri, hu.SHAPE_POINTS, seed=seed)[0], np.float64)
+
+
+_ARCTIC = {}
+
+
+def arctic_shape(arctic_raw, cat):
+    '''(moving, fixed) surface points of an ARCTIC object as stored: its original frame, closed (angle 0).'''
+    if cat not in _ARCTIC:
+        d = os.path.join(arctic_raw, "meta/object_vtemplates", cat)
+        m = trimesh.load(os.path.join(d, "mesh.obj"), process=False, force="mesh")
+        with open(os.path.join(d, "parts.json")) as f:
+            part = np.array(json.load(f))[m.faces[:, 0]]
+        v = np.asarray(m.vertices, np.float64)
+        _ARCTIC[cat] = tuple(surface_points([(v, m.faces[part == k])], k) for k in (0, 1))
+    return _ARCTIC[cat]
+
+
+def match_turn(shape, ref, turns):
+    '''The turn about z (degrees, out of `turns`) that lines `shape` up best with `ref` -> (turn, error). Both are
+    (moving, fixed) points about the hinge; each is scaled to RMS radius 1. Error: the mean nearest-point distance
+    both ways, moving part to moving part and fixed to fixed.'''
+    from scipy.spatial import cKDTree
+    scaled = [[p / np.sqrt((np.concatenate(s) ** 2).sum(1).mean()) for p in s] for s in (shape, ref)]
+    trees = [cKDTree(p) for p in scaled[1]]
+    best = (None, np.inf)
+    for t in turns:
+        Rz = R.from_euler("z", t, degrees=True).as_matrix()
+        err = 0.0
+        for p, r, tree in zip(scaled[0], scaled[1], trees):
+            q = p @ Rz.T
+            err += (tree.query(q)[0].mean() + cKDTree(q).query(r)[0].mean()) / 4
+        if err < best[1]:
+            best = (float(t), float(err))
+    return best
+
+
+def template_frame(rule, axis_base, R_WB0, q, joint, key, zero_q, world, motion="", shape=None, arctic_raw=None):
     '''Template axes for one clip -> (sigma, q_ref, z_base, x_base, info). The template z axis is -sigma * the joint
     axis (unit, base frame), BimArt's angle is sigma * (qpos - q_ref), and the template shows the object at q_ref.
+    shape: (moving, fixed) surface points in the base frame about the hinge, the moving part at q[0].
 
-    "gravity" and "arctic_random" share ARCTIC's hinge conventions (measured on its 11 objects at rest):
+    All rules but "urdf" share ARCTIC's hinge conventions (the same for its 11 objects):
       * vertical hinges (|cos(axis, up)| >= VERTICAL_COS): z points up (ARCTIC 3 of 3);
-      * other hinges: z is signed so that a positive angle opens the part, opening meaning away from the joint limit
-        the clip starts nearest to; joints without limits: z points to the person's right;
-      * q_ref = that closed limit (the clip's first qpos without limits), so angle 0 is the closed pose.
+      * other hinges: z is signed so that a positive angle opens the part. Which way it opens comes from the shape
+        (hoigen_utils.opening_sign: away from the fixed part, compared at the angles the clip visits, since some joint
+        limits cannot be reached, e.g. a lid below the table). Parts without a closed side (wheels, knobs): z points
+        to the person's right, which is also where it points for a lid opened by a person in front of it;
+      * q_ref, where the angle is 0, is the joint limit on the closed side. Without a closed side: the limit that
+        keeps the angle positive. Joints without limits, or with a full turn between them: the clip's extreme angle
+        on the closed side, or its first one.
+    The pose the clip starts in must not decide any of this. Until 2026-12-11 "closed" was the limit nearest the
+    clip's start, so clips starting open got z reversed and, with up fixed, the object turned 180 deg: 131 of the 197
+    laptops with a clear base side.
     They differ in the turn of the object about z:
       * "gravity" (default) fixes it from the world with the object at rest (the base pose at the clip's first frame),
         hoigen_utils.gravity_axes: horizontal hinges y = world up, vertical hinges x = toward the person. So "up" and
         "the person's side" are the same template directions for every object. arctic_frame.py re-frames ARCTIC with
-        the same rule (and flips the z of its two objects whose positive angle closes), so both datasets match.
+        the same rule, so both datasets match.
       * "arctic_random" turns each object by a random angle (fixed per object). The models trained on it memorised
         each object at its one turn (2026-12-06: a new turn on training clips, 0.7 -> 6.6 cm with GT contact).
+      * "arctic_original" goes with ARCTIC in its original frame. ARCTIC turns each of its 11 objects differently, so
+        there is no rule to follow; a clip whose object type and moving part ARCTIC also has (hoigen_utils.
+        arctic_counterpart, e.g. a laptop's screen) is lined up with that ARCTIC object's stored shape (match_turn).
+        Horizontal hinges: up as at rest for ARCTIC's object, or the opposite way where that fits the shape better
+        (ARCTIC's phone rests face down); vertical hinges: any turn. All other clips get arctic_random's turn.
     "urdf" is the earliest rule: z = -joint axis, x from the URDF base frame, q_ref = the joint's zero.
     '''
     a = axis_base / np.linalg.norm(axis_base)
@@ -279,21 +336,60 @@ def template_frame(rule, axis_base, R_WB0, q, joint, key, zero_q, world):
     up, toward = WORLD_UP[world], TOWARD_PERSON[world]
     a_w = R_WB0 @ a
     cos_up = float(a_w @ up)
-    has_limits = joint.lower is not None and joint.upper is not None
-    closed = (joint.lower if abs(q[0] - joint.lower) <= abs(q[0] - joint.upper) else joint.upper) if has_limits else q[0]
+    q_min, q_max = float(q.min()), float(q.max())
+    limited = joint.lower is not None and joint.upper is not None and joint.upper - joint.lower < 2 * np.pi - 1e-3
+    lo, hi = q_min - hu.OPEN_WIDEN, q_max + hu.OPEN_WIDEN
+    if limited:
+        lo, hi = max(lo, min(joint.lower, q_min)), min(hi, max(joint.upper, q_max))
+    opens, margin = hu.opening_sign(shape[0], shape[1], a, lo - q[0], hi - q[0])
     if abs(cos_up) >= VERTICAL_COS:
         sigma, z_rule = (-1.0 if cos_up > 0 else 1.0), "vertical hinge: z up"
-    elif has_limits:
-        sigma, z_rule = (1.0 if closed == joint.lower else -1.0), "positive angle opens (away from the closed limit)"
+    elif opens:
+        sigma, z_rule = opens, "positive angle opens (from the shape)"
     else:
         right = np.cross(up, toward)
         ref = right if abs(a_w @ right) >= 0.3 else toward
-        sigma, z_rule = (-1.0 if a_w @ ref > 0 else 1.0), "no limits: z to the person's right"
+        sigma, z_rule = (-1.0 if a_w @ ref > 0 else 1.0), "no closed side: z to the person's right"
+    if limited:
+        closed = joint.lower if (opens or sigma) > 0 else joint.upper
+    else:
+        closed = q[0] if not opens else q_min if opens > 0 else q_max
     z_b = -sigma * a
     up_b, toward_b = R_WB0.T @ up, R_WB0.T @ toward   # world up / object -> person at rest, in the base frame
     info = {"rule": rule, "hinge": "vertical" if abs(cos_up) >= VERTICAL_COS else "horizontal",
-            "hinge_up_cos": round(cos_up, 4), "z_rule": z_rule, "sigma": sigma, "closed_q": float(closed)}
-    if rule == "gravity":
+            "hinge_up_cos": round(cos_up, 4), "z_rule": z_rule, "sigma": sigma, "closed_q": float(closed),
+            "opens": opens, "open_margin": round(margin, 4)}
+    cat = hu.arctic_counterpart(key, motion, joint.name) if rule == "arctic_original" else None
+    if cat:
+        with open(ARCTIC_FRAMES) as f:
+            own = json.load(f)["objects"][cat]
+        if own["hinge"] != info["hinge"]:
+            cat = None
+    if rule == "arctic_original":
+        info["arctic_counterpart"] = cat
+    if cat:
+        x_g, y_g, z_g, _ = hu.gravity_axes(z_b, up_b, toward_b)
+        RM_own = np.stack([x_g, y_g, z_g], 1) @ np.array(own["M"])   # v_gravity = M v_original
+        sigma = sigma * own["sigma"]
+        ref = arctic_shape(arctic_raw, cat)
+        shape_at = lambda q_c: (shape[0] @ hu.axis_rotation(a, q_c - q[0]).T @ RM_own, shape[1] @ RM_own)
+        if info["hinge"] == "horizontal":
+            turn, err = match_turn(shape_at(closed), ref, (0, 180))
+        else:
+            # z is up whichever way the part opens, so the closed limit can be read off ARCTIC's closed shape as well:
+            # some microwave doors swing into the cavity by their URDF, and there the parts are closest
+            found = []
+            for q_c in ((joint.lower, joint.upper) if limited else (closed,)):
+                turn, _ = match_turn(shape_at(q_c), ref, range(0, 360, 5))
+                turn, err = match_turn(shape_at(q_c), ref, np.arange(turn - 4, turn + 5))
+                found.append((err, turn, q_c))
+            err, turn, closed = min(found)
+            info["closed_q"] = float(closed)
+        RM_own = RM_own @ R.from_euler("z", -turn, degrees=True).as_matrix()   # v_new = Rz(turn) v
+        x_b, z_b = RM_own[:, 0], RM_own[:, 2]
+        info.update(sigma=sigma, turn_rule="shape lined up with ARCTIC's %s" % cat, match_turn_deg=turn % 360,
+                    match_error=round(err, 4))
+    elif rule == "gravity":
         x_b, _, _, hinge = hu.gravity_axes(z_b, up_b, toward_b)
         assert hinge == info["hinge"]
         info["turn_rule"] = "x = toward the person at rest" if hinge == "vertical" else "y = world up at rest"
@@ -310,7 +406,8 @@ def template_frame(rule, axis_base, R_WB0, q, joint, key, zero_q, world):
     return sigma, float(closed), z_b, x_b, info
 
 
-def export_clip(npz_path, out_dir, num_points, margin, force, world="arctic", frame_rule="gravity"):
+def export_clip(npz_path, out_dir, num_points, margin, force, world="arctic", frame_rule="gravity",
+                arctic_raw="data/arctic_raw"):
     from hoi_gen.assets.urdf import load_object
     from hoi_gen.io.mano import mano_forward
 
@@ -330,7 +427,10 @@ def export_clip(npz_path, out_dir, num_points, margin, force, world="arctic", fr
     done = os.path.join(tmpl_dir, "info.json")
     if os.path.exists(done) and not force:
         with open(done) as f:
-            return json.load(f)["clip"]
+            old = json.load(f)["clip"]
+        made_by = old.get("template_frame", {})  # "opens": exported since the 2026-12-11 fix of the opening direction
+        if made_by.get("rule") == frame_rule and (frame_rule == "urdf" or "opens" in made_by):
+            return old
 
     z = np.load(npz_path, allow_pickle=True)
     qpos = z["object_qpos"].astype(np.float64)
@@ -383,8 +483,15 @@ def export_clip(npz_path, out_dir, num_points, margin, force, world="arctic", fr
 
     # template frame: origin on the hinge, z along it (BimArt turns the top part by R_z(-angle) about it)
     p = PC[0][:3, 3].copy()
+    meshes = {0: [], 1: []}  # the surface of the moving (0) and the fixed part (1), base frame about the hinge, at q[0]
+    for ln, mesh in obj.link_meshes.items():
+        meshes[0 if ln in moving_links else 1].append((transform(P[ln][0], np.asarray(mesh.vertices, np.float64)) - p,
+                                                       np.asarray(mesh.faces, np.int64)))
+    if not meshes[0] or not meshes[1]:
+        return skip("the %s part has no surface" % ("moving" if not meshes[0] else "static"))
+    shape = [surface_points(meshes[k], k) for k in (0, 1)]
     sigma, q_ref, z_ax, x_ax, frame = template_frame(frame_rule, PC[0][:3, :3] @ axis, base[0][:3, :3], q, joint,
-                                                     key, float(obj.zero_qpos()[ji]), world)
+                                                     key, float(obj.zero_qpos()[ji]), world, motion, shape, arctic_raw)
     RM = np.stack([x_ax, np.cross(z_ax, x_ax), z_ax], 1)  # columns: template axes in the base frame
     PC_ref = PC[0] @ rot4(axis, np.array([q_ref - q[0]]))[0]
     row["template_frame"] = frame
@@ -530,7 +637,7 @@ def main():
     rows = []
     with Pool(args.workers, initializer=init_worker) as pool:
         for i, row in enumerate(pool.imap_unordered(job, [(f, args.out, args.num_points, args.margin, args.force, args.world,
-                                                           args.template_frame)
+                                                           args.template_frame, args.arctic_raw)
                                                          for f in cand])):
             rows.append(row)
             if (i + 1) % 50 == 0 or i + 1 == len(cand):

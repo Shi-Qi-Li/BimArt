@@ -1,0 +1,9 @@
+# As train_contact_mixed.yaml, with both datasets in ARCTIC's original template frames instead of the gravity frame:
+# ARCTIC is BimArt's own data/arctic_processed_data, hoi_gen is exported with --template_frame arctic_original (the
+# turn ARCTIC gave the corresponding object, random for objects ARCTIC has no counterpart for).
+#   python preprocess/hoigen/run_bimart.py train_contact_mixed --yaml_file preprocess/hoigen/configs/train_contact_mixed_arctic_original.yaml
+inherit: preprocess/hoigen/configs/train_contact_mixed.yaml
+exp_name: contact_model_mixed_arctic_original
+base_dir: data/hoigen_processed_data_arctic_original
+arctic_base_dir: data/arctic_processed_data
+stat_dict_path: data/hoigen_arctic_mixed_original/contact_norm_stats.pkl

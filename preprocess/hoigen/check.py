@@ -9,6 +9,10 @@ Checks for the hoi_gen -> BimArt conversion. Run in `bimart_env` from the BimArt
         (without a test split, the test-mode checks use train sequences)
     python preprocess/hoigen/check.py --frames [--raw_dir data/hoigen_raw] [--arctic_dir data/arctic_processed_data_gravity]
         the gravity template frame as the stored states show it: world up / the person's side at rest
+    python preprocess/hoigen/check.py --opening [--raw_dir data/hoigen_raw]
+        which way the exported objects open, re-measured on the stored templates: a positive angle opens flat hinges and
+        angle 0 is their closed side, whatever pose the clip starts in; with --template_frame arctic_original, the
+        objects ARCTIC also has lie on the same side of the hinge as ARCTIC's
     python preprocess/hoigen/check.py --mixed preprocess/hoigen/configs/train_contact_mixed.yaml preprocess/hoigen/configs/train_motion_mixed.yaml
         the hoi_gen + ARCTIC training datasets: window counts, merged mesh dict, samples equal to their parts' own
 '''
@@ -273,7 +277,7 @@ def mixed(contact_cfg_path, motion_cfg_path):
                 got = ds[k]
                 base = arc_dir if part == "ARCTIC" else hoi_dir
                 cat = datas[0][ix["file_idx"]]["category"]
-                mesh = {cat: data.load_mesh_dict(base)[cat]}
+                mesh = {cat: data.load_arctic_mesh_dict(base)[cat]}
                 if label == "contact":
                     one = (data.ArcticFrameContactData if part == "ARCTIC" else data.HoiGenContactData).__new__(
                         data.ArcticFrameContactData if part == "ARCTIC" else data.HoiGenContactData)
@@ -353,6 +357,51 @@ def frames(raw_dir, arctic_dir):
           % np.percentile(up, 90))
 
 
+# ------------------------------------------------------------------- opening direction
+def opening(raw_dir, arctic_raw):
+    import json
+    from utils import data_util
+    with open(os.path.join(raw_dir, "clips.jsonl")) as f:
+        clips = [json.loads(l) for l in f]
+    agree, starts, low, sides, cache = [], [], [], {}, {}
+    for c in clips:
+        frame = c["template_frame"]
+        if "opens" not in frame:
+            check(False, "%s was exported before opening was read from the shape (2026-12-11): re-export" % raw_dir)
+            return
+        if frame["hinge"] != "horizontal" or not frame["opens"]:
+            continue
+        z = np.load(os.path.join(raw_dir, "meta/object_vtemplates", c["key"], "template.npz"))
+        n = int(z["num_feature_verts"])
+        v, part = z["verts"][:n].astype(np.float64), z["parts"][:n]
+        st = np.load(os.path.join(raw_dir, "raw_seqs", c["subject"], c["seq"] + ".object.npy")).astype(np.float64)
+        a = st[:, 0]
+        # at least 40 deg apart and never past the closed side; BimArt turns the top part about -z by the angle
+        lo, hi = max(a.min() - hu.OPEN_WIDEN, 0.0), a.max() + hu.OPEN_WIDEN
+        agree.append(hu.opening_sign(v[part == 0], v[part == 1], np.array([0.0, 0.0, -1.0]), lo, hi)[1] > 0)
+        starts.append(a[0] > a.mean())
+        low.append(a.min())
+        cat = frame.get("arctic_counterpart")
+        if cat:
+            if cat not in cache:
+                m = data_util.load_mesh_dict(arctic_raw + "/", [cat])[cat]
+                cache[cat] = np.asarray(m["verts"])[np.asarray(m["parts"]) == 1].mean(0)
+            up = np.array(frame["up_template"])
+            side = np.cross([0.0, 0.0, 1.0], up)                   # the horizontal direction across the hinge
+            side /= np.linalg.norm(side)
+            b = float(v[part == 1].mean(0) @ side)
+            if abs(b) > 0.03:                                      # else the hinge is near the middle: no clear side
+                sides.setdefault(cat, []).append(b * float(cache[cat] @ side) > 0)
+    agree, starts = np.array(agree), np.array(starts)
+    print("flat hinges with a closed side: %d of %d clips; %d start more open than their average angle"
+          % (len(agree), len(clips), starts.sum()))
+    check(agree.mean() > 0.97, "a positive angle opens them (%.1f%%; clips starting open %.1f%%, the others %.1f%%)"
+          % (100 * agree.mean(), 100 * agree[starts].mean(), 100 * agree[~starts].mean()))
+    check(min(low) > -0.05, "their angle counts from the closed side (lowest %.3f rad)" % min(low))
+    for cat, s in sorted(sides.items()):
+        check(np.mean(s) > 0.95, "%-10s on the same side of the hinge as ARCTIC's: %d of %d" % (cat, sum(s), len(s)))
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--arctic", nargs="*", default=None, help="ARCTIC sequences <category>/<subject>/<sequence>")
@@ -362,7 +411,9 @@ def main():
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--frames", action="store_true",
                    help="the gravity template frame at rest, for --raw_dir (hoi_gen) and --arctic_dir (arctic_frame.py)")
-    p.add_argument("--raw_dir", default="data/hoigen_raw", help="export.py output (for --frames; '' to skip)")
+    p.add_argument("--opening", action="store_true", help="the opening direction and closed side in --raw_dir")
+    p.add_argument("--arctic_raw", default="data/arctic_raw", help="ARCTIC's raw data (for --opening)")
+    p.add_argument("--raw_dir", default="data/hoigen_raw", help="export.py output (for --frames ('' to skip), --opening)")
     p.add_argument("--arctic_dir", default="data/arctic_processed_data_gravity",
                    help="arctic_frame.py output (for --frames; '' to skip)")
     p.add_argument("--mixed", nargs=2, default=None, metavar=("CONTACT_CFG", "MOTION_CFG"),
@@ -376,6 +427,8 @@ def main():
         hoigen(os.path.abspath(args.base_dir), args.max_seqs, args.seed)
     if args.frames:
         frames(args.raw_dir, args.arctic_dir)
+    if args.opening:
+        opening(args.raw_dir, args.arctic_raw)
     if args.mixed:
         mixed(*args.mixed)
     print("\n%d check(s) failed" % len(FAILS) if FAILS else "\nall checks passed")

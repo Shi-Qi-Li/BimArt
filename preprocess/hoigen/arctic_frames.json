@@ -6,12 +6,13 @@
    "sequences": 25,
    "hinge": "horizontal",
    "hinge_up_cos": 0.0002,
-   "z_rule": "positive angle opens (away from the median start)",
+   "z_rule": "positive angle opens (from the shape)",
    "sigma": 1.0,
    "flipped_z": false,
    "turn_rule": "y = world up at rest",
    "start_angle_median": 0.0003,
-   "opening_positive_share": 1.0,
+   "opens": 1.0,
+   "open_margin": 0.3295,
    "up_rest_arctic": [
     0.6583,
     -0.7528,
@@ -63,7 +64,8 @@
    "flipped_z": false,
    "turn_rule": "x = toward the person at rest",
    "start_angle_median": 0.2121,
-   "opening_positive_share": 0.6383,
+   "opens": -1.0,
+   "open_margin": -0.1988,
    "up_rest_arctic": [
     0.0089,
     0.0268,
@@ -110,12 +112,13 @@
    "sequences": 28,
    "hinge": "horizontal",
    "hinge_up_cos": 0.0238,
-   "z_rule": "positive angle opens (away from the median start)",
-   "sigma": -1.0,
-   "flipped_z": true,
+   "z_rule": "positive angle opens (from the shape)",
+   "sigma": 1.0,
+   "flipped_z": false,
    "turn_rule": "y = world up at rest",
    "start_angle_median": 2.3954,
-   "opening_positive_share": 0.0419,
+   "opens": 1.0,
+   "open_margin": 0.1877,
    "up_rest_arctic": [
     0.9949,
     0.0978,
@@ -130,8 +133,8 @@
    "toward_rest_spread_deg": 153.59,
    "M": [
     [
-     -0.09786395006274927,
-     0.9951998026919597,
+     0.09786395006274927,
+     -0.9951998026919597,
      0.0
     ],
     [
@@ -140,34 +143,35 @@
      0.0
     ],
     [
-     -0.0,
-     -0.0,
-     -1.0
+     0.0,
+     0.0,
+     1.0
     ]
    ],
    "up_template": [
-    -0.0,
+    0.0,
     0.9997,
-    -0.0238
+    0.0238
    ],
    "toward_template": [
-    0.6864,
+    -0.6864,
     0.0265,
-    0.7267
+    -0.7267
    ],
-   "turn_about_z_deg": 95.62
+   "turn_about_z_deg": -84.38
   },
   "laptop": {
    "category": "laptop",
    "sequences": 29,
    "hinge": "horizontal",
    "hinge_up_cos": -0.0073,
-   "z_rule": "positive angle opens (away from the median start)",
+   "z_rule": "positive angle opens (from the shape)",
    "sigma": 1.0,
    "flipped_z": false,
    "turn_rule": "y = world up at rest",
    "start_angle_median": 0.0014,
-   "opening_positive_share": 1.0,
+   "opens": 1.0,
+   "open_margin": 0.4252,
    "up_rest_arctic": [
     0.1521,
     -0.9883,
@@ -219,7 +223,8 @@
    "flipped_z": false,
    "turn_rule": "x = toward the person at rest",
    "start_angle_median": 0.0,
-   "opening_positive_share": 1.0,
+   "opens": 1.0,
+   "open_margin": 0.3708,
    "up_rest_arctic": [
     -0.0149,
     -0.0055,
@@ -266,12 +271,13 @@
    "sequences": 29,
    "hinge": "horizontal",
    "hinge_up_cos": -0.0006,
-   "z_rule": "positive angle opens (away from the median start)",
+   "z_rule": "positive angle opens (from the shape)",
    "sigma": 1.0,
    "flipped_z": false,
    "turn_rule": "y = world up at rest",
    "start_angle_median": 0.0,
-   "opening_positive_share": 1.0,
+   "opens": 1.0,
+   "open_margin": 0.1693,
    "up_rest_arctic": [
     0.9854,
     -0.1701,
@@ -318,12 +324,13 @@
    "sequences": 25,
    "hinge": "horizontal",
    "hinge_up_cos": 0.0117,
-   "z_rule": "positive angle opens (away from the median start)",
+   "z_rule": "positive angle opens (from the shape)",
    "sigma": 1.0,
    "flipped_z": false,
    "turn_rule": "y = world up at rest",
    "start_angle_median": 0.0,
-   "opening_positive_share": 1.0,
+   "opens": 1.0,
+   "open_margin": 0.4673,
    "up_rest_arctic": [
     -0.1685,
     0.9856,
@@ -370,12 +377,13 @@
    "sequences": 29,
    "hinge": "horizontal",
    "hinge_up_cos": -0.016,
-   "z_rule": "positive angle opens (away from the median start)",
-   "sigma": -1.0,
-   "flipped_z": true,
+   "z_rule": "positive angle opens (from the shape)",
+   "sigma": 1.0,
+   "flipped_z": false,
    "turn_rule": "y = world up at rest",
    "start_angle_median": 2.8683,
-   "opening_positive_share": 0.0,
+   "opens": 1.0,
+   "open_margin": 0.4739,
    "up_rest_arctic": [
     -0.0448,
     -0.9989,
@@ -390,8 +398,8 @@
    "toward_rest_spread_deg": 173.94,
    "M": [
     [
-     0.9989975323803493,
-     -0.04476528005020026,
+     -0.9989975323803493,
+     0.04476528005020026,
      0.0
     ],
     [
@@ -400,22 +408,22 @@
      0.0
     ],
     [
-     -0.0,
-     -0.0,
-     -1.0
+     0.0,
+     0.0,
+     1.0
     ]
    ],
    "up_template": [
-    0.0,
+    -0.0,
     0.9999,
-    0.016
+    -0.016
    ],
    "toward_template": [
-    0.4665,
+    -0.4665,
     0.0411,
-    -0.8836
+    0.8836
    ],
-   "turn_about_z_deg": -2.57
+   "turn_about_z_deg": 177.43
   },
   "scissors": {
    "category": "scissors",
@@ -427,7 +435,8 @@
    "flipped_z": false,
    "turn_rule": "x = toward the person at rest",
    "start_angle_median": 1.3108,
-   "opening_positive_share": 0.0,
+   "opens": 1.0,
+   "open_margin": 0.3621,
    "up_rest_arctic": [
     -0.0104,
     -0.0083,
@@ -474,12 +483,13 @@
    "sequences": 30,
    "hinge": "horizontal",
    "hinge_up_cos": 0.0067,
-   "z_rule": "positive angle opens (away from the median start)",
+   "z_rule": "positive angle opens (from the shape)",
    "sigma": 1.0,
    "flipped_z": false,
    "turn_rule": "y = world up at rest",
    "start_angle_median": 0.0057,
-   "opening_positive_share": 1.0,
+   "opens": 1.0,
+   "open_margin": 0.6107,
    "up_rest_arctic": [
     0.1428,
     -0.9897,
@@ -526,12 +536,13 @@
    "sequences": 27,
    "hinge": "horizontal",
    "hinge_up_cos": 0.0157,
-   "z_rule": "positive angle opens (away from the median start)",
+   "z_rule": "positive angle opens (from the shape)",
    "sigma": 1.0,
    "flipped_z": false,
    "turn_rule": "y = world up at rest",
    "start_angle_median": 0.0,
-   "opening_positive_share": 1.0,
+   "opens": 1.0,
+   "open_margin": 0.131,
    "up_rest_arctic": [
     -0.83,
     -0.5576,
