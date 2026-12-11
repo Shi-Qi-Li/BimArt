@@ -1,0 +1,9 @@
+# As train_motion_mixed.yaml (batch size 200), with both datasets in ARCTIC's original template frames, the data of
+# train_contact_mixed_arctic_original.yaml:
+#   python preprocess/hoigen/run_bimart.py train_motion_mixed --yaml_file preprocess/hoigen/configs/train_motion_mixed_arctic_original.yaml
+inherit: preprocess/hoigen/configs/train_motion_mixed.yaml
+exp_name: motion_model_mixed_arctic_original
+data:
+  base_dir: data/hoigen_processed_data_arctic_original
+  arctic_base_dir: data/arctic_processed_data
+  stat_dict_path: data/hoigen_arctic_mixed_original/motion_norm_stats.pkl
