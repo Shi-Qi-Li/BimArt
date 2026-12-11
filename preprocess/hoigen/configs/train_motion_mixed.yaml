@@ -1,5 +1,5 @@
 # BimArt's motion model on hoi_gen + ARCTIC's training sequences, both in the gravity template frame, natural mix.
-# BimArt's training settings otherwise. Run through run_bimart.py:
+# Batch size 200 (BimArt: 100), BimArt's training settings otherwise. Run through run_bimart.py:
 #   python preprocess/hoigen/run_bimart.py train_motion_mixed --yaml_file preprocess/hoigen/configs/train_motion_mixed.yaml
 inherit: config_files/train_motion_config.yaml
 exp_name: motion_model_mixed
@@ -8,3 +8,5 @@ data:
   arctic_base_dir: data/arctic_processed_data_gravity
   stat_dict_path: data/hoigen_arctic_mixed/motion_norm_stats.pkl
   max_no_hand_frac: 0.5  # hoi_gen part only: drop windows where more than half of the frames have no hand attached
+train:
+  train_batch_size: 200

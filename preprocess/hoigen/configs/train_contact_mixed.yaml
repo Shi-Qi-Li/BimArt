@@ -1,5 +1,6 @@
 # BimArt's contact prior on hoi_gen + ARCTIC's training sequences, both in the gravity template frame, natural mix
-# (every window of both, once: 292,548 hoi_gen + 119,905 ARCTIC). BimArt's training settings otherwise.
+# (every window of both, once: 292,548 hoi_gen + 119,905 ARCTIC). Batch size 200 (BimArt: 100),
+# BimArt's training settings otherwise.
 # Run through run_bimart.py:
 #   python preprocess/hoigen/run_bimart.py train_contact_mixed --yaml_file preprocess/hoigen/configs/train_contact_mixed.yaml
 inherit: config_files/train_contact_config.yaml
@@ -7,3 +8,4 @@ exp_name: contact_model_mixed
 base_dir: data/hoigen_processed_data                 # hoi_gen part
 arctic_base_dir: data/arctic_processed_data_gravity  # ARCTIC part (BimArt's own split: its 257 training sequences)
 stat_dict_path: data/hoigen_arctic_mixed/contact_norm_stats.pkl
+batch_size: 200
