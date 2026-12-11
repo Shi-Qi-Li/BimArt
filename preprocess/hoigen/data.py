@@ -40,6 +40,15 @@ def load_mesh_dict(base_dir):
     return np.load(os.path.join(base_dir, hu.MESH_DICT_NAME), allow_pickle=True).item()
 
 
+def load_arctic_mesh_dict(base_dir):
+    '''ARCTIC's mesh dict for the features in base_dir: the folder's own (re-framed data, arctic_frame.py), or BimArt's
+    assets/ one when the folder has none (BimArt's original data/arctic_processed_data).'''
+    if os.path.exists(os.path.join(base_dir, hu.MESH_DICT_NAME)):
+        return load_mesh_dict(base_dir)
+    from utils import data_util
+    return data_util.load_unit_mesh_dict()
+
+
 class HoiGenMotionDataset(motion_data.MotionDataset):
     '''MotionDataset over hoi_gen sequences. cfg["data"]["max_no_hand_frac"] (default 0.5) sets the window rule;
     base_frame and end_frame are not used.'''
@@ -119,7 +128,7 @@ class ArcticFrameMotionDataset(motion_data.MotionDataset):
 
     def get_train_test_split(self):
         super().get_train_test_split()
-        self.mesh_dict = load_mesh_dict(self.base_dir)
+        self.mesh_dict = load_arctic_mesh_dict(self.base_dir)
 
 
 class ArcticFrameContactData(contact_data.ObjectContactData):
@@ -127,7 +136,7 @@ class ArcticFrameContactData(contact_data.ObjectContactData):
 
     def __get_file_paths__(self):
         super().__get_file_paths__()
-        self.mesh_dict = load_mesh_dict(self.base_dir)  # the base __init__ loaded assets/' before calling this
+        self.mesh_dict = load_arctic_mesh_dict(self.base_dir)  # the base __init__ loaded assets/' before calling this
 
 
 def install_arctic():

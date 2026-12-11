@@ -1,0 +1,8 @@
+# BimArt's contact prior on ARCTIC alone (its own 257 training sequences), in the gravity template frame
+# (arctic_frame.py). BimArt's training settings (config_files/train_contact_config.yaml) otherwise, so against a
+# model trained on the original data only the template frame differs. Run through run_bimart.py:
+#   python preprocess/hoigen/run_bimart.py train_contact_arctic --yaml_file preprocess/hoigen/configs/train_contact_arctic_gravity.yaml
+inherit: config_files/train_contact_config.yaml
+exp_name: contact_model_arctic_gravity
+base_dir: data/arctic_processed_data_gravity
+stat_dict_path: data/arctic_gravity_stats/contact_norm_stats.pkl

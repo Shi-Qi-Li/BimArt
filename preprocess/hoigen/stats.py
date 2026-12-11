@@ -23,6 +23,19 @@ training sequences (BimArt's split and windows, e.g. data/arctic_processed_data_
 the stats cover every window the mixed training iterates, once; --out_dir says where to write them:
 
     python preprocess/hoigen/stats.py --arctic_dir data/arctic_processed_data_gravity --out_dir data/hoigen_arctic_mixed
+
+ARCTIC alone (the ARCTIC-only baseline in the gravity frame): --base_dir "". With --no-shared_translation_std this is
+BimArt's own recipe, one std per dimension, as in its shipped assets/*_norm_stats.pkl:
+
+    python preprocess/hoigen/stats.py --base_dir "" --arctic_dir data/arctic_processed_data_gravity \
+           --no-shared_translation_std --contact_translation_from assets/contact_norm_stats.pkl \
+           --out_dir data/arctic_gravity_stats
+
+On ARCTIC's original frame this reproduces assets/motion_norm_stats.pkl (max diff 5e-4) and, except for the object
+translation, assets/contact_norm_stats.pkl (1e-3 to 8e-3): BimArt's shipped contact translation std is 19 / 19 / 25 mm,
+these 64-frame windows give 62 / 57 / 72 mm. Re-framing changes neither translation nor scale, so
+--contact_translation_from copies those dimensions (3-6) from BimArt's file: a model trained with these stats gets the
+same translation and scale inputs as one trained on the original frame.
 '''
 import argparse
 import copy
@@ -114,15 +127,15 @@ SCALES = {}
 
 
 def init_worker(base_dirs):
-    from preprocess.hoigen.data import load_mesh_dict
+    from preprocess.hoigen.data import load_arctic_mesh_dict  # hoi_gen folders always hold their own mesh dict
     os.chdir(ROOT)
     for base_dir in base_dirs:
-        SCALES.update({k: v["scale"] for k, v in load_mesh_dict(base_dir).items()})
+        SCALES.update({k: v["scale"] for k, v in load_arctic_mesh_dict(base_dir).items()})
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--base_dir", default="data/hoigen_processed_data")
+    p.add_argument("--base_dir", default="data/hoigen_processed_data", help="hoi_gen data; '' = ARCTIC alone (--arctic_dir)")
     p.add_argument("--pred_horizon", type=int, default=hu.PRED_HORIZON)
     p.add_argument("--max_no_hand_frac", type=float, default=hu.MAX_NO_HAND_FRAC)
     p.add_argument("--workers", type=int, default=24)
@@ -131,17 +144,21 @@ def main():
                         "--no-shared_translation_std keeps BimArt's one std per dimension")
     p.add_argument("--arctic_dir", default=None,
                    help="also ARCTIC's training sequences from this folder (gravity frame, arctic_frame.py output)")
+    p.add_argument("--contact_translation_from", default=None,
+                   help="take the translation and scale dims (3-6) of the contact file's global states from this .pkl")
     p.add_argument("--out_dir", default=None, help="where to write the stats (default: --base_dir)")
     args = p.parse_args()
-    base_dir = os.path.abspath(args.base_dir)
+    if not args.base_dir and not (args.arctic_dir and args.out_dir):
+        p.error('--base_dir "" (ARCTIC alone) needs --arctic_dir and --out_dir')
+    base_dir = os.path.abspath(args.base_dir) if args.base_dir else None
     out_dir = os.path.abspath(args.out_dir or args.base_dir)
     os.makedirs(out_dir, exist_ok=True)
-    train = hu.load_split(base_dir)["train"]
+    train = hu.load_split(base_dir)["train"] if base_dir else []
     motion = {k: Moments() for k in ("action", "object", "contact_points", "global_states")}
     contact = {k: Moments() for k in ("action", "obj_feat", "curr_global_states")}
     windows, by_source = 0, {}
     jobs = [("hoigen", rel, base_dir, args.pred_horizon, args.max_no_hand_frac) for rel in train]
-    mesh_dirs = [base_dir]
+    mesh_dirs = [base_dir] if base_dir else []
     if args.arctic_dir:
         arctic_dir = os.path.abspath(args.arctic_dir)
         jobs += [("arctic", f, arctic_dir, args.pred_horizon, args.max_no_hand_frac)
@@ -182,6 +199,12 @@ def main():
             info[name]["translation_std_shared_m"] = shared
             print("%s: translation std per axis %s mm -> shared %.1f mm"
                   % (name, np.round(1000 * per_axis, 1).tolist(), 1000 * shared))
+    if args.contact_translation_from:
+        with open(args.contact_translation_from, "rb") as f:
+            src = pickle.load(f)["curr_global_states"]
+        for k in ("mean", "std"):
+            contact_stats["curr_global_states"][k][..., 3:] = np.asarray(src[k]).reshape(1, -1)[..., 3:]
+        info["contact_translation_from"] = args.contact_translation_from
     # copies, not aliases: pickle keeps shared objects shared, and load_stat_dict converts each entry in place
     contact_stats["prev_contact"] = copy.deepcopy(contact_stats["action"])
     contact_stats["prev_obj_feat"] = copy.deepcopy(contact_stats["obj_feat"])
