@@ -1,0 +1,5 @@
+# Held-out object fold C (vertical hinge: the part swings sideways), arm mixed. Written by preprocess/hoigen/folds.py configs; rerun it rather than editing.
+inherit: preprocess/hoigen/configs/folds/train_contact_foldC_mixed.yaml
+num_epochs: 0
+load_pretrained: true
+pretrained_model_path: model_final.pth

@@ -1,0 +1,9 @@
+# Held-out object fold B (a lid, cap or head on a bulky body (level hinge)), arm arctic. Written by preprocess/hoigen/folds.py configs; rerun it rather than editing.
+inherit: config_files/train_motion_config.yaml
+exp_name: motion_model_foldB_arctic
+data:
+  base_dir: data/arctic_processed_data_gravity
+  stat_dict_path: data/folds/B_arctic/motion_norm_stats.pkl
+  fold: preprocess/hoigen/folds/B.json
+train:
+  train_batch_size: 200

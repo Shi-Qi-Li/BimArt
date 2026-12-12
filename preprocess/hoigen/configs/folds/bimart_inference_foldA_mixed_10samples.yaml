@@ -1,0 +1,6 @@
+# Held-out object fold A (two flat halves folding onto each other (level hinge)), arm mixed. Written by preprocess/hoigen/folds.py configs; rerun it rather than editing.
+inherit: preprocess/hoigen/configs/folds/bimart_inference_foldA_mixed.yaml
+viz:
+  viz_prefix: inference_10samples
+test:
+  n_sample: 10

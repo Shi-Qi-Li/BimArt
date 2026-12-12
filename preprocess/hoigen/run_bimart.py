@@ -21,6 +21,12 @@ mesh dict from the config's base dir (data.install_arctic()); the *_mixed modes 
 arctic_base_dir from the --yaml_file config (data.install_mixed()). Then the script runs as __main__.
 Every hoi_gen sequence is training data (no test split), so evaluation runs on ARCTIC. ARCTIC in BimArt's original
 frame needs none of this: run BimArt's scripts directly (e.g. configs/bimart_inference_hoigen_on_arctic.yaml).
+
+Held-out object folds (folds.py, configs/folds/): every mode reads its config (--yaml_file or --config_file) and
+applies the config's `fold` / `fold_exclude_near` (data.set_fold), e.g.
+    python preprocess/hoigen/run_bimart.py train_contact_arctic --yaml_file preprocess/hoigen/configs/folds/train_contact_foldC_arctic.yaml
+    python preprocess/hoigen/run_bimart.py train_contact_mixed  --yaml_file preprocess/hoigen/configs/folds/train_contact_foldC_mixed.yaml
+    python preprocess/hoigen/run_bimart.py infer_arctic --config_file preprocess/hoigen/configs/folds/bimart_inference_foldC_mixed.yaml
 '''
 import os
 import runpy
@@ -43,21 +49,23 @@ def main():
     if ROOT not in sys.path:
         sys.path.insert(0, ROOT)
     from preprocess.hoigen import data
+    from utils import yaml_util
     script, datasets = MODES[sys.argv[1]]
+    args = sys.argv[2:]
+    cfg_flag = next((f for f in ("--yaml_file", "--config_file") if f in args), None)
+    cfg = yaml_util.load_yaml(args[args.index(cfg_flag) + 1]) if cfg_flag else {}
+    data.set_fold(cfg)
     if datasets == "hoigen":
         data.install()
     elif datasets == "arctic":
         data.install_arctic()
         from preprocess.hoigen import infer_parallel
         if sys.argv[1] == "infer_arctic" and os.environ.get(infer_parallel.SHARD_ENV):
-            args = sys.argv[2:]
             infer_parallel.install_shard(args[args.index("--config_file") + 1])  # a worker of infer_parallel.py
     else:
-        from utils import yaml_util
-        args = sys.argv[2:]
-        if "--yaml_file" not in args:
+        if cfg_flag != "--yaml_file":
             sys.exit("the *_mixed modes need --yaml_file (a config with arctic_base_dir)")
-        data.install_mixed(yaml_util.load_yaml(args[args.index("--yaml_file") + 1]))
+        data.install_mixed(cfg)
     sys.argv = [script] + sys.argv[2:]
     runpy.run_path(script, run_name="__main__")
 

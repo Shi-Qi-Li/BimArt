@@ -1,0 +1,6 @@
+# Held-out object fold C (vertical hinge: the part swings sideways), arm mixed_minus. Written by preprocess/hoigen/folds.py configs; rerun it rather than editing.
+inherit: preprocess/hoigen/configs/folds/bimart_inference_foldC_mixed_minus.yaml
+viz:
+  viz_prefix: inference_10samples
+test:
+  n_sample: 10

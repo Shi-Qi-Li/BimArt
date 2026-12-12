@@ -1,0 +1,6 @@
+# Held-out object fold B (a lid, cap or head on a bulky body (level hinge)), arm mixed. Written by preprocess/hoigen/folds.py configs; rerun it rather than editing.
+inherit: preprocess/hoigen/configs/folds/bimart_inference_foldB_mixed.yaml
+viz:
+  viz_prefix: inference_10samples
+test:
+  n_sample: 10

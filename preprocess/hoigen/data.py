@@ -20,6 +20,12 @@ hoi_gen + ARCTIC together (MixedMotionDataset, MixedContactData; install_mixed()
 of the two above, each with its own files, windows and mesh dict, concatenated (natural mix: every window of both,
 once). The hoi_gen part comes from the config's base dir, the ARCTIC part (gravity frame, BimArt's own split and
 windows) from arctic_base_dir (motion config: data.arctic_base_dir; contact config: arctic_base_dir).
+
+Held-out object folds (folds.py): set_fold(cfg) reads a config's `fold` (a folds.py file; top level in contact
+configs, under data in motion configs) and `fold_exclude_near`. With a fold, the ARCTIC datasets keep for training
+only the objects not held out (BimArt's own training sequences of those) and for testing only the held-out objects'
+official test sequences; the hoi_gen datasets drop the fold's near-kind objects when fold_exclude_near is true.
+run_bimart.py calls set_fold for every mode; without a fold key nothing changes.
 '''
 import copy
 import os
@@ -34,6 +40,41 @@ for p in (ROOT, HERE):
         sys.path.append(p)
 import hoigen_utils as hu  # noqa: E402
 from dataset import contact_data, motion_data  # noqa: E402
+
+
+FOLD = {"path": None, "fold": None, "exclude_near": False}
+
+
+def set_fold(cfg):
+    '''Use the held-out object fold of a config (see the module docstring); {} or no fold key clears it.'''
+    sub = cfg.get("data") if isinstance(cfg.get("data"), dict) else {}
+    path = cfg.get("fold") or sub.get("fold")
+    FOLD["path"], FOLD["fold"] = path, (hu.load_fold(path) if path else None)
+    FOLD["exclude_near"] = bool(cfg.get("fold_exclude_near") or sub.get("fold_exclude_near"))
+    assert FOLD["fold"] or not FOLD["exclude_near"], "fold_exclude_near needs a fold"
+    if path:
+        print("held-out object fold %s (%s): ARCTIC objects %s held out%s"
+              % (FOLD["fold"]["name"], path, FOLD["fold"]["arctic_holdout"],
+                 ", hoi_gen without %d near-kind objects" % len(FOLD["fold"]["hoigen_near_keys"])
+                 if FOLD["exclude_near"] else ""))
+
+
+def fold_split(split):
+    '''hoi_gen split.json under the current fold.'''
+    if not FOLD["fold"]:
+        return split
+    return dict(split, **{s: hu.fold_hoigen_rels(split[s], FOLD["fold"], FOLD["exclude_near"]) for s in ("train", "test")})
+
+
+def fold_arctic(data_files):
+    '''BimArt's ARCTIC data_files ({split: {kind: [files]}}) under the current fold, in place.'''
+    if not FOLD["fold"]:
+        return
+    for s, kinds in data_files.items():
+        for k in kinds:
+            kinds[k] = hu.fold_arctic_files(kinds[k], FOLD["fold"], s)
+    print("fold %s: ARCTIC %s" % (FOLD["fold"]["name"], ", ".join(
+        "%s %d sequences" % (s, len(next(iter(kinds.values())))) for s, kinds in data_files.items())))
 
 
 def load_mesh_dict(base_dir):
@@ -54,7 +95,7 @@ class HoiGenMotionDataset(motion_data.MotionDataset):
     base_frame and end_frame are not used.'''
 
     def get_train_test_split(self):
-        split = hu.load_split(self.base_dir)
+        split = fold_split(hu.load_split(self.base_dir))
         self.max_no_hand_frac = self.cfg["data"].get("max_no_hand_frac", hu.MAX_NO_HAND_FRAC)
         self.category_list = sorted({rel.split("/")[0] for s in ("train", "test") for rel in split[s]})
         self.data_files = {}
@@ -91,7 +132,7 @@ class HoiGenContactData(contact_data.ObjectContactData):
     max_no_hand_frac = hu.MAX_NO_HAND_FRAC
 
     def __get_file_paths__(self):
-        split = hu.load_split(self.base_dir)
+        split = fold_split(hu.load_split(self.base_dir))
         self.category_list = sorted({rel.split("/")[0] for s in ("train", "test") for rel in split[s]})
         self.data_files = {s: {"process_files": [hu.processed_paths(self.base_dir, rel)[1] for rel in split[s]]}
                            for s in ("train", "test")}
@@ -129,6 +170,7 @@ class ArcticFrameMotionDataset(motion_data.MotionDataset):
     def get_train_test_split(self):
         super().get_train_test_split()
         self.mesh_dict = load_arctic_mesh_dict(self.base_dir)
+        fold_arctic(self.data_files)
 
 
 class ArcticFrameContactData(contact_data.ObjectContactData):
@@ -137,6 +179,7 @@ class ArcticFrameContactData(contact_data.ObjectContactData):
     def __get_file_paths__(self):
         super().__get_file_paths__()
         self.mesh_dict = load_arctic_mesh_dict(self.base_dir)  # the base __init__ loaded assets/' before calling this
+        fold_arctic(self.data_files)
 
 
 def install_arctic():

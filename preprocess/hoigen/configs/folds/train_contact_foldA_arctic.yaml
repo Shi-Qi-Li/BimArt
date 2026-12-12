@@ -1,0 +1,7 @@
+# Held-out object fold A (two flat halves folding onto each other (level hinge)), arm arctic. Written by preprocess/hoigen/folds.py configs; rerun it rather than editing.
+inherit: config_files/train_contact_config.yaml
+exp_name: contact_model_foldA_arctic
+base_dir: data/arctic_processed_data_gravity
+stat_dict_path: data/folds/A_arctic/contact_norm_stats.pkl
+batch_size: 200
+fold: preprocess/hoigen/folds/A.json

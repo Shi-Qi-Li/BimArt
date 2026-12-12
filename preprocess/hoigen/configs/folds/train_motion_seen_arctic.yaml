@@ -1,0 +1,10 @@
+# Reference for the held-out object folds: ARCTIC alone with every object in training (BimArt's own split), gravity frame,
+# batch size 200, stats from its own training windows. Its test is BimArt's 278 windows; each fold's report takes
+# that fold's objects from it. Written by preprocess/hoigen/folds.py configs; rerun it rather than editing.
+inherit: config_files/train_motion_config.yaml
+exp_name: motion_model_seen_arctic
+data:
+  base_dir: data/arctic_processed_data_gravity
+  stat_dict_path: data/folds/seen_arctic/motion_norm_stats.pkl
+train:
+  train_batch_size: 200

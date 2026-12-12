@@ -1,0 +1,6 @@
+# Held-out object fold A (two flat halves folding onto each other (level hinge)), arm mixed. Written by preprocess/hoigen/folds.py configs; rerun it rather than editing.
+inherit: preprocess/hoigen/configs/train_contact_mixed.yaml
+exp_name: contact_model_foldA_mixed
+stat_dict_path: data/folds/A_mixed/contact_norm_stats.pkl
+fold: preprocess/hoigen/folds/A.json
+fold_exclude_near: false

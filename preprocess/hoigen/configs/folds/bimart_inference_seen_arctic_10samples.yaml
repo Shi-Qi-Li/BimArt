@@ -1,0 +1,8 @@
+# Reference for the held-out object folds: ARCTIC alone with every object in training (BimArt's own split), gravity frame,
+# batch size 200, stats from its own training windows. Its test is BimArt's 278 windows; each fold's report takes
+# that fold's objects from it. Written by preprocess/hoigen/folds.py configs; rerun it rather than editing.
+inherit: preprocess/hoigen/configs/folds/bimart_inference_seen_arctic.yaml
+viz:
+  viz_prefix: inference_10samples
+test:
+  n_sample: 10

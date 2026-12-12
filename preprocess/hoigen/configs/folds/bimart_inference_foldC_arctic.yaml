@@ -1,0 +1,9 @@
+# Held-out object fold C (vertical hinge: the part swings sideways), arm arctic. Written by preprocess/hoigen/folds.py configs; rerun it rather than editing.
+inherit: preprocess/hoigen/configs/bimart_inference_hoigen_on_arctic_gravity.yaml
+exp_name: motion_model_foldC_arctic
+data:
+  base_dir: data/arctic_processed_data_gravity
+  stat_dict_path: data/folds/C_arctic/motion_norm_stats.pkl
+  fold: preprocess/hoigen/folds/C.json
+test:
+  contact_config_file: preprocess/hoigen/configs/folds/contact_inference_foldC_arctic.yaml

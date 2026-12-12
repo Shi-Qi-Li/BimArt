@@ -1,0 +1,5 @@
+# Held-out object fold B (a lid, cap or head on a bulky body (level hinge)), arm mixed_minus. Written by preprocess/hoigen/folds.py configs; rerun it rather than editing.
+inherit: preprocess/hoigen/configs/folds/train_contact_foldB_mixed_minus.yaml
+num_epochs: 0
+load_pretrained: true
+pretrained_model_path: model_final.pth

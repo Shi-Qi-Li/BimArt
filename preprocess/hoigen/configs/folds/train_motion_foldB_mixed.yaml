@@ -1,0 +1,7 @@
+# Held-out object fold B (a lid, cap or head on a bulky body (level hinge)), arm mixed. Written by preprocess/hoigen/folds.py configs; rerun it rather than editing.
+inherit: preprocess/hoigen/configs/train_motion_mixed.yaml
+exp_name: motion_model_foldB_mixed
+data:
+  stat_dict_path: data/folds/B_mixed/motion_norm_stats.pkl
+  fold: preprocess/hoigen/folds/B.json
+  fold_exclude_near: false

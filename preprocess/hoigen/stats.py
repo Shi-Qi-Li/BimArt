@@ -31,6 +31,14 @@ BimArt's own recipe, one std per dimension, as in its shipped assets/*_norm_stat
            --no-shared_translation_std --contact_translation_from assets/contact_norm_stats.pkl \
            --out_dir data/arctic_gravity_stats
 
+Held-out object folds (folds.py): --fold <fold file> leaves the held-out ARCTIC objects out of the training windows,
+--fold_exclude_near also the fold's near-kind hoi_gen objects, so the stats see only the arm's own training data:
+
+    python preprocess/hoigen/stats.py --base_dir "" --arctic_dir data/arctic_processed_data_gravity \
+           --no-shared_translation_std --fold preprocess/hoigen/folds/C.json --out_dir data/folds/C_arctic
+    python preprocess/hoigen/stats.py --arctic_dir data/arctic_processed_data_gravity \
+           --fold preprocess/hoigen/folds/C.json --out_dir data/folds/C_mixed           # + --fold_exclude_near: C_mixed_minus
+
 On ARCTIC's original frame this reproduces assets/motion_norm_stats.pkl (max diff 5e-4) and, except for the object
 translation, assets/contact_norm_stats.pkl (1e-3 to 8e-3): BimArt's shipped contact translation std is 19 / 19 / 25 mm,
 these 64-frame windows give 62 / 57 / 72 mm. Re-framing changes neither translation nor scale, so
@@ -147,13 +155,20 @@ def main():
     p.add_argument("--contact_translation_from", default=None,
                    help="take the translation and scale dims (3-6) of the contact file's global states from this .pkl")
     p.add_argument("--out_dir", default=None, help="where to write the stats (default: --base_dir)")
+    p.add_argument("--fold", default=None, help="held-out object fold (folds.py): its ARCTIC objects are left out")
+    p.add_argument("--fold_exclude_near", action="store_true", help="with --fold: also its near-kind hoi_gen objects")
     args = p.parse_args()
     if not args.base_dir and not (args.arctic_dir and args.out_dir):
         p.error('--base_dir "" (ARCTIC alone) needs --arctic_dir and --out_dir')
     base_dir = os.path.abspath(args.base_dir) if args.base_dir else None
     out_dir = os.path.abspath(args.out_dir or args.base_dir)
     os.makedirs(out_dir, exist_ok=True)
+    if args.fold_exclude_near and not args.fold:
+        p.error("--fold_exclude_near needs --fold")
+    fold = hu.load_fold(args.fold) if args.fold else None
     train = hu.load_split(base_dir)["train"] if base_dir else []
+    if fold:
+        train = hu.fold_hoigen_rels(train, fold, args.fold_exclude_near)
     motion = {k: Moments() for k in ("action", "object", "contact_points", "global_states")}
     contact = {k: Moments() for k in ("action", "obj_feat", "curr_global_states")}
     windows, by_source = 0, {}
@@ -161,8 +176,10 @@ def main():
     mesh_dirs = [base_dir] if base_dir else []
     if args.arctic_dir:
         arctic_dir = os.path.abspath(args.arctic_dir)
-        jobs += [("arctic", f, arctic_dir, args.pred_horizon, args.max_no_hand_frac)
-                 for f in hu.arctic_split_files(arctic_dir, "train", "hand")]
+        arctic_train = hu.arctic_split_files(arctic_dir, "train", "hand")
+        if fold:
+            arctic_train = hu.fold_arctic_files(arctic_train, fold, "train")
+        jobs += [("arctic", f, arctic_dir, args.pred_horizon, args.max_no_hand_frac) for f in arctic_train]
         mesh_dirs.append(arctic_dir)
     with Pool(args.workers, initializer=init_worker, initargs=(mesh_dirs,)) as pool:
         for i, r in enumerate(pool.imap_unordered(sequence_moments, jobs, chunksize=2)):
@@ -188,7 +205,10 @@ def main():
     info = {"train_windows": windows, "train_windows_by_source": by_source, "frames": int(motion["action"].n),
             "sources": {"hoigen": base_dir, "arctic": os.path.abspath(args.arctic_dir) if args.arctic_dir else None},
             "recipe": "mean and std per dimension over every frame of every train window (BimArt's)",
-            "shared_translation_std": bool(args.shared_translation_std)}
+            "shared_translation_std": bool(args.shared_translation_std),
+            "fold": None if not fold else {"file": args.fold, "arctic_holdout": fold["arctic_holdout"],
+                                           "exclude_near": bool(args.fold_exclude_near),
+                                           "hoigen_sequences": len(train)}}
     for name, st in (("motion global_states", motion_stats["global_states"]),
                      ("contact curr_global_states", contact_stats["curr_global_states"])):
         per_axis = st["std"][..., TRANS].astype(np.float64).reshape(-1)

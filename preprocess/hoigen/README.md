@@ -115,6 +115,87 @@ mainly in the object translation: per-axis std 34 / 33 / 46 mm, shared 38.2 mm (
 sequence and object, three windows of each part equal to the same window built from its own data alone, equal
 formats across the parts, and DataLoader batches.
 
+## Held-out objects (`folds.py`, the "unseen objects" setting)
+
+BimArt's split tests every object (and mostly the same people) it trained on. Here a fold removes every sequence of
+some ARCTIC objects from training (both models and the stats) and tests only on those objects' official test
+sequences: the same 4 per object, so the same windows as BimArt's own test, and a model trained with the objects seen
+is the upper bound on exactly these windows. The three folds hold out one shape family each, from the objects'
+geometry alone (`folds.py make` measures it; no result went into the rule):
+
+| Fold | Rule | Held out | ARCTIC train windows | Test windows |
+|---|---|---|---|---|
+| A | level hinge, moving part about the fixed part's size (area ratio >= 0.75) and the fixed part flat (thinnest / longest <= 0.15): two flat halves | laptop, notebook, phone, waffleiron | 73,503 | 108 |
+| B | level hinge otherwise: a lid, cap or head on a bulky body | box, capsulemachine, mixer, ketchup | 76,809 | 101 |
+| C | vertical hinge at rest | microwave, espressomachine, scissors | 89,498 | 69 |
+
+Measured: A size 0.82-1.07, flatness <= 0.11; B size <= 0.65, flatness >= 0.24 (hinge from `arctic_frames.json`,
+size and flatness from `meta/object_vtemplates/<object>/{top,bottom}.obj`). Over the three folds every object is
+held out once and the tests together are BimArt's 278 windows.
+
+Three arms per fold, and one reference run (`configs/folds/`, written by `folds.py configs`; batch size 200 for all):
+
+* `arctic`: ARCTIC's training sequences of the other objects only;
+* `mixed`: plus every hoi_gen sequence (natural mix);
+* `mixed_minus`: plus hoi_gen without the held-out objects' kinds (`folds.NEAR`, by hoi_gen catalog type or family:
+  A drops 311 objects (laptops, binders, contact grills, flip phones, smartphones), B 186 (the boxes family,
+  bottles, stand mixers, coffee machines), C 145 (scissors, snips, microwaves, coffee machines)). It asks whether
+  hoi_gen helps beyond having objects like the test objects;
+* `seen_arctic` (reference, trained once): ARCTIC alone with every object in training (BimArt's own split), same
+  frame, batch and stats recipe; tested on all 278 windows, from which each fold's report takes its objects. It is
+  the upper bound: what the arms would get with the objects seen.
+
+A config's `fold` (a `folds/<F>.json`; top level in contact configs, under `data:` in motion configs) and
+`fold_exclude_near` are applied by `run_bimart.py` in every mode (`data.set_fold`): the ARCTIC datasets keep the
+other objects' training sequences for training and the held-out objects' test sequences for testing, the hoi_gen
+datasets drop the near kinds. Stats come from each run's own training windows only; the ARCTIC-only runs use
+BimArt's per-dimension recipe (no `--contact_translation_from`, whose numbers were computed with every object in).
+Each run has five configs: `train_contact_*`, `train_motion_*`, `contact_inference_*`, `bimart_inference_*` (1
+sample per window) and `bimart_inference_*_10samples` (for APD).
+
+`folds_run.py` prints every step's commands (`--run` runs them; a training starts in the background with its log in
+`experiments/<exp>/train.log`, and refuses when the model exists or the stats or data are missing):
+
+```bash
+python preprocess/hoigen/folds.py make      # folds/{A,B,C}.json (+ the measurement table)
+python preprocess/hoigen/folds.py configs   # configs/folds/*.yaml (50)
+python preprocess/hoigen/folds.py check     # through data.py's classes: no held-out object in training, tests =
+                                            # 4 official sequences per held-out object, no near kind in mixed_minus
+python preprocess/hoigen/folds_run.py data              # the gravity-frame rebuild (print only: two conda envs)
+python preprocess/hoigen/folds_run.py plan --fold C     # everything for fold C and the reference, in order:
+python preprocess/hoigen/folds_run.py stats --fold C --run                          # + --fold seen, once
+python preprocess/hoigen/folds_run.py train --fold C --arm arctic --model contact --gpu 3 --run   # one at a time
+python preprocess/hoigen/folds_run.py eval_contact --fold C --gpu 0 --run           # contact models alone, minutes
+python preprocess/hoigen/folds_run.py train --fold C --arm arctic --model motion --gpu 3 --run
+python preprocess/hoigen/folds_run.py infer --fold C --arm arctic --samples 10 --gpus 0 1 2 3 --run
+python preprocess/hoigen/folds_run.py eval --fold C --samples 10 --run              # per-window BimArt metrics
+python preprocess/hoigen/folds_run.py report --fold C --samples 10 --run            # or --fold all: the 278 windows
+```
+
+Evaluation scripts:
+
+* `eval_contact.py --config <bimart_inference config>`: the contact model alone on that config's test windows
+  (the pipeline's own windows and inputs, N samples, seeded 0..N-1): IoU of predicted and real contact regions
+  (mean and best sample), contact-centre error, spread of the samples' centres (cm). Checked: BimArt's released
+  contact model on the 278 windows gives IoU 0.136, best 0.209, centre 7.43 cm, spread 4.21 cm (earlier scripts:
+  0.137, 0.212, 7.4, 4.19; different noise per window). One GPU, under a minute.
+* `eval_windows.py <npy dir>`: BimArt's five metrics per window (Pen, Contact, Art, Accel from run 0; APD from all
+  runs) plus each hand's contact with the moving part and the distance to the real hands. On the 278 windows of
+  `experiments/motion_model_mixed`: Contact 99.058 and Accel 0.1592 as BimArt's evaluation.json, Pen 1.5737 vs 1.5681
+  (one frame) and Art 83.584 vs 83.559 (three frames), within pysdf's own noise (BimArt's metric classes run twice on
+  the same files differ by one and four frames). 30 s on 32 cores.
+* `folds_report.py --fold C|all`: the arms and the reference on their common windows (matched by window name),
+  per fold and per object, differences to `arctic` with a paired bootstrap over windows, and "gap closed" =
+  (run - arctic) / (seen - arctic). Writes `experiments/folds_report/fold<F>_<n>sample(s).{md,json}`.
+
+Under a fold, inference sees only the held-out windows, so `batch<b>` in the output names (and the seed b) counts
+windows within the fold's test set: the arms of one fold get the same names and seeds, while the reference (all 278
+windows) is matched by window name (`<sequence>_<subject>_<start>`), which the evaluation scripts do.
+
+Needs the gravity-frame data built after the 2026-12-11 opening fix (`data/hoigen_processed_data`,
+`data/arctic_processed_data_gravity`; the earlier ones were deleted 2026-12-11). `folds.py check` was run on the
+original-frame folders (same files, sequences and windows): passed, with the counts in the table above.
+
 ## Which clips
 
 hoi_gen objects are URDFs with any number of joints; BimArt's object is ARCTIC's: a two-part template whose top part

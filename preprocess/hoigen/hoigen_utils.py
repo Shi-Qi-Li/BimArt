@@ -180,3 +180,32 @@ def arctic_split_files(base_dir, split, kind="obj"):
 def arctic_train_starts(seq_len, pred_horizon=PRED_HORIZON, base_frame=ARCTIC_BASE_FRAME):
     '''BimArt's ARCTIC train windows (end_frame None): every start in [base_frame, seq_len - pred_horizon - base_frame).'''
     return list(range(base_frame, seq_len - pred_horizon - base_frame))
+
+
+# ------------------------------------------------------------------ held-out object folds (folds.py)
+def load_fold(path):
+    '''A fold file written by folds.py: {"name", "arctic_holdout": [categories], "hoigen_near_keys": [object keys],
+    ...}.'''
+    with open(path) as f:
+        return json.load(f)
+
+
+def arctic_category(path):
+    '''ARCTIC feature file <base_dir>/<category>/<subject>/<file> -> its category.'''
+    return os.path.basename(os.path.dirname(os.path.dirname(path)))
+
+
+def fold_arctic_files(files, fold, split):
+    '''A fold's ARCTIC files, from BimArt's split: "train" drops every sequence of the held-out objects, "test" keeps
+    only the held-out objects (their official test sequences, the first and last three).'''
+    held = set(fold["arctic_holdout"])
+    return [f for f in files if (arctic_category(f) in held) == (split == "test")]
+
+
+def fold_hoigen_rels(rels, fold, exclude_near):
+    '''hoi_gen sequences ("<key>/<source>/<sequence>") of a fold: all of them, or (exclude_near) without the objects
+    of the held-out ARCTIC objects' kinds.'''
+    if not exclude_near:
+        return list(rels)
+    drop = set(fold["hoigen_near_keys"])
+    return [r for r in rels if r.split("/")[0] not in drop]
