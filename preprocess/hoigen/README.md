@@ -24,7 +24,7 @@ From the BimArt root:
 
 ```bash
 conda activate art
-python preprocess/hoigen/export.py --workers 48             # 13 min on 48 cores; data/hoigen_raw (2 GB)
+python preprocess/hoigen/export.py --workers 48             # 11-13 min on 48 cores; data/hoigen_raw (2 GB)
 conda activate bimart_env
 python preprocess/hoigen/features.py --workers 48           # 1.5 min; data/hoigen_processed_data (108 GB)
 python preprocess/hoigen/stats.py --workers 48              # 1 min; shared translation spread (see below)
@@ -193,8 +193,10 @@ windows within the fold's test set: the arms of one fold get the same names and 
 windows) is matched by window name (`<sequence>_<subject>_<start>`), which the evaluation scripts do.
 
 Needs the gravity-frame data built after the 2026-12-11 opening fix (`data/hoigen_processed_data`,
-`data/arctic_processed_data_gravity`; the earlier ones were deleted 2026-12-11). `folds.py check` was run on the
-original-frame folders (same files, sequences and windows): passed, with the counts in the table above.
+`data/arctic_processed_data_gravity`; the earlier ones were deleted 2026-12-11). The hoi_gen raw export
+(`data/hoigen_raw`) was redone on 2026-12-12; the features and ARCTIC's re-framing are still to be built.
+`folds.py check` was run on the original-frame folders (same files, sequences and windows): passed, with the counts
+in the table above.
 
 ## Which clips
 
@@ -362,6 +364,30 @@ from the first `_` token of a sequence name); `<sequence>` = `<key>_<motion name
 subject. Both feature files also hold `hand_state` and `frame_offset` (hoi_gen frame number of saved frame 0);
 BimArt ignores extra keys.
 
+## The 2026-12-12 re-export (gravity frame, after the opening-direction fix)
+
+The previous gravity export (2026-12-06, opening direction from the clip's start) was renamed, not deleted, to
+`data/hoigen_raw_gravity_before_20261211`. The new one is in `data/hoigen_raw` (log
+`data/hoigen_logs/export_gravity_20261212.log`, 11 min on 48 workers):
+
+```bash
+python preprocess/hoigen/export.py --workers 48 --template_frame gravity --out data/hoigen_raw   # art
+python preprocess/hoigen/check.py --opening --raw_dir data/hoigen_raw                           # bimart_env
+```
+
+* Same 1,457 clips (same 317 skips) and 292,548 windows; object pose 2.45e-7 m.
+* `check.py --opening` passes: a positive angle opens 99.2% of the 769 flat-hinge clips with a closed side (99.0% of
+  those that start open), and every angle counts from the closed side. The old export fails it.
+* Against the old export: `mano.npy` and `hand_state.npy` byte-identical in all 1,457 clips; the posed object in the
+  world equal to 2.4e-7 m (1,363 clips with the same surface samples; 94 resampled by float rounding, old vs new
+  points within twice the sample spacing).
+* Side of the hinge the base lies on, vs ARCTIC's object under the same rule: laptops 68 -> 193 of 198 with a clear
+  side (40 more have the hinge near mid-base); boxes 75 of 75 (unchanged); phones now all 11 on one side, 180 deg
+  from ARCTIC's phone, which rests face down (see "ARCTIC in the same frame").
+* Not rebuilt yet: `data/hoigen_processed_data` (`features.py`), its stats, `data/arctic_processed_data_gravity`
+  (`arctic_frame.py --force`) and the mixed stats `data/hoigen_arctic_mixed` (still from the 2026-12-06 frames).
+* Text2HOI's `preprocess/hoigen/convert_hoigen.py` reads `data/hoigen_raw`, so its next run uses this export.
+
 ## The 2026-12-11 re-export (ARCTIC's original frame, after the opening-direction fix)
 
 ```bash
@@ -376,9 +402,12 @@ python preprocess/hoigen/check.py --mixed preprocess/hoigen/configs/train_contac
 Same 1,457 clips and 292,548 windows as before the fix, the same motion in the world (7.5e-8 m, MANO files
 byte-identical); 885 clips byte-identical, 572 in a new frame (141 laptops, 57 scissors, 11 phones, 9 microwaves, the
 ketchup, the mixer, 352 objects ARCTIC does not have). Feature checks: object pose 1.5e-7 m, MANO 2.4e-7 m; all checks
-pass. `data/hoigen_raw` and `data/hoigen_processed_data` (gravity) were not re-exported and still have the old frames.
+pass. The gravity export was redone on 2026-12-12 (above).
 
 ## The 2026-12-06 re-export (gravity frame; made before the 2026-12-11 fix)
+
+Its raw export is kept as `data/hoigen_raw_gravity_before_20261211`; its processed data was deleted on 2026-12-11
+(stats in `data/hoigen_logs/old_stats_gravity/`).
 
 Same 1,457 clips and skips as below; 292,548 windows. All checks pass (object pose 1.4e-7 m, MANO 2.4e-7 m;
 `check.py --base_dir ... --frames`). Normalization stats: only the three rotation dimensions changed (translation
