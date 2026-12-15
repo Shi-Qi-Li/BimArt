@@ -39,6 +39,14 @@ Held-out object folds (folds.py): --fold <fold file> leaves the held-out ARCTIC 
     python preprocess/hoigen/stats.py --arctic_dir data/arctic_processed_data_gravity \
            --fold preprocess/hoigen/folds/C.json --out_dir data/folds/C_mixed           # + --fold_exclude_near: C_mixed_minus
 
+ARCTIC sequence kinds (configs/use_only/): --arctic_kinds use keeps only ARCTIC's "use" training sequences (the
+datasets' arctic_kinds key). The two use-only arms, ARCTIC alone and hoi_gen + ARCTIC, in ARCTIC's original frame:
+
+    python preprocess/hoigen/stats.py --base_dir "" --arctic_dir data/arctic_processed_data \
+           --no-shared_translation_std --arctic_kinds use --out_dir data/use_only/arctic
+    python preprocess/hoigen/stats.py --base_dir data/hoigen_processed_data_arctic_original \
+           --arctic_dir data/arctic_processed_data --arctic_kinds use --out_dir data/use_only/mixed
+
 On ARCTIC's original frame this reproduces assets/motion_norm_stats.pkl (max diff 5e-4) and, except for the object
 translation, assets/contact_norm_stats.pkl (1e-3 to 8e-3): BimArt's shipped contact translation std is 19 / 19 / 25 mm,
 these 64-frame windows give 62 / 57 / 72 mm. Re-framing changes neither translation nor scale, so
@@ -157,6 +165,8 @@ def main():
     p.add_argument("--out_dir", default=None, help="where to write the stats (default: --base_dir)")
     p.add_argument("--fold", default=None, help="held-out object fold (folds.py): its ARCTIC objects are left out")
     p.add_argument("--fold_exclude_near", action="store_true", help="with --fold: also its near-kind hoi_gen objects")
+    p.add_argument("--arctic_kinds", nargs="+", default=None, choices=hu.ARCTIC_SEQ_KINDS,
+                   help="keep only these ARCTIC sequence kinds (grab, use); default both")
     args = p.parse_args()
     if not args.base_dir and not (args.arctic_dir and args.out_dir):
         p.error('--base_dir "" (ARCTIC alone) needs --arctic_dir and --out_dir')
@@ -179,6 +189,8 @@ def main():
         arctic_train = hu.arctic_split_files(arctic_dir, "train", "hand")
         if fold:
             arctic_train = hu.fold_arctic_files(arctic_train, fold, "train")
+        if args.arctic_kinds:
+            arctic_train = hu.kind_arctic_files(arctic_train, args.arctic_kinds)
         jobs += [("arctic", f, arctic_dir, args.pred_horizon, args.max_no_hand_frac) for f in arctic_train]
         mesh_dirs.append(arctic_dir)
     with Pool(args.workers, initializer=init_worker, initargs=(mesh_dirs,)) as pool:
@@ -208,7 +220,8 @@ def main():
             "shared_translation_std": bool(args.shared_translation_std),
             "fold": None if not fold else {"file": args.fold, "arctic_holdout": fold["arctic_holdout"],
                                            "exclude_near": bool(args.fold_exclude_near),
-                                           "hoigen_sequences": len(train)}}
+                                           "hoigen_sequences": len(train)},
+            "arctic_kinds": sorted(args.arctic_kinds) if args.arctic_kinds else None}
     for name, st in (("motion global_states", motion_stats["global_states"]),
                      ("contact curr_global_states", contact_stats["curr_global_states"])):
         per_axis = st["std"][..., TRANS].astype(np.float64).reshape(-1)

@@ -1,0 +1,8 @@
+# Use-only pair, arm 2 of 2: hoi_gen (every clip counts as "use") + ARCTIC's "use" sequences, both in ARCTIC's
+# original frame (the data of train_*_mixed_arctic_original.yaml), BimArt's own split; test on ARCTIC's "use" test
+# sequences only (201 of the 278 windows). Batch size 200, stats from its own training windows (shared translation std).
+# The trained contact prior at inference (used by bimart_inference_mixed_use.yaml).
+inherit: preprocess/hoigen/configs/use_only/train_contact_mixed_use.yaml
+num_epochs: 0
+load_pretrained: true
+pretrained_model_path: model_final.pth

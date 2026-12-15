@@ -1,0 +1,12 @@
+# Use-only pair, arm 1 of 2: ARCTIC alone, its original frame and BimArt's own split, only ARCTIC's "use" sequences
+# (the joint is turned) in training (208 of 257 sequences) and test (31 of 44 sequences, 201 of the 278 windows).
+# Batch size 200 as in the mixed arm; stats from its own training windows (BimArt's per-dimension recipe).
+#   python preprocess/hoigen/run_bimart.py train_motion_arctic --yaml_file preprocess/hoigen/configs/use_only/train_motion_arctic_use.yaml
+inherit: config_files/train_motion_config.yaml
+exp_name: motion_model_arctic_use
+data:
+  base_dir: data/arctic_processed_data
+  stat_dict_path: data/use_only/arctic/motion_norm_stats.pkl
+  arctic_kinds: [use]
+train:
+  train_batch_size: 200

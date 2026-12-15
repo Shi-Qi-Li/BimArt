@@ -198,6 +198,48 @@ Needs the gravity-frame data built after the 2026-12-11 opening fix (`data/hoige
 `folds.py check` was run on the original-frame folders (same files, sequences and windows): passed, with the counts
 in the table above.
 
+## ARCTIC "use" sequences only (`configs/use_only/`)
+
+ARCTIC labels every sequence by name: `<object>_grab_NN` (the object is carried, the joint stays still: angle range
+median 2.4 deg) or `<object>_use_NN` (the joint is turned: 126 deg). Every hoi_gen clip turns a joint, so it counts as
+"use". This pair compares ARCTIC alone with hoi_gen + ARCTIC on "use" data only, in ARCTIC's original frame and
+BimArt's own split:
+
+| Arm | Training | Test | Stats (`data/use_only/`) |
+|---|---|---|---|
+| `arctic_use` | ARCTIC's 208 "use" training sequences (of 257): 96,400 windows | 31 "use" test sequences (of 44): 201 of the 278 windows | `arctic`: per dimension (BimArt's recipe) |
+| `mixed_use` | the same + all 1,457 hoi_gen clips (`hoigen_processed_data_arctic_original`): 292,548 + 96,400 windows | the same 201 windows | `mixed`: shared translation std |
+
+Both use batch size 200 and BimArt's other training settings. The filter is the config key `arctic_kinds: [use]`
+(top level in contact configs, under `data` in motion configs; read by `data.set_fold`, so every `run_bimart.py`
+mode, `infer_parallel.py` and `eval_contact.py` apply it), and `stats.py --arctic_kinds use`. Without the key nothing
+changes. Inference must go through `run_bimart.py infer_arctic`: BimArt's script run directly would test all 278 windows.
+
+```bash
+# stats (CPU, 20 s and 1 min; already in data/use_only/)
+python preprocess/hoigen/stats.py --base_dir "" --arctic_dir data/arctic_processed_data \
+       --no-shared_translation_std --arctic_kinds use --out_dir data/use_only/arctic --workers 48
+python preprocess/hoigen/stats.py --base_dir data/hoigen_processed_data_arctic_original \
+       --arctic_dir data/arctic_processed_data --arctic_kinds use --out_dir data/use_only/mixed --workers 48
+
+# train (GPU)
+python preprocess/hoigen/run_bimart.py train_contact_arctic --yaml_file preprocess/hoigen/configs/use_only/train_contact_arctic_use.yaml
+python preprocess/hoigen/run_bimart.py train_motion_arctic  --yaml_file preprocess/hoigen/configs/use_only/train_motion_arctic_use.yaml
+python preprocess/hoigen/run_bimart.py train_contact_mixed  --yaml_file preprocess/hoigen/configs/use_only/train_contact_mixed_use.yaml
+python preprocess/hoigen/run_bimart.py train_motion_mixed   --yaml_file preprocess/hoigen/configs/use_only/train_motion_mixed_use.yaml
+
+# test on the 201 "use" windows (1 sample; the *_10samples configs for APD, with infer_parallel.py)
+python preprocess/hoigen/run_bimart.py infer_arctic --config_file preprocess/hoigen/configs/use_only/bimart_inference_arctic_use.yaml
+python preprocess/hoigen/run_bimart.py infer_arctic --config_file preprocess/hoigen/configs/use_only/bimart_inference_mixed_use.yaml
+python quant_eval/bimart_metrics.py --experiment_dir experiments/motion_model_arctic_use/ --npy_dir eval_output/test_inference
+python quant_eval/bimart_metrics.py --experiment_dir experiments/motion_model_mixed_use/  --npy_dir eval_output/test_inference
+```
+
+On the 201 windows, the real hands score Pen 1.10 %, Contact 98.2 %, Art 87.1 %, Accel 0.173 (over all 278: 1.04,
+95.8, 78.4, 0.178). Checked: every config's ARCTIC file lists equal `stats.py`'s, and the inference test set is
+exactly the "use" windows of the 278, in the same order. Under the filter, `batch<b>` in the output names (and the
+seed b) counts windows within the 201, the same for both arms.
+
 ## Which clips
 
 hoi_gen objects are URDFs with any number of joints; BimArt's object is ARCTIC's: a two-part template whose top part

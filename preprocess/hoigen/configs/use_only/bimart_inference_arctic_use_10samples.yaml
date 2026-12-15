@@ -1,0 +1,11 @@
+# Use-only pair, arm 1 of 2: ARCTIC alone, its original frame and BimArt's own split, only ARCTIC's "use" sequences
+# (the joint is turned) in training (208 of 257 sequences) and test (31 of 44 sequences, 201 of the 278 windows).
+# Batch size 200 as in the mixed arm; stats from its own training windows (BimArt's per-dimension recipe).
+# 10 samples per window (APD); output in experiments/motion_model_arctic_use/eval_output/test_inference_10samples:
+#   python preprocess/hoigen/infer_parallel.py --config_file preprocess/hoigen/configs/use_only/bimart_inference_arctic_use_10samples.yaml --gpus 0 1 2 3 --procs_per_gpu 4
+#   python quant_eval/bimart_metrics.py --experiment_dir experiments/motion_model_arctic_use/ --npy_dir eval_output/test_inference_10samples --run_multimodality --prefix evaluation_10samples
+inherit: preprocess/hoigen/configs/use_only/bimart_inference_arctic_use.yaml
+viz:
+  viz_prefix: inference_10samples
+test:
+  n_sample: 10

@@ -1,0 +1,13 @@
+# Use-only pair, arm 2 of 2: hoi_gen (every clip counts as "use") + ARCTIC's "use" sequences, both in ARCTIC's
+# original frame (the data of train_*_mixed_arctic_original.yaml), BimArt's own split; test on ARCTIC's "use" test
+# sequences only (201 of the 278 windows). Batch size 200, stats from its own training windows (shared translation std).
+# Inference on the 201 "use" test windows. Run through run_bimart.py (BimArt's script alone would test all 278):
+#   python preprocess/hoigen/run_bimart.py infer_arctic --config_file preprocess/hoigen/configs/use_only/bimart_inference_mixed_use.yaml
+inherit: config_files/bimart_inference.yaml
+exp_name: motion_model_mixed_use
+data:
+  base_dir: data/arctic_processed_data
+  stat_dict_path: data/use_only/mixed/motion_norm_stats.pkl
+  arctic_kinds: [use]
+test:
+  contact_config_file: preprocess/hoigen/configs/use_only/contact_inference_mixed_use.yaml

@@ -26,6 +26,12 @@ configs, under data in motion configs) and `fold_exclude_near`. With a fold, the
 only the objects not held out (BimArt's own training sequences of those) and for testing only the held-out objects'
 official test sequences; the hoi_gen datasets drop the fold's near-kind objects when fold_exclude_near is true.
 run_bimart.py calls set_fold for every mode; without a fold key nothing changes.
+
+ARCTIC sequence kinds (configs/use_only/): set_fold also reads a config's `arctic_kinds` (same places as `fold`),
+a list of ARCTIC's sequence labels to keep, "grab" and / or "use" (from the name, e.g. box_use_01). The ARCTIC
+datasets then keep only those sequences, in training and in the test alike, within BimArt's own split (and the fold,
+if any); e.g. [use]: 208 of the 257 training and 31 of the 44 test sequences (201 of the 278 test windows).
+The hoi_gen datasets are not affected (every hoi_gen clip turns its joint). No key keeps both kinds.
 '''
 import copy
 import os
@@ -42,21 +48,30 @@ import hoigen_utils as hu  # noqa: E402
 from dataset import contact_data, motion_data  # noqa: E402
 
 
-FOLD = {"path": None, "fold": None, "exclude_near": False}
+FOLD = {"path": None, "fold": None, "exclude_near": False, "arctic_kinds": None}
 
 
 def set_fold(cfg):
-    '''Use the held-out object fold of a config (see the module docstring); {} or no fold key clears it.'''
+    '''Use the held-out object fold and the ARCTIC sequence kinds of a config (see the module docstring); {} or no
+    such keys clears them.'''
     sub = cfg.get("data") if isinstance(cfg.get("data"), dict) else {}
     path = cfg.get("fold") or sub.get("fold")
     FOLD["path"], FOLD["fold"] = path, (hu.load_fold(path) if path else None)
     FOLD["exclude_near"] = bool(cfg.get("fold_exclude_near") or sub.get("fold_exclude_near"))
     assert FOLD["fold"] or not FOLD["exclude_near"], "fold_exclude_near needs a fold"
+    kinds = cfg.get("arctic_kinds") or sub.get("arctic_kinds")
+    if isinstance(kinds, str):
+        kinds = [kinds]
+    if kinds:
+        hu.kind_arctic_files([], kinds)  # checks the names
+    FOLD["arctic_kinds"] = sorted(kinds) if kinds else None
     if path:
         print("held-out object fold %s (%s): ARCTIC objects %s held out%s"
               % (FOLD["fold"]["name"], path, FOLD["fold"]["arctic_holdout"],
                  ", hoi_gen without %d near-kind objects" % len(FOLD["fold"]["hoigen_near_keys"])
                  if FOLD["exclude_near"] else ""))
+    if kinds:
+        print("ARCTIC sequence kinds %s only (training and test)" % FOLD["arctic_kinds"])
 
 
 def fold_split(split):
@@ -67,14 +82,19 @@ def fold_split(split):
 
 
 def fold_arctic(data_files):
-    '''BimArt's ARCTIC data_files ({split: {kind: [files]}}) under the current fold, in place.'''
-    if not FOLD["fold"]:
+    '''BimArt's ARCTIC data_files ({split: {file type: [files]}}) under the current fold and sequence kinds, in place.'''
+    if not FOLD["fold"] and not FOLD["arctic_kinds"]:
         return
-    for s, kinds in data_files.items():
-        for k in kinds:
-            kinds[k] = hu.fold_arctic_files(kinds[k], FOLD["fold"], s)
-    print("fold %s: ARCTIC %s" % (FOLD["fold"]["name"], ", ".join(
-        "%s %d sequences" % (s, len(next(iter(kinds.values())))) for s, kinds in data_files.items())))
+    for s, types in data_files.items():
+        for t in types:
+            if FOLD["fold"]:
+                types[t] = hu.fold_arctic_files(types[t], FOLD["fold"], s)
+            if FOLD["arctic_kinds"]:
+                types[t] = hu.kind_arctic_files(types[t], FOLD["arctic_kinds"])
+    what = ", ".join(w for w in ("fold %s" % FOLD["fold"]["name"] if FOLD["fold"] else "",
+                                 "%s sequences" % "+".join(FOLD["arctic_kinds"]) if FOLD["arctic_kinds"] else "") if w)
+    print("%s: ARCTIC %s" % (what, ", ".join(
+        "%s %d sequences" % (s, len(next(iter(types.values())))) for s, types in data_files.items())))
 
 
 def load_mesh_dict(base_dir):

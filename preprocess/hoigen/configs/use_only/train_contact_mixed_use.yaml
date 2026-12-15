@@ -1,0 +1,11 @@
+# Use-only pair, arm 2 of 2: hoi_gen (every clip counts as "use") + ARCTIC's "use" sequences, both in ARCTIC's
+# original frame (the data of train_*_mixed_arctic_original.yaml), BimArt's own split; test on ARCTIC's "use" test
+# sequences only (201 of the 278 windows). Batch size 200, stats from its own training windows (shared translation std).
+#   python preprocess/hoigen/run_bimart.py train_contact_mixed --yaml_file preprocess/hoigen/configs/use_only/train_contact_mixed_use.yaml
+inherit: preprocess/hoigen/configs/train_contact_mixed_arctic_original.yaml
+exp_name: contact_model_mixed_use
+base_dir: data/hoigen_processed_data_arctic_original  # hoi_gen part, all of it
+arctic_base_dir: data/arctic_processed_data           # ARCTIC part, its "use" training sequences
+stat_dict_path: data/use_only/mixed/contact_norm_stats.pkl
+batch_size: 200
+arctic_kinds: [use]

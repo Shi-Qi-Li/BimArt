@@ -182,6 +182,24 @@ def arctic_train_starts(seq_len, pred_horizon=PRED_HORIZON, base_frame=ARCTIC_BA
     return list(range(base_frame, seq_len - pred_horizon - base_frame))
 
 
+ARCTIC_SEQ_KINDS = ("grab", "use")  # ARCTIC names every sequence <category>_<grab|use>_<NN>[_retake]
+
+
+def arctic_seq_kind(path):
+    '''ARCTIC feature file (or sequence name) -> its kind: "grab" (the object is carried, the joint stays still) or
+    "use" (the joint is turned).'''
+    kind = os.path.basename(path).split("_")[1]
+    assert kind in ARCTIC_SEQ_KINDS, "not an ARCTIC sequence name: %s" % path
+    return kind
+
+
+def kind_arctic_files(files, kinds):
+    '''The ARCTIC files whose sequence kind is one of kinds (e.g. ["use"]), in their order; any split.'''
+    unknown = set(kinds) - set(ARCTIC_SEQ_KINDS)
+    assert not unknown, "unknown ARCTIC sequence kinds %s" % sorted(unknown)
+    return [f for f in files if arctic_seq_kind(f) in kinds]
+
+
 # ------------------------------------------------------------------ held-out object folds (folds.py)
 def load_fold(path):
     '''A fold file written by folds.py: {"name", "arctic_holdout": [categories], "hoigen_near_keys": [object keys],
