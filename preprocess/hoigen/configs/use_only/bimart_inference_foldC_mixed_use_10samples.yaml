@@ -1,0 +1,12 @@
+# Use-only pair under held-out object fold C, arm 2 of 2: hoi_gen (all of it, every clip counts as "use") + the ARCTIC
+# "use" training sequences of folds A + B, both in ARCTIC's original frame, BimArt's own split; test: the "use"
+# official test sequences of fold C (espresso machine, microwave, scissors). As train_*_mixed_use.yaml plus fold C
+# (folds/C.json); batch size 200, stats from its own training windows (shared translation std).
+# 10 samples per window (APD); output in experiments/motion_model_foldC_mixed_use/eval_output/test_inference_10samples:
+#   python preprocess/hoigen/infer_parallel.py --config_file preprocess/hoigen/configs/use_only/bimart_inference_foldC_mixed_use_10samples.yaml --gpus 0 1 2 3 --procs_per_gpu 4
+#   python quant_eval/bimart_metrics.py --experiment_dir experiments/motion_model_foldC_mixed_use/ --npy_dir eval_output/test_inference_10samples --run_multimodality --prefix evaluation_10samples
+inherit: preprocess/hoigen/configs/use_only/bimart_inference_foldC_mixed_use.yaml
+viz:
+  viz_prefix: inference_10samples
+test:
+  n_sample: 10

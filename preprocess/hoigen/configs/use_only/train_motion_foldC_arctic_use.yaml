@@ -1,0 +1,11 @@
+# Use-only pair under held-out object fold C, arm 1 of 2: ARCTIC alone, its original frame and BimArt's own split.
+# Training: the "use" training sequences of folds A + B (box, capsule machine, ketchup, laptop, mixer, notebook,
+# phone, waffle iron); test: the "use" official test sequences of fold C (espresso machine, microwave, scissors), objects
+# never seen in training. As train_*_arctic_use.yaml plus fold C (folds/C.json); batch size 200, stats from its own
+# training windows (BimArt's per-dimension recipe).
+#   python preprocess/hoigen/run_bimart.py train_motion_arctic --yaml_file preprocess/hoigen/configs/use_only/train_motion_foldC_arctic_use.yaml
+inherit: preprocess/hoigen/configs/use_only/train_motion_arctic_use.yaml
+exp_name: motion_model_foldC_arctic_use
+data:
+  stat_dict_path: data/use_only/foldC_arctic/motion_norm_stats.pkl
+  fold: preprocess/hoigen/folds/C.json

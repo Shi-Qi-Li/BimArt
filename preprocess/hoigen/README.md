@@ -240,6 +240,35 @@ On the 201 windows, the real hands score Pen 1.10 %, Contact 98.2 %, Art 87.1 %,
 exactly the "use" windows of the 278, in the same order. Under the filter, `batch<b>` in the output names (and the
 seed b) counts windows within the 201, the same for both arms.
 
+### The same pair on unseen objects (held-out fold C)
+
+`*_foldC_arctic_use.yaml` and `*_foldC_mixed_use.yaml` add `fold: preprocess/hoigen/folds/C.json` to the pair above
+(same frame, split, batch size and stats recipes):
+
+| Arm | Training | Test | Stats (`data/use_only/`) |
+|---|---|---|---|
+| `foldC_arctic_use` | the "use" training sequences of folds A + B (8 objects): 156 sequences, 72,888 windows | the "use" official test sequences of fold C (espresso machine, microwave, scissors): 9 sequences, 49 windows (15 / 17 / 17) | `foldC_arctic` |
+| `foldC_mixed_use` | the same + all 1,457 hoi_gen clips: 292,548 + 72,888 windows | the same 49 windows | `foldC_mixed` |
+
+```bash
+python preprocess/hoigen/stats.py --base_dir "" --arctic_dir data/arctic_processed_data --no-shared_translation_std \
+       --arctic_kinds use --fold preprocess/hoigen/folds/C.json --out_dir data/use_only/foldC_arctic --workers 48
+python preprocess/hoigen/stats.py --base_dir data/hoigen_processed_data_arctic_original --arctic_dir data/arctic_processed_data \
+       --arctic_kinds use --fold preprocess/hoigen/folds/C.json --out_dir data/use_only/foldC_mixed --workers 48
+python preprocess/hoigen/run_bimart.py train_contact_arctic --yaml_file preprocess/hoigen/configs/use_only/train_contact_foldC_arctic_use.yaml
+python preprocess/hoigen/run_bimart.py train_motion_arctic  --yaml_file preprocess/hoigen/configs/use_only/train_motion_foldC_arctic_use.yaml
+python preprocess/hoigen/run_bimart.py train_contact_mixed  --yaml_file preprocess/hoigen/configs/use_only/train_contact_foldC_mixed_use.yaml
+python preprocess/hoigen/run_bimart.py train_motion_mixed   --yaml_file preprocess/hoigen/configs/use_only/train_motion_foldC_mixed_use.yaml
+python preprocess/hoigen/run_bimart.py infer_arctic --config_file preprocess/hoigen/configs/use_only/bimart_inference_foldC_arctic_use.yaml
+python preprocess/hoigen/run_bimart.py infer_arctic --config_file preprocess/hoigen/configs/use_only/bimart_inference_foldC_mixed_use.yaml
+```
+
+Checked as above: no held-out object in training, the test is exactly fold C's "use" windows of the 278, in order.
+Caveat of the original frame: export.py turned the hoi_gen clips with an ARCTIC counterpart to ARCTIC's template
+(`arctic_original`, match_turn), so 9 microwave and 58 scissors clips (14,521 windows, 5 % of hoi_gen's) carry the
+held-out objects' template turn; the ARCTIC-only arm has no such clips. The espresso machine has no counterpart. The
+other 1,064 clips without a counterpart have a random turn.
+
 ## Which clips
 
 hoi_gen objects are URDFs with any number of joints; BimArt's object is ARCTIC's: a two-part template whose top part

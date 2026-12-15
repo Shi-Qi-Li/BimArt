@@ -1,0 +1,9 @@
+# Use-only pair under held-out object fold C, arm 2 of 2: hoi_gen (all of it, every clip counts as "use") + the ARCTIC
+# "use" training sequences of folds A + B, both in ARCTIC's original frame, BimArt's own split; test: the "use"
+# official test sequences of fold C (espresso machine, microwave, scissors). As train_*_mixed_use.yaml plus fold C
+# (folds/C.json); batch size 200, stats from its own training windows (shared translation std).
+#   python preprocess/hoigen/run_bimart.py train_contact_mixed --yaml_file preprocess/hoigen/configs/use_only/train_contact_foldC_mixed_use.yaml
+inherit: preprocess/hoigen/configs/use_only/train_contact_mixed_use.yaml
+exp_name: contact_model_foldC_mixed_use
+stat_dict_path: data/use_only/foldC_mixed/contact_norm_stats.pkl
+fold: preprocess/hoigen/folds/C.json
