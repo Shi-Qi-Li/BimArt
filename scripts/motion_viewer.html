@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BimArt motion comparison</title>
+  <style>
+    :root { color-scheme: dark; font: 15px/1.45 system-ui, sans-serif; background: #12171d; color: #edf1f5; }
+    * { box-sizing: border-box; }
+    body { max-width: 1500px; margin: auto; padding: clamp(1rem, 3vw, 2.5rem); }
+    h1 { font-size: clamp(1.3rem, 3vw, 2.1rem); margin: 0 0 1rem; overflow-wrap: anywhere; }
+    h2 { font-size: 1rem; margin: 0; }
+    header, .controls, .legend { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
+    .controls { padding-block: .8rem; }
+    .frame { flex: 1 1 12rem; display: flex; align-items: center; gap: .65rem; }
+    input[type=range] { min-width: 4rem; flex: 1; accent-color: #98ccc9; }
+    output { font-variant-numeric: tabular-nums; min-width: 5.6rem; color: #b7c3cf; }
+    button, select { font: inherit; background: #202a35; color: inherit; border: 1px solid #445264; border-radius: .4rem; padding: .32rem .65rem; }
+    button:hover:not(:disabled), select:hover:not(:disabled) { background: #2f3c4b; }
+    #play { min-width: 4.5rem; }
+    .panels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .7rem; }
+    section { min-width: 0; overflow: hidden; border: 1px solid #303d4a; border-radius: .65rem; background: #1a222c; }
+    section header { justify-content: space-between; min-height: 3.2rem; padding: .55rem .75rem; }
+    canvas { display: block; width: 100%; aspect-ratio: 1; background: #17212c; touch-action: none; cursor: grab; }
+    canvas:active { cursor: grabbing; }
+    .legend { margin-top: .8rem; color: #b7c3cf; font-size: .88rem; }
+    .key::before { content: ''; display: inline-block; width: .62rem; height: .62rem; border-radius: 50%; background: var(--key); margin-right: .35rem; }
+    .gestures { margin-left: auto; }
+    #status { color: #f6bc9d; }
+    @media (max-width: 650px) { .panels { grid-template-columns: 1fr; } .gestures { margin-left: 0; } }
+  </style>
+</head>
+<body>
+  <h1 id="window"></h1>
+  <div class="controls">
+    <button type="button" id="play" disabled>Play</button>
+    <label class="frame">Frame <input id="frame" type="range" min="0" value="0" disabled><output id="position" for="frame"></output></label>
+    <button type="button" id="reset" disabled>Reset view</button>
+  </div>
+  <div class="panels">
+    <section aria-labelledby="gt-title">
+      <header><h2 id="gt-title">Ground truth</h2></header>
+      <canvas aria-label="Ground-truth hands and object"></canvas>
+    </section>
+    <section aria-labelledby="arctic-title">
+      <header><h2 id="arctic-title">ARCTIC only</h2><select aria-label="ARCTIC-only sample" disabled></select></header>
+      <canvas aria-label="ARCTIC-only hands and object"></canvas>
+    </section>
+    <section aria-labelledby="mixed-title">
+      <header><h2 id="mixed-title">Mixed</h2><select aria-label="Mixed sample" disabled></select></header>
+      <canvas aria-label="Mixed hands and object"></canvas>
+    </section>
+  </div>
+  <div class="legend">
+    <span class="key" style="--key: #efb66e">Left hand</span>
+    <span class="key" style="--key: #e992b5">Right hand</span>
+    <span class="key" style="--key: #88b7b9">Moving object part</span>
+    <span class="gestures">Drag to orbit · Scroll to zoom</span>
+  </div>
+  <p id="status" role="status"></p>
+  <script id="motion-data" type="application/json">__MOTION_DATA__</script>
+  <script>
+    const data = JSON.parse(document.getElementById('motion-data').textContent);
+    const status = document.getElementById('status');
+    const play = document.getElementById('play');
+    const frameInput = document.getElementById('frame');
+    const position = document.getElementById('position');
+    const reset = document.getElementById('reset');
+    document.getElementById('window').textContent = data.window;
+    document.title = `${data.window} | BimArt`;
+
+    const vertexSource = `#version 300 es
+      in vec3 vertex;
+      uniform mat3 camera;
+      uniform vec2 fit;
+      uniform float stepSize;
+      out vec3 view;
+      void main() {
+        view = camera * (stepSize * vertex);
+        gl_Position = vec4(fit * view.xy, -0.25 * view.z, 1.0);
+      }`;
+    const fragmentSource = `#version 300 es
+      precision highp float;
+      in vec3 view;
+      uniform vec3 color;
+      out vec4 pixel;
+      void main() {
+        vec3 normal = normalize(cross(dFdx(view), dFdy(view)));
+        float light = max(0.0, dot(normal, normalize(vec3(-0.5, 0.7, 1.0))));
+        pixel = vec4(color * (0.44 + 0.56 * light), 1.0);
+      }`;
+
+    function bytes(base64) {
+      return Uint8Array.from(atob(base64), character => character.charCodeAt(0));
+    }
+
+    async function unpack(packed, vertexCount) {
+      const raw = new Blob([bytes(packed.data)]).stream().pipeThrough(new DecompressionStream('gzip'));
+      const values = new Int16Array(await new Response(raw).arrayBuffer());
+      const frameSize = vertexCount * 3;
+      if (values.length !== data.frames.length * frameSize) throw new Error('Incomplete vertex data.');
+      for (let i = frameSize; i < values.length; i++) values[i] += values[i - frameSize];
+      return {values, step: packed.step};
+    }
+
+    function createRenderer(canvas, faces) {
+      const gl = canvas.getContext('webgl2', {antialias: true, alpha: false});
+      if (!gl) throw new Error('WebGL 2 is required to display the motion meshes.');
+      const program = gl.createProgram();
+      for (const [type, source] of [[gl.VERTEX_SHADER, vertexSource], [gl.FRAGMENT_SHADER, fragmentSource]]) {
+        const shader = gl.createShader(type);
+        gl.shaderSource(shader, source);
+        gl.compileShader(shader);
+        if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(shader));
+        gl.attachShader(program, shader);
+      }
+      gl.linkProgram(program);
+      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program));
+      gl.useProgram(program);
+      gl.enable(gl.DEPTH_TEST);
+      gl.clearColor(23 / 255, 33 / 255, 44 / 255, 1);
+
+      const vertexBuffer = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, vertexBuffer);
+      const vertex = gl.getAttribLocation(program, 'vertex');
+      gl.enableVertexAttribArray(vertex);
+      gl.vertexAttribPointer(vertex, 3, gl.SHORT, false, 0, 0);
+      const cameraUniform = gl.getUniformLocation(program, 'camera');
+      const fitUniform = gl.getUniformLocation(program, 'fit');
+      const stepUniform = gl.getUniformLocation(program, 'stepSize');
+      const colorUniform = gl.getUniformLocation(program, 'color');
+      const elements = faces.map(indices => {
+        const buffer = gl.createBuffer();
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, buffer);
+        gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, indices, gl.STATIC_DRAW);
+        return buffer;
+      });
+      const colors = [[.38, .49, .59], [.53, .72, .73], [.94, .71, .43], [.91, .57, .71]];
+
+      function draw(mesh) {
+        if (!faces[mesh].length) return;
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, elements[mesh]);
+        gl.uniform3fv(colorUniform, colors[mesh]);
+        gl.drawElements(gl.TRIANGLES, faces[mesh].length, gl.UNSIGNED_INT, 0);
+      }
+
+      return (camera, zoom, frame, object, hand) => {
+        const ratio = Math.min(window.devicePixelRatio || 1, 2);
+        const width = Math.max(1, Math.round(canvas.clientWidth * ratio));
+        const height = Math.max(1, Math.round(canvas.clientHeight * ratio));
+        if (canvas.width !== width) canvas.width = width;
+        if (canvas.height !== height) canvas.height = height;
+        gl.viewport(0, 0, width, height);
+        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+        gl.uniformMatrix3fv(cameraUniform, false, camera);
+        const size = Math.min(width, height) * 0.90 * zoom;
+        gl.uniform2f(fitUniform, size / width, size / height);
+        gl.uniform1f(stepUniform, object.step / data.extent);
+        const objectSize = data.objectCount * 3;
+        gl.bufferData(gl.ARRAY_BUFFER, object.values.subarray(frame * objectSize, (frame + 1) * objectSize), gl.DYNAMIC_DRAW);
+        draw(0);
+        draw(1);
+        gl.uniform1f(stepUniform, hand.step / data.extent);
+        const handSize = 778 * 3;
+        for (let side = 0; side < 2; side++) {
+          const start = (frame * 2 + side) * handSize;
+          gl.bufferData(gl.ARRAY_BUFFER, hand.values.subarray(start, start + handSize), gl.DYNAMIC_DRAW);
+          draw(2 + side);
+        }
+      };
+    }
+
+    async function start() {
+      if (!window.DecompressionStream) throw new Error('Open this viewer in a current Chrome, Firefox, or Safari browser.');
+      const canvases = [...document.querySelectorAll('canvas')];
+      const selects = [...document.querySelectorAll('select')];
+      const faces = data.faces.map(encoded => new Uint32Array(bytes(encoded).buffer));
+      const renderers = canvases.map(canvas => createRenderer(canvas, faces));
+      const [object, gt] = await Promise.all([unpack(data.object, data.objectCount), unpack(data.gt, 2 * 778)]);
+      const hands = [gt];
+      const defaultCamera = {yaw: -0.9, pitch: 0.46, zoom: 1};
+      let {yaw, pitch, zoom} = defaultCamera;
+      let frame = 0;
+      let animation;
+      let requestedDraw;
+
+      function render() {
+        requestedDraw = undefined;
+        const sy = Math.sin(yaw), cy = Math.cos(yaw), sp = Math.sin(pitch), cp = Math.cos(pitch);
+        const camera = [-sy, -sp * cy, cp * cy, cy, -sp * sy, cp * sy, 0, cp, sp];
+        renderers.forEach((draw, i) => draw(camera, zoom, frame, object, hands[i]));
+        frameInput.value = frame;
+        position.value = `${data.frames[frame] + 1} / ${data.frameCount}`;
+      }
+
+      function requestDraw() {
+        if (requestedDraw === undefined) requestedDraw = requestAnimationFrame(render);
+      }
+
+      await Promise.all(selects.map(async (select, i) => {
+        const samples = data.models[i];
+        for (const run of Object.keys(samples)) select.add(new Option(`Run ${run}`, run));
+        let activeRun = select.value;
+        hands[i + 1] = await unpack(samples[activeRun], 2 * 778);
+        select.addEventListener('change', async () => {
+          select.disabled = true;
+          try {
+            hands[i + 1] = await unpack(samples[select.value], 2 * 778);
+            activeRun = select.value;
+            status.textContent = '';
+            requestDraw();
+          } catch (error) {
+            select.value = activeRun;
+            showError(error);
+          } finally {
+            select.disabled = false;
+          }
+        });
+      }));
+
+      selects.forEach(select => { select.disabled = false; });
+      frameInput.max = data.frames.length - 1;
+      frameInput.disabled = false;
+      play.disabled = data.frames.length < 2;
+      reset.disabled = false;
+
+      function pause() {
+        cancelAnimationFrame(animation);
+        animation = undefined;
+        play.textContent = 'Play';
+      }
+
+      frameInput.addEventListener('input', () => {
+        pause();
+        frame = Number(frameInput.value);
+        requestDraw();
+      });
+      play.addEventListener('click', () => {
+        if (animation !== undefined) { pause(); return; }
+        const startTime = performance.now() - data.frames[frame] * 1000 / data.fps;
+        function tick(now) {
+          const sourceFrame = Math.floor((now - startTime) * data.fps / 1000) % data.frameCount;
+          let next = 0;
+          while (next + 1 < data.frames.length && data.frames[next + 1] <= sourceFrame) next++;
+          if (next !== frame) { frame = next; requestDraw(); }
+          animation = requestAnimationFrame(tick);
+        }
+        play.textContent = 'Pause';
+        animation = requestAnimationFrame(tick);
+      });
+      reset.addEventListener('click', () => {
+        ({yaw, pitch, zoom} = defaultCamera);
+        requestDraw();
+      });
+
+      const observer = new ResizeObserver(requestDraw);
+      for (const canvas of canvases) {
+        observer.observe(canvas);
+        canvas.addEventListener('pointerdown', event => canvas.setPointerCapture(event.pointerId));
+        canvas.addEventListener('pointermove', event => {
+          if (!canvas.hasPointerCapture(event.pointerId)) return;
+          yaw -= event.movementX * 0.01;
+          pitch = Math.max(-1.5, Math.min(1.5, pitch + event.movementY * 0.01));
+          requestDraw();
+        });
+        canvas.addEventListener('wheel', event => {
+          event.preventDefault();
+          zoom = Math.max(0.5, Math.min(4, zoom * Math.exp(-event.deltaY * 0.001)));
+          requestDraw();
+        }, {passive: false});
+      }
+      requestDraw();
+    }
+
+    function showError(error) {
+      status.textContent = error.message;
+    }
+
+    start().catch(showError);
+  </script>
+</body>
+</html>

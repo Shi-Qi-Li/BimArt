@@ -115,6 +115,24 @@ mainly in the object translation: per-axis std 34 / 33 / 46 mm, shared 38.2 mm (
 sequence and object, three windows of each part equal to the same window built from its own data alone, equal
 formats across the parts, and DataLoader batches.
 
+## Compare generated motion against ground truth
+
+Run from the repo root in `bimart_env`. Give the exporter the two folders containing your saved `*_kp.npy` files.
+
+```bash
+python scripts/compare_motion.py \
+  --arctic experiments/motion_model_foldC_arctic_use/eval_output/test_inference_10samples \
+  --mixed experiments/motion_model_foldC_mixed_use/eval_output/test_inference_10samples \
+  --window microwave_use_04_s09_356 \
+  --out out/motion_comparison/foldc_use
+```
+
+Each window gets a self-contained HTML file. Download that file and open it in a browser with WebGL 2. To browse several windows, copy the output folder and open `index.html`. The three views share a camera and timeline, and the two models have independent run selectors. The viewer uses 30 fps source timing and exports every second frame by default. Use `--stride 1` for every frame.
+
+Pass several IDs after `--window`, or use `--all` for the windows present in both folders. Matching uses the window ID, so batch indices can differ. Use results from the same test data and coordinate frame. The exporter checks the saved object trajectory and ground-truth hands before sharing them across panels. Run numbers identify the samples saved by each inference job.
+
+Export runs on CPU using your saved inference files and MANO assets. For a large export, run the same command in a CPU Slurm job. The browser reads the HTML locally, so viewing needs no SSH port forwarding or server.
+
 ## Held-out objects (`folds.py`, the "unseen objects" setting)
 
 BimArt's split tests every object (and mostly the same people) it trained on. Here a fold removes every sequence of
