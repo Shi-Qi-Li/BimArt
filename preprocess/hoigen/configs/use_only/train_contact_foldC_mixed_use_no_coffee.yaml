@@ -1,0 +1,5 @@
+inherit: preprocess/hoigen/configs/use_only/train_contact_foldC_mixed_use.yaml
+exp_name: contact_model_foldC_mixed_use_no_coffee
+stat_dict_path: data/use_only/foldC_mixed_no_coffee/contact_norm_stats.pkl
+fold: preprocess/hoigen/folds/C_coffee_machines.json
+fold_exclude_near: true

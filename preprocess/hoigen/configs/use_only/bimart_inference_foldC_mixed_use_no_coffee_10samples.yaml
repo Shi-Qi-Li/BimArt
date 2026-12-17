@@ -1,0 +1,5 @@
+inherit: preprocess/hoigen/configs/use_only/bimart_inference_foldC_mixed_use_no_coffee.yaml
+viz:
+  viz_prefix: inference_10samples
+test:
+  n_sample: 10

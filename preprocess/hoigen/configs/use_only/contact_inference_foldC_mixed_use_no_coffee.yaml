@@ -1,0 +1,4 @@
+inherit: preprocess/hoigen/configs/use_only/train_contact_foldC_mixed_use_no_coffee.yaml
+num_epochs: 0
+load_pretrained: true
+pretrained_model_path: model_final.pth

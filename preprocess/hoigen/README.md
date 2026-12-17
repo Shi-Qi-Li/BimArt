@@ -287,6 +287,28 @@ Caveat of the original frame: export.py turned the hoi_gen clips with an ARCTIC 
 held-out objects' template turn; the ARCTIC-only arm has no such clips. The espresso machine has no counterpart. The
 other 1,064 clips without a counterpart have a random turn.
 
+### Fold C use-only mixed without HOI-Gen coffee machines
+
+`foldC_mixed_use_no_coffee` removes the six coffee-machine assets listed in `folds/C_coffee_machines.json` from
+both training stages. These include three portafilter twists, one filter-holder swing, and two steam-wand pivots.
+The remaining training set has 1,451 HOI-Gen clips (291,453 windows) and the original 156 ARCTIC sequences
+(72,888 windows). The test set is the same 49 windows, including 15 espresso-machine windows. Use the ablation's
+own normalization stats in both training and inference. The configs inherit the mixed arm's training settings.
+
+```bash
+cfg=preprocess/hoigen/configs/use_only
+python preprocess/hoigen/stats.py --base_dir data/hoigen_processed_data_arctic_original \
+       --arctic_dir data/arctic_processed_data --arctic_kinds use \
+       --fold preprocess/hoigen/folds/C_coffee_machines.json --fold_exclude_near \
+       --out_dir data/use_only/foldC_mixed_no_coffee --workers 48
+python preprocess/hoigen/run_bimart.py train_contact_mixed --yaml_file "$cfg/train_contact_foldC_mixed_use_no_coffee.yaml"
+python preprocess/hoigen/run_bimart.py train_motion_mixed --yaml_file "$cfg/train_motion_foldC_mixed_use_no_coffee.yaml"
+python preprocess/hoigen/infer_parallel.py --config_file "$cfg/bimart_inference_foldC_mixed_use_no_coffee_10samples.yaml"
+python quant_eval/bimart_metrics.py --experiment_dir experiments/motion_model_foldC_mixed_use_no_coffee \
+       --npy_dir eval_output/test_inference_10samples --category espressomachine \
+       --run_multimodality --prefix evaluation_espresso_10samples
+```
+
 ## Which clips
 
 hoi_gen objects are URDFs with any number of joints; BimArt's object is ARCTIC's: a two-part template whose top part
