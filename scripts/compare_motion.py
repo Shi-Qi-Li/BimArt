@@ -89,8 +89,8 @@ def write_html(path, html):
 
 
 def export_window(window, model_runs, mano_faces, stride, fps):
-    first_run = min(model_runs[0])
-    first_path = model_runs[0][first_run][0]
+    first_model = next(iter(model_runs.values()))
+    first_path = first_model[min(first_model)][0]
     first = load_motion(first_path)
     obj = vertices(first["obj_verts"])
     gt = hand_vertices(first, "gt")
@@ -124,9 +124,9 @@ def export_window(window, model_runs, mano_faces, stride, fps):
         "faces": [encode(np.asarray(f, dtype="<u4"), compress=False) for f in topology],
         "object": pack(obj),
         "gt": pack(gt),
-        "models": [],
+        "models": {},
     }
-    for runs in model_runs:
+    for label, runs in model_runs.items():
         samples = {}
         for run, paths in sorted(runs.items()):
             if len(paths) != 1:
@@ -145,7 +145,7 @@ def export_window(window, model_runs, mano_faces, stride, fps):
             if pred.shape != gt.shape:
                 raise ValueError(f"Predicted hands and ground truth have different frame counts in {path}")
             samples[run] = pack(pred)
-        payload["models"].append(samples)
+        payload["models"][label] = samples
     payload["extent"] = max(extent, 0.01)
     return payload
 
@@ -154,10 +154,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--arctic", required=True, type=Path, help="ARCTIC-only directory containing *_kp.npy")
     parser.add_argument("--mixed", required=True, type=Path, help="Mixed directory containing *_kp.npy")
+    parser.add_argument("--mixed-no-coffee", type=Path, help="Optional mixed-no-coffee directory containing *_kp.npy")
     parser.add_argument("--out", required=True, type=Path, help="Output directory for HTML files")
     selection = parser.add_mutually_exclusive_group(required=True)
     selection.add_argument("--window", nargs="+", help="One or more window IDs, such as microwave_use_04_s09_356")
-    selection.add_argument("--all", action="store_true", help="Export every window present in both directories")
+    selection.add_argument("--all", action="store_true", help="Export every window present in all input directories")
     parser.add_argument("--stride", type=int, default=2, help="Keep every Nth frame and the last frame (default 2)")
     parser.add_argument("--fps", type=float, default=30, help="Source frame rate (default 30)")
     parser.add_argument("--mano", type=Path, default=HERE.parent / "assets/mano_v1_2/mano", help="MANO pickle directory")
@@ -166,14 +167,17 @@ def main():
         parser.error("--stride and --fps must be positive")
 
     try:
-        models = [discover(directory) for directory in (args.arctic, args.mixed)]
-        common = models[0].keys() & models[1].keys()
+        directories = {"ARCTIC only": args.arctic, "Mixed": args.mixed}
+        if args.mixed_no_coffee is not None:
+            directories["Mixed no coffee"] = args.mixed_no_coffee
+        models = {label: discover(directory) for label, directory in directories.items()}
+        common = set.intersection(*(set(model) for model in models.values()))
         windows = sorted(common) if args.all else list(dict.fromkeys(args.window))
         if not windows:
             raise ValueError("No common windows found")
         missing = [window for window in windows if window not in common]
         if missing:
-            raise ValueError(f"Missing in one or both directories: {', '.join(missing)}")
+            raise ValueError(f"Missing in at least one input directory: {', '.join(missing)}")
 
         mano_faces = []
         for side in HANDS:
@@ -182,7 +186,8 @@ def main():
         template = (HERE / "motion_viewer.html").read_text(encoding="utf-8")
         args.out.mkdir(parents=True, exist_ok=True)
         for window in windows:
-            payload = export_window(window, [model[window] for model in models], mano_faces, args.stride, args.fps)
+            model_runs = {label: model[window] for label, model in models.items()}
+            payload = export_window(window, model_runs, mano_faces, args.stride, args.fps)
             path = args.out / f"{window}.html"
             write_html(path, template.replace("__MOTION_DATA__", json.dumps(payload, separators=(",", ":"))))
             print(f"{path} ({path.stat().st_size / 2**20:.1f} MiB)", flush=True)
