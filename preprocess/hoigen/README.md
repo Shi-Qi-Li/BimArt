@@ -309,6 +309,28 @@ python quant_eval/bimart_metrics.py --experiment_dir experiments/motion_model_fo
        --run_multimodality --prefix evaluation_espresso_10samples
 ```
 
+### Fold C use-only mixed without four HOI-Gen coffee machines
+
+`foldC_mixed_use_minus_coffee4` excludes the three Articraft portafilter clips and the AOC automatic espresso
+machine `001` steam-wand clip. The AOC automatic espresso machine `002` and AOC coffee machine `002` remain in
+training. The four exclusions in `folds/C_coffee_machines_4.json` remove 720 windows, leaving 1,453 HOI-Gen clips
+(291,828 windows) and 72,888 ARCTIC training windows. This arm inherits the mixed run's training settings and
+uses the same 49 ARCTIC test windows.
+
+```bash
+foldc_use_configs=preprocess/hoigen/configs/use_only
+python preprocess/hoigen/stats.py --base_dir data/hoigen_processed_data_arctic_original \
+       --arctic_dir data/arctic_processed_data --arctic_kinds use \
+       --fold preprocess/hoigen/folds/C_coffee_machines_4.json --fold_exclude_near \
+       --out_dir data/use_only/foldC_mixed_minus_coffee4 --workers 48
+python preprocess/hoigen/run_bimart.py train_contact_mixed --yaml_file "$foldc_use_configs/train_contact_foldC_mixed_use_minus_coffee4.yaml"
+python preprocess/hoigen/run_bimart.py train_motion_mixed --yaml_file "$foldc_use_configs/train_motion_foldC_mixed_use_minus_coffee4.yaml"
+python preprocess/hoigen/infer_parallel.py --config_file "$foldc_use_configs/bimart_inference_foldC_mixed_use_minus_coffee4_10samples.yaml"
+python preprocess/hoigen/eval_windows.py \
+       experiments/motion_model_foldC_mixed_use_minus_coffee4/eval_output/test_inference_10samples \
+       --out experiments/motion_model_foldC_mixed_use_minus_coffee4/metrics/windows_evaluation_10samples.json
+```
+
 ## Which clips
 
 hoi_gen objects are URDFs with any number of joints; BimArt's object is ARCTIC's: a two-part template whose top part

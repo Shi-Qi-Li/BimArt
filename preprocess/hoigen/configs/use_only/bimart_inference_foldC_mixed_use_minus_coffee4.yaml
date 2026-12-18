@@ -1,0 +1,6 @@
+inherit: preprocess/hoigen/configs/use_only/bimart_inference_foldC_mixed_use.yaml
+exp_name: motion_model_foldC_mixed_use_minus_coffee4
+data:
+  stat_dict_path: data/use_only/foldC_mixed_minus_coffee4/motion_norm_stats.pkl
+test:
+  contact_config_file: preprocess/hoigen/configs/use_only/contact_inference_foldC_mixed_use_minus_coffee4.yaml

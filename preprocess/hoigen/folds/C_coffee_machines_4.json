@@ -1,0 +1,21 @@
+{
+  "name": "C",
+  "family": "vertical hinge: the part swings sideways",
+  "arctic_holdout": ["espressomachine", "microwave", "scissors"],
+  "hoigen_near": {
+    "espressomachine": ["coffee_machine"]
+  },
+  "hoigen_near_objects_by_kind": {
+    "coffee_machine": 4
+  },
+  "hoigen_near_keys": [
+    "aoc-automatic-espresso-machine-with-001",
+    "articraft-rec-espresso-machine-with-articulated-components-41ac82c1f049490986e0618c80ad8ed6",
+    "articraft-rec-espresso-machine-with-articulated-components-57364757f7ad4519a621a6c5277f98ef",
+    "articraft-rec-espresso-machine-with-articulated-components-b13cb1c95c0547cfb2740944e576e2ff"
+  ],
+  "made_from": {
+    "fold": "preprocess/hoigen/folds/C_coffee_machines.json",
+    "split": "data/hoigen_processed_data_arctic_original/split.json"
+  }
+}
