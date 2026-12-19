@@ -58,6 +58,18 @@ keep `assets/*_norm_stats.pkl` and ARCTIC's own frame (`bimart_inference_hoigen_
 BimArt's configs, run directly). To fine-tune on ARCTIC in the gravity frame, use `run_bimart.py
 train_motion_arctic` / `train_contact_arctic` with a config whose base dir is `data/arctic_processed_data_gravity`.
 
+## HOI-Gen only in ARCTIC's original template frames
+
+Train on the same 1,457 HOI-Gen clips (292,548 windows) used by `mixed_arctic_original`, with normalization
+computed over HOI-Gen's training windows. Evaluate on BimArt's original ARCTIC test split.
+
+```bash
+python preprocess/hoigen/stats.py --base_dir data/hoigen_processed_data_arctic_original --workers 24
+python preprocess/hoigen/run_bimart.py train_motion --yaml_file preprocess/hoigen/configs/train_motion_hoigen_arctic_original.yaml
+python preprocess/hoigen/run_bimart.py train_contact --yaml_file preprocess/hoigen/configs/train_contact_hoigen_arctic_original.yaml
+python inference/bimart_inference.py --config_file preprocess/hoigen/configs/bimart_inference_hoigen_on_arctic_original.yaml
+```
+
 ## hoi_gen + ARCTIC (mixed training)
 
 Both datasets in the gravity frame, concatenated with the natural mix: every hoi_gen training window (292,548) and

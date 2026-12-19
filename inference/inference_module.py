@@ -129,7 +129,8 @@ class InferenceModule:
                             print("save_output, creating directory: " + save_output_dir)
                         
                         np.save(os.path.join(save_output_dir, "%s_batch%d_run%d_kp.npy" %(filename, b, i)), out_dict)
-          
+
+                    if self.cfg["test"]["save_output"] and self.cfg["viz"].get("save_html", True):
                         scene = visualize_output(out_dict, 
                                                  left_hand_faces=self.mano_layer["left"].faces, 
                                                  right_hand_faces=self.mano_layer["right"].faces,

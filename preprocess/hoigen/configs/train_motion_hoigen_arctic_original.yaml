@@ -1,0 +1,6 @@
+# HOI-Gen only, using the same template frames as the ARCTIC-original mixed run.
+inherit: preprocess/hoigen/configs/train_motion_hoigen.yaml
+exp_name: motion_model_hoigen_arctic_original
+data:
+  base_dir: data/hoigen_processed_data_arctic_original
+  stat_dict_path: data/hoigen_processed_data_arctic_original/motion_norm_stats.pkl

@@ -1,0 +1,7 @@
+# Evaluate the ARCTIC-original HOI-Gen models on BimArt's original ARCTIC test split.
+inherit: preprocess/hoigen/configs/bimart_inference_hoigen_on_arctic.yaml
+exp_name: motion_model_hoigen_arctic_original
+data:
+  stat_dict_path: data/hoigen_processed_data_arctic_original/motion_norm_stats.pkl
+test:
+  contact_config_file: preprocess/hoigen/configs/contact_inference_hoigen_on_arctic_original.yaml

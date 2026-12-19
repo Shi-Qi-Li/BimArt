@@ -1,0 +1,2 @@
+inherit: preprocess/hoigen/configs/train_motion_mixed_arctic_original.yaml
+exp_name: motion_model_mixed_arctic_original_48h

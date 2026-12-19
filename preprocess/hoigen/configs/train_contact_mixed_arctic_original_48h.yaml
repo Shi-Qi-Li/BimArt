@@ -1,0 +1,2 @@
+inherit: preprocess/hoigen/configs/train_contact_mixed_arctic_original.yaml
+exp_name: contact_model_mixed_arctic_original_48h

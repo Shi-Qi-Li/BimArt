@@ -1,0 +1,5 @@
+# HOI-Gen only, using the same template frames as the ARCTIC-original mixed run.
+inherit: preprocess/hoigen/configs/train_contact_hoigen.yaml
+exp_name: contact_model_hoigen_arctic_original
+base_dir: data/hoigen_processed_data_arctic_original
+stat_dict_path: data/hoigen_processed_data_arctic_original/contact_norm_stats.pkl
