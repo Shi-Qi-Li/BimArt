@@ -1,0 +1,13 @@
+# hoi_gen object split (preprocess/hoigen/object_split.py, splits/objects.json): 1,273 training objects; test =
+# 110 objects of 9 whole held-out families (2 windows each) + 74 new objects of training types (1 window each).
+# Gravity frame (export.py default -> features.py -> data/hoigen_processed_data). Stats from the training objects only:
+#   python preprocess/hoigen/stats.py --hoigen_split preprocess/hoigen/splits/objects.json --out_dir data/object_split/hoigen
+# The motion model on the training objects, batch size 200 (as the ARCTIC reference, folds/*seen_arctic*):
+#   python preprocess/hoigen/run_bimart.py train_motion --yaml_file preprocess/hoigen/configs/object_split/train_motion_hoigen_split.yaml
+inherit: preprocess/hoigen/configs/train_motion_hoigen.yaml
+exp_name: motion_model_hoigen_split
+data:
+  hoigen_split: preprocess/hoigen/splits/objects.json
+  stat_dict_path: data/object_split/hoigen/motion_norm_stats.pkl
+train:
+  train_batch_size: 200

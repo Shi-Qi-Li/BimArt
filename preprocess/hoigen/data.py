@@ -27,6 +27,13 @@ only the objects not held out (BimArt's own training sequences of those) and for
 official test sequences; the hoi_gen datasets drop the fold's near-kind objects when fold_exclude_near is true.
 run_bimart.py calls set_fold for every mode; without a fold key nothing changes.
 
+Object split of the hoi_gen clips (object_split.py, configs/object_split/): set_fold also reads a config's
+`hoigen_split` (a splits/*.json file; same places as `fold`). The hoi_gen datasets then take their train and test
+sequences from that file instead of <base_dir>/split.json (every clip of the file must have features in base_dir),
+and test on the file's chosen windows (a few per test object, each one of BimArt's non-overlapping test windows of the
+clip) instead of all of them. Training windows are unchanged (every kept start of the training objects). Mixed
+datasets: the hoi_gen part trains on the split's training objects only.
+
 ARCTIC sequence kinds (configs/use_only/): set_fold also reads a config's `arctic_kinds` (same places as `fold`),
 a list of ARCTIC's sequence labels to keep, "grab" and / or "use" (from the name, e.g. box_use_01). The ARCTIC
 datasets then keep only those sequences, in training and in the test alike, within BimArt's own split (and the fold,
@@ -48,7 +55,8 @@ import hoigen_utils as hu  # noqa: E402
 from dataset import contact_data, motion_data  # noqa: E402
 
 
-FOLD = {"path": None, "fold": None, "exclude_near": False, "arctic_kinds": None}
+FOLD = {"path": None, "fold": None, "exclude_near": False, "arctic_kinds": None, "hoigen_split_path": None,
+        "hoigen_split": None}
 
 
 def set_fold(cfg):
@@ -65,6 +73,13 @@ def set_fold(cfg):
     if kinds:
         hu.kind_arctic_files([], kinds)  # checks the names
     FOLD["arctic_kinds"] = sorted(kinds) if kinds else None
+    split_path = cfg.get("hoigen_split") or sub.get("hoigen_split")
+    FOLD["hoigen_split_path"] = split_path
+    FOLD["hoigen_split"] = hu.load_object_split(split_path) if split_path else None
+    if split_path:
+        sp = FOLD["hoigen_split"]
+        print("hoi_gen object split %s: %d train / %d test objects, %d chosen test windows"
+              % (split_path, len(sp["train"]), len(sp["test"]), sum(len(o["windows"]) for o in sp["test_objects"].values())))
     if path:
         print("held-out object fold %s (%s): ARCTIC objects %s held out%s"
               % (FOLD["fold"]["name"], path, FOLD["fold"]["arctic_holdout"],
@@ -75,10 +90,31 @@ def set_fold(cfg):
 
 
 def fold_split(split):
-    '''hoi_gen split.json under the current fold.'''
+    '''hoi_gen split.json under the current object split (it replaces the lists; every clip it names must be in
+    split.json, i.e. have features) and fold.'''
+    sp = FOLD["hoigen_split"]
+    if sp:
+        missing = sorted((set(sp["train"]) | set(sp["test"])) - set(split["train"]) - set(split["test"]))
+        assert not missing, "%d clips of %s have no features here, e.g. %s" % (len(missing), FOLD["hoigen_split_path"],
+                                                                           missing[:3])
+        split = dict(split, train=list(sp["train"]), test=list(sp["test"]))
     if not FOLD["fold"]:
         return split
     return dict(split, **{s: hu.fold_hoigen_rels(split[s], FOLD["fold"], FOLD["exclude_near"]) for s in ("train", "test")})
+
+
+def hoigen_windows(base_dir, path, hand_state, split, pred_horizon, max_no_hand_frac):
+    '''A hoi_gen sequence's window starts: hu.split_windows, or in the test of an object split its chosen windows
+    (each must be one of the sequence's test windows). path: its hand or object features file.'''
+    starts = hu.split_windows(hand_state, split, pred_horizon, max_no_hand_frac)
+    sp = FOLD["hoigen_split"]
+    if split != "test" or not sp:
+        return starts
+    rel = hu.processed_rel(base_dir, path)
+    chosen = sp["test_objects"][rel]["windows"]
+    wrong = sorted(set(chosen) - set(starts))
+    assert not wrong, "%s: chosen test windows %s are not test windows here (window rule or data changed?)" % (rel, wrong)
+    return list(chosen)
 
 
 def fold_arctic(data_files):
@@ -134,7 +170,8 @@ class HoiGenMotionDataset(motion_data.MotionDataset):
             filename = hand_file.split("/")[-1].split("_processed_hand_features")[0]
             subject_name = hand_file.split("/")[-2]
             process_data = np.load(hand_file, allow_pickle=True).item()
-            starts = hu.split_windows(process_data["hand_state"], self.split, self.pred_horizon, self.max_no_hand_frac)
+            starts = hoigen_windows(self.base_dir, hand_file, process_data["hand_state"], self.split, self.pred_horizon,
+                                    self.max_no_hand_frac)
             indices += [{"file_idx": file_idx, "subsequence_idx": s, "filename": filename,
                          "subject_name": subject_name} for s in starts]
             process_data_all.append(process_data)
@@ -166,7 +203,8 @@ class HoiGenContactData(contact_data.ObjectContactData):
             process_data = np.load(path, allow_pickle=True).item()
             filename = path.split("/")[-1].split("_processed_obj_features")[0]
             subject_name = path.split("/")[-2]
-            starts = hu.split_windows(process_data["hand_state"], self.split, self.pred_horizon, self.max_no_hand_frac)
+            starts = hoigen_windows(self.base_dir, path, process_data["hand_state"], self.split, self.pred_horizon,
+                                    self.max_no_hand_frac)
             indices += [{"file_idx": f, "subsequence_idx": s, "subject_name": subject_name, "filename": filename}
                         for s in starts]
             self.process_data_all.append(process_data)

@@ -153,10 +153,29 @@ def load_split(base_dir):
         return json.load(f)
 
 
+FEATURE_SUFFIXES = ("_processed_hand_features.npy", "_processed_obj_features.npy")
+
+
 def processed_paths(base_dir, rel):
     '''rel = "<object key>/<source>/<sequence>" -> (hand features file, object features file).'''
     stem = os.path.join(base_dir, rel)
-    return stem + "_processed_hand_features.npy", stem + "_processed_obj_features.npy"
+    return tuple(stem + s for s in FEATURE_SUFFIXES)
+
+
+def processed_rel(base_dir, path):
+    '''A features file of processed_paths -> its rel.'''
+    rel = os.path.relpath(path, base_dir)
+    for s in FEATURE_SUFFIXES:
+        if rel.endswith(s):
+            return rel[:-len(s)]
+    raise ValueError("not a hoi_gen features file: %s" % path)
+
+
+def load_object_split(path):
+    '''An object split written by object_split.py: {"train": [rels], "test": [rels], "test_objects": {rel: {"set",
+    "windows": [starts], ...}}, ...}.'''
+    with open(path) as f:
+        return json.load(f)
 
 
 # ------------------------------------------------------------------ ARCTIC (BimArt's own rules, restated)

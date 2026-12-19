@@ -47,6 +47,11 @@ datasets' arctic_kinds key). The two use-only arms, ARCTIC alone and hoi_gen + A
     python preprocess/hoigen/stats.py --base_dir data/hoigen_processed_data_arctic_original \
            --arctic_dir data/arctic_processed_data --arctic_kinds use --out_dir data/use_only/mixed
 
+Object split of the hoi_gen clips (object_split.py): --hoigen_split <split file> takes the hoi_gen training sequences
+from that file (its training objects only) instead of <base_dir>/split.json, so no test object enters the stats:
+
+    python preprocess/hoigen/stats.py --hoigen_split preprocess/hoigen/splits/objects.json --out_dir data/object_split/hoigen
+
 On ARCTIC's original frame this reproduces assets/motion_norm_stats.pkl (max diff 5e-4) and, except for the object
 translation, assets/contact_norm_stats.pkl (1e-3 to 8e-3): BimArt's shipped contact translation std is 19 / 19 / 25 mm,
 these 64-frame windows give 62 / 57 / 72 mm. Re-framing changes neither translation nor scale, so
@@ -165,6 +170,8 @@ def main():
     p.add_argument("--out_dir", default=None, help="where to write the stats (default: --base_dir)")
     p.add_argument("--fold", default=None, help="held-out object fold (folds.py): its ARCTIC objects are left out")
     p.add_argument("--fold_exclude_near", action="store_true", help="with --fold: also its near-kind hoi_gen objects")
+    p.add_argument("--hoigen_split", default=None,
+                   help="object split (object_split.py): its training objects instead of <base_dir>/split.json's")
     p.add_argument("--arctic_kinds", nargs="+", default=None, choices=hu.ARCTIC_SEQ_KINDS,
                    help="keep only these ARCTIC sequence kinds (grab, use); default both")
     args = p.parse_args()
@@ -176,7 +183,16 @@ def main():
     if args.fold_exclude_near and not args.fold:
         p.error("--fold_exclude_near needs --fold")
     fold = hu.load_fold(args.fold) if args.fold else None
+    if args.hoigen_split and not base_dir:
+        p.error("--hoigen_split needs hoi_gen data (--base_dir)")
     train = hu.load_split(base_dir)["train"] if base_dir else []
+    if args.hoigen_split:
+        have = set(train) | set(hu.load_split(base_dir)["test"])
+        train = list(hu.load_object_split(args.hoigen_split)["train"])
+        missing = sorted(set(train) - have)
+        if missing:
+            p.error("%d training clips of %s have no features in %s, e.g. %s" % (len(missing), args.hoigen_split,
+                                                                               base_dir, missing[:3]))
     if fold:
         train = hu.fold_hoigen_rels(train, fold, args.fold_exclude_near)
     motion = {k: Moments() for k in ("action", "object", "contact_points", "global_states")}
@@ -221,7 +237,8 @@ def main():
             "fold": None if not fold else {"file": args.fold, "arctic_holdout": fold["arctic_holdout"],
                                            "exclude_near": bool(args.fold_exclude_near),
                                            "hoigen_sequences": len(train)},
-            "arctic_kinds": sorted(args.arctic_kinds) if args.arctic_kinds else None}
+            "arctic_kinds": sorted(args.arctic_kinds) if args.arctic_kinds else None,
+            "hoigen_split": None if not args.hoigen_split else {"file": args.hoigen_split, "hoigen_sequences": len(train)}}
     for name, st in (("motion global_states", motion_stats["global_states"]),
                      ("contact curr_global_states", contact_stats["curr_global_states"])):
         per_axis = st["std"][..., TRANS].astype(np.float64).reshape(-1)

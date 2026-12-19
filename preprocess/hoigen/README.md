@@ -13,6 +13,7 @@ under `data/`.
 | `data.py` | `bimart_env` | BimArt's two datasets, subclassed: hoi_gen file list, mesh dict, windows from the hold span; for re-framed ARCTIC, its mesh dict; hoi_gen + ARCTIC mixed |
 | `run_bimart.py` | `bimart_env` | runs BimArt's unmodified training / inference scripts with those datasets |
 | `infer_parallel.py` | `bimart_env` | BimArt's inference on ARCTIC's test windows split over GPU worker processes (same outputs, per-window seeds, resumable) |
+| `object_split.py` | either | train / test split of the hoi_gen clips by object (`splits/objects.json`): new families + new instances, leakage rules, chosen test windows |
 | `check.py` | `bimart_env` | checks: ARCTIC reproduction, windows, sample formats, mesh dict, contact sanity, template frames |
 | `hoigen_utils.py` | both | names, the crop, the window rule, the template rules (`opening_sign`, `gravity_axes`, `arctic_counterpart`) |
 | `arctic_frames.json` | | ARCTIC's 11 objects under the gravity rule (`arctic_frame.py --frames_only`); `arctic_frames_before_20261211.json` is the version with ketchup and phone flipped by mistake, needed to evaluate models trained before 2026-12-11 |
@@ -342,6 +343,60 @@ python preprocess/hoigen/eval_windows.py \
        experiments/motion_model_foldC_mixed_use_minus_coffee4/eval_output/test_inference_10samples \
        --out experiments/motion_model_foldC_mixed_use_minus_coffee4/metrics/windows_evaluation_10samples.json
 ```
+
+## hoi_gen object split (`object_split.py`, `configs/object_split/`)
+
+Tests BimArt on hoi_gen objects it has never seen, in two ways: (1) the ARCTIC-only model directly; (2) a model
+trained on the split's training objects. `splits/objects.json` (made 2026-12-18 from the gravity export
+`data/hoigen_raw`, 1,457 clips, one per object):
+
+| Set | Objects | Test windows | Types | What |
+| --- | ---: | ---: | ---: | --- |
+| train | 1,273 | | 101 | everything else |
+| `new_family` | 110 | 220 (2 per object) | 26 | 9 whole catalog families: decor, cameras, wrenches, eyewear, time_and_globes, optics, mechanical_hand_tools, security, audio |
+| `new_instance` | 74 | 74 (1 per object) | 39 | whole generator groups of types that stay in training (36 objects of ARCTIC-like types) |
+
+Leakage rules (`make` builds them in, `check` verifies the file):
+* a generator group (catalog source + source_label, e.g. the 169 aoc laptops from one prompt) never straddles train
+  and test, nor do near-identical shapes of two groups (mean symmetric Chamfer < 1% of the bbox diagonal; one pair);
+* no type or family of `new_family` has an object in train or `new_instance`, and none is ARCTIC-like (`folds.NEAR`):
+  new to both models. Three generator groups span two families (articraft remote: remote controls + input devices;
+  fidget_toy: + desk toys and a pen; faucet_with_side_handle: + a lab device), so `make` refuses a family set that
+  would split them;
+* the gravity frame frames each object from its own shape, using no ARCTIC object (the original-frame export turns
+  some clips to ARCTIC's templates: do not test on it);
+* stats for a model trained on the split come from its training objects only (`stats.py --hoigen_split`);
+* no validation split: there is no checkpoint choice (BimArt trains a fixed schedule).
+
+Audit (in the file, per test object): the nearest training shape is never within 1% (`new_family` median 4.8%, never
+the same type; `new_instance` 3.4%). Test windows: per test object, the non-overlapping 64-frame windows (BimArt's
+test windows) where the joint turns most; 279 of the 294 turn >= 10 deg. Report per type, then over types, with
+bootstrap over objects (windows of one object are not independent).
+
+The loaders take the split from the config key `hoigen_split` (top level in contact configs, under data in motion
+configs; data.py): train and test sequences from the file instead of `<base_dir>/split.json`, and in the test the
+file's chosen windows only. `run_bimart.py infer_hoigen` runs BimArt's inference on them (`infer_parallel.py --mode
+infer_hoigen` sharded). Needs the gravity features (`features.py` -> `data/hoigen_processed_data`); for (1), the
+ARCTIC-only gravity model of the folds' reference (`configs/folds/*seen_arctic*`, which needs
+`data/arctic_processed_data_gravity`). About 6.7 min per window and sample on an H100 (mostly the refinement).
+
+```bash
+python preprocess/hoigen/object_split.py check --base_dir data/hoigen_processed_data
+# (2) train on the training objects, test on the test objects
+python preprocess/hoigen/stats.py --hoigen_split preprocess/hoigen/splits/objects.json --out_dir data/object_split/hoigen --workers 48
+cfg=preprocess/hoigen/configs/object_split
+python preprocess/hoigen/run_bimart.py train_contact --yaml_file $cfg/train_contact_hoigen_split.yaml
+python preprocess/hoigen/run_bimart.py train_motion  --yaml_file $cfg/train_motion_hoigen_split.yaml
+python preprocess/hoigen/infer_parallel.py --mode infer_hoigen --config_file $cfg/bimart_inference_hoigen_split.yaml --gpus 0 1 2 3
+# (1) the ARCTIC-only model (gravity frame, trained by configs/folds/train_*_seen_arctic.yaml) on the same windows
+python preprocess/hoigen/infer_parallel.py --mode infer_hoigen --config_file $cfg/bimart_inference_arctic_on_hoigen_split.yaml --gpus 0 1 2 3
+# per-window metrics (rows carry the object key; join with splits/objects.json test_objects for set / type / family)
+python preprocess/hoigen/eval_windows.py experiments/motion_model_hoigen_split/eval_output/test_hoigen_split \
+       --out experiments/motion_model_hoigen_split/metrics/windows_test_hoigen_split.json --workers 32
+```
+
+`*_10samples.yaml` variants: 10 samples per window (APD). Another family set: `object_split.py make --families
+a,b,... --out splits/<name>.json`, then point `hoigen_split` at it.
 
 ## Which clips
 
