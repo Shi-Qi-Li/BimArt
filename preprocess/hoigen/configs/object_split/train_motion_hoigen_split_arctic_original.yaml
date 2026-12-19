@@ -1,0 +1,5 @@
+inherit: preprocess/hoigen/configs/object_split/train_motion_hoigen_split.yaml
+exp_name: motion_model_hoigen_split_arctic_original
+data:
+  base_dir: data/hoigen_processed_data_arctic_original
+  stat_dict_path: data/object_split/hoigen_arctic_original/motion_norm_stats.pkl
