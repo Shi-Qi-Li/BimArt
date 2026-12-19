@@ -1,0 +1,10 @@
+# hoi_gen object split (preprocess/hoigen/object_split.py, splits/objects.json): 1,273 training objects; test =
+# 110 objects of 9 whole held-out families (2 windows each) + 74 new objects of training types (1 window each).
+# Gravity frame (export.py default -> features.py -> data/hoigen_processed_data). Stats from the training objects only:
+#   python preprocess/hoigen/stats.py --hoigen_split preprocess/hoigen/splits/objects.json --out_dir data/object_split/hoigen
+# As bimart_inference_arctic_on_hoigen_split.yaml with 10 samples per window (APD), output in test_hoigen_split_10samples.
+inherit: preprocess/hoigen/configs/object_split/bimart_inference_arctic_on_hoigen_split.yaml
+viz:
+  viz_prefix: hoigen_split_10samples
+test:
+  n_sample: 10

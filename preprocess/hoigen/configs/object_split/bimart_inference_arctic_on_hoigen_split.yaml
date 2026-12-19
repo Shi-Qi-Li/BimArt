@@ -1,0 +1,15 @@
+# hoi_gen object split (preprocess/hoigen/object_split.py, splits/objects.json): 1,273 training objects; test =
+# 110 objects of 9 whole held-out families (2 windows each) + 74 new objects of training types (1 window each).
+# Gravity frame (export.py default -> features.py -> data/hoigen_processed_data). Stats from the training objects only:
+#   python preprocess/hoigen/stats.py --hoigen_split preprocess/hoigen/splits/objects.json --out_dir data/object_split/hoigen
+# The ARCTIC-only model directly on the test objects' chosen windows: BimArt trained on ARCTIC alone in the gravity
+# frame (folds/train_*_seen_arctic.yaml, all 11 objects), with the ARCTIC stats it was trained with
+# (output: experiments/motion_model_seen_arctic/eval_output/test_hoigen_split, beside its ARCTIC test outputs):
+#   python preprocess/hoigen/run_bimart.py infer_hoigen --config_file preprocess/hoigen/configs/object_split/bimart_inference_arctic_on_hoigen_split.yaml
+inherit: preprocess/hoigen/configs/folds/bimart_inference_seen_arctic.yaml
+data:
+  base_dir: data/hoigen_processed_data
+  hoigen_split: preprocess/hoigen/splits/objects.json
+  max_no_hand_frac: 0.5
+viz:
+  viz_prefix: hoigen_split

@@ -14,6 +14,7 @@ name, which "equals" only the windows of its shard (global window index b, as in
   * each window is seeded with its index b (torch, numpy, random) just before it runs, so its sample does not
     depend on the number of workers or on which windows ran before;
   * a rerun of the same command skips finished windows (resumable).
+--mode infer_hoigen runs run_bimart.py infer_hoigen instead: the chosen test windows of a hoi_gen object split.
 Worker logs: <save_dir>/logs_infer_parallel/worker_<k>.log. Then score as usual:
     python quant_eval/bimart_metrics.py --experiment_dir <save_dir>/ --npy_dir eval_output/test_inference
 '''
@@ -90,6 +91,8 @@ def install_shard(config_file):
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--config_file", required=True, help="BimArt inference config (as for run_bimart.py infer_arctic)")
+    p.add_argument("--mode", default="infer_arctic", choices=["infer_arctic", "infer_hoigen"],
+                   help="run_bimart.py mode of the workers: ARCTIC's test windows, or a hoi_gen object split's")
     p.add_argument("--gpus", nargs="+", default=["0"])
     p.add_argument("--procs_per_gpu", type=int, default=4, help="H100: 1 -> 1x, 2 -> 1.15x, 4 -> ~1.4x throughput")
     p.add_argument("--threads", type=int, default=4, help="CPU threads per worker")
@@ -108,7 +111,7 @@ def main():
         env = dict(os.environ, CUDA_VISIBLE_DEVICES=str(args.gpus[k % len(args.gpus)]), **{SHARD_ENV: "%d/%d" % (k, n)},
                    OMP_NUM_THREADS=str(args.threads), MKL_NUM_THREADS=str(args.threads))
         log = open(os.path.join(log_dir, "worker_%d.log" % k), "a")
-        procs.append(subprocess.Popen([sys.executable, os.path.join(HERE, "run_bimart.py"), "infer_arctic",
+        procs.append(subprocess.Popen([sys.executable, os.path.join(HERE, "run_bimart.py"), args.mode,
                                        "--config_file", args.config_file], env=env, stdout=log, stderr=subprocess.STDOUT))
     print("%d workers on GPUs %s, logs in %s" % (n, " ".join(args.gpus), log_dir), flush=True)
     t0 = time.time()

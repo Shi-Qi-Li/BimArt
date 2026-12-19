@@ -37,7 +37,9 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
-NAME = re.compile(r"^(?P<seq>.+)_(?P<subject>s\d+)_(?P<start>\d+)_batch(?P<batch>\d+)_run(?P<run>\d+)_kp\.npy$")
+# subject: ARCTIC's s01..s10, or a hoi_gen source (aoc, articraft, artiverse, physag3d; object_split.py test outputs)
+NAME = re.compile(r"^(?P<seq>.+)_(?P<subject>s\d+|[a-z0-9]+)_(?P<start>\d+)_batch(?P<batch>\d+)_run(?P<run>\d+)_kp\.npy$")
+ARCTIC_KINDS = ("grab", "use")
 PEN_THRES = 0.01        # bimart_metrics.py: PenetrationDepthMetric(thres=0.01)
 CONTACT_THRES = -0.005  # metric_util: "negative means away from the surface"
 MOVE_TOL = 1e-5         # metric_util: object moving between frames
@@ -54,9 +56,10 @@ def parse(name):
     if not m:
         return None
     seq = m["seq"]
+    kind = seq.split("_")[1]
     return {"key": window_key(seq, m["subject"], m["start"]), "seq": seq, "category": seq.split("_")[0],
-            "kind": seq.split("_")[1], "subject": m["subject"], "start": int(m["start"]), "batch": int(m["batch"]),
-            "run": int(m["run"])}
+            "kind": kind if kind in ARCTIC_KINDS else None, "subject": m["subject"], "start": int(m["start"]),
+            "batch": int(m["batch"]), "run": int(m["run"])}
 
 
 def hands(d, key):
