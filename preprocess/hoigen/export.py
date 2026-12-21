@@ -11,10 +11,10 @@ whose top part turns about the template's z axis through its origin.
 --joint_type prismatic exports the slider clips instead (one moving joint, prismatic), to data/hoigen_raw_prismatic:
 the same layout and 7 numbers, but state[0] is the slider's displacement in metres and the top part moves by
 state[0] along the template's z axis (0 = closed; z = the way it opens, or up for vertical slides; see
-slider_frame). BimArt itself only turns the top part, so these clips need a slider branch in BimArt
-(utils/data_util.object_verts_to_world and what calls it) before features.py can use them; features.py refuses them
-until then. Presses are skipped (travel under
-hoigen_utils.SLIDE_MIN_TRAVEL, or no test window moving SLIDE_MIN_WINDOW_TRAVEL): the clips are exactly those of
+slider_frame). BimArt itself only turns the top part: features.py poses slider templates with its own slider posing
+(hoigen_utils.slide_verts_to_world_batch); BimArt's inference, guidance and metrics have none yet. Presses are
+skipped (travel under hoigen_utils.SLIDE_MIN_TRAVEL, or no test window moving SLIDE_MIN_WINDOW_TRAVEL): the clips are
+exactly those of
 prismatic_split.py. template.npz carries joint_type "prismatic" (hinge templates have no joint_type), info.json's
 clip row the joint's type as always.
 

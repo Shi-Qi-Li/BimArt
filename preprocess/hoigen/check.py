@@ -201,11 +201,18 @@ def hoigen(base_dir, max_seqs, seed):
     for key in {p["category"] for p in mtrain.process_data_all + mtest.process_data_all}:
         e = md[key]
         n = e["num_feature_verts"]
+        if e.get("joint_type") == "prismatic":  # sliders: 0.85 over the whole travel (features.unit_entry)
+            radius = hu.slide_radius(e["verts"], e["parts"], *(np.array(e["slide_range"]) * e["scale"]))
+        else:
+            radius = np.linalg.norm(e["verts"], axis=1).max()
         ok = (len(e["parts"]) == len(e["verts"]) == n and e["faces"].min() >= 0 and e["faces"].max() < n
-              and abs(np.linalg.norm(e["verts"], axis=1).max() - 0.85) < 1e-9 and set(np.unique(e["parts"])) == {0, 1}
+              and abs(radius - 0.85) < 1e-9 and set(np.unique(e["parts"])) == {0, 1}
               and (e["parts"][e["faces"]] == e["parts"][e["faces"][:, :1]]).all())
         bad += [key] if not ok else []
-    check(not bad, "mesh dict: one part per vertex, faces on the samples and within one part, max radius 0.85")
+    check(not bad, "mesh dict: one part per vertex, faces on the samples and within one part, max radius 0.85"
+          + (" (sliders: over their travel)" if any(md[k].get("joint_type") == "prismatic" for k in md) else ""))
+    far = max(float(np.linalg.norm(o["obj_cano_verts_dense"], axis=2).max()) for o in mtrain.obj_process_data_all)
+    check(far <= 0.85 + 1e-6, "the posed unit-sphere template stays within radius 0.85 in every frame (max %.4f)" % far)
     inds_ok = all((o["obj_cano_bps_inds"] < md[o["category"]]["num_feature_verts"]).all() for o in mtrain.obj_process_data_all)
     check(inds_ok, "BPS indices point at surface samples")
 

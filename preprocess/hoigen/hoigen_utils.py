@@ -75,6 +75,32 @@ def test_window_travel(q, hand_state, pred_horizon=PRED_HORIZON):
     return [[int(s), float(np.ptp(q[s:s + pred_horizon]))] for s in split_windows(hand_state, "test", pred_horizon)]
 
 
+def slide_verts_to_world_batch(verts, parts, state):
+    '''BimArt's utils/data_util.object_verts_to_world_batch for a slider template (export.py --joint_type prismatic):
+    the top part (parts == 0) moves by state[0] along z instead of turning, then the whole object takes the rotation
+    state[1:4] (axis-angle) and the translation state[4:7], as in BimArt. verts [N, 3] and state [T, 7] in the same
+    length unit -> [T, N, 3].'''
+    from scipy.spatial.transform import Rotation as R
+    state = np.asarray(state, np.float64)
+    verts = np.asarray(verts, np.float64)
+    v = np.broadcast_to(verts, (len(state),) + verts.shape).copy()
+    v[:, np.asarray(parts) == 0, 2] += state[:, None, 0]
+    return np.einsum("tij,tnj->tni", R.from_rotvec(state[:, 1:4]).as_matrix(), v) + state[:, None, 4:7]
+
+
+def slide_radius(verts, parts, lo, hi):
+    '''The farthest any vertex of a slider template gets from the origin with its top part anywhere in [lo, hi] along z
+    (|p + d z| is convex in d, so the ends decide).'''
+    verts = np.asarray(verts, np.float64)
+    top = np.asarray(parts) == 0
+    r = 0.0
+    for d in (lo, hi):
+        v = verts.copy()
+        v[top, 2] += d
+        r = max(r, float(np.linalg.norm(v, axis=1).max()))
+    return r
+
+
 def gravity_axes(z, up, toward):
     '''Template axes of the "gravity" rule, given the template z axis (the hinge, already signed) and, in the same
     coordinates, world up and the object -> person direction with the object at rest. export.py (hoi_gen) and

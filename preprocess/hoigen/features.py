@@ -18,6 +18,17 @@ and compute_contact_dist), with two differences: it runs on --device (BimArt's h
 object template comes from the exported template.npz (its vertices are the surface samples; num_feature_verts lets
 the features use a leading subset, all of them by default). On ARCTIC raw data it reproduces
 data/arctic_processed_data (check.py --arctic).
+
+Slider clips (export.py --joint_type prismatic; template.npz joint_type "prismatic"):
+
+    python preprocess/hoigen/features.py --raw_dir data/hoigen_raw_prismatic    # -> data/hoigen_processed_prismatic
+
+The same features, with BimArt's object posing replaced by hoigen_utils.slide_verts_to_world_batch: the top part
+moves by state[0] (metres) along the template's z axis instead of turning by it. The unit-sphere copy of the
+template (the mesh dict entry, from which the BPS features come) is scaled so that the farthest vertex is at 0.85
+over the clip's whole travel, not only at rest (a slide, unlike a turn about the origin, changes distances from
+it): unit_entry; the slide is then scaled with it, state[0] * scale. The entry carries joint_type "prismatic" and
+slide_range (metres). Hinge clips are computed exactly as before.
 '''
 import argparse
 import copy
@@ -44,7 +55,8 @@ CHECK_TOL = 1e-4  # m: BimArt's posing and MANO layer vs the exporter's independ
 def parse_args():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--raw_dir", default="data/hoigen_raw", help="export.py output")
-    p.add_argument("--out", default="data/hoigen_processed_data")
+    p.add_argument("--out", default=None, help="default data/hoigen_processed_data, or data/hoigen_processed_prismatic "
+                                               "for --raw_dir data/hoigen_raw_prismatic")
     p.add_argument("--workers", type=int, default=24)
     p.add_argument("--threads", type=int, default=1, help="torch threads per worker")
     p.add_argument("--device", default="cpu")
@@ -52,7 +64,11 @@ def parse_args():
                    help="objects held out for test, per source (default 0: every sequence is training data)")
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--force", action="store_true", help="recompute clips whose features exist (those older than their export always are)")
-    return p.parse_args()
+    args = p.parse_args()
+    if args.out is None:
+        args.out = ("data/hoigen_processed_prismatic" if os.path.normpath(args.raw_dir).endswith("_prismatic")
+                    else "data/hoigen_processed_data")
+    return args
 
 
 # ------------------------------------------------------------- BimArt pieces
@@ -74,14 +90,17 @@ def mano_to_tensor(mano_dict, device):
 
 
 def features(mano_dict, state_raw, verts_m, parts, unit_verts, n_feat, layer, hand_index, bps_points, device,
-             category):
+             category, slider_scale=None):
     '''BimArt's hand and object features for one sequence.
 
     mano_dict: ARCTIC raw mano dict; state_raw: [T, 7] float32 with translation in mm; verts_m / unit_verts:
     template vertices in metres / in the unit sphere; parts: per vertex, 0 top, 1 bottom. Only the first n_feat
-    vertices are used. Returns (hand features dict, object features dict, MANO vertices left, right).
+    vertices are used. slider_scale: for a slider template, its unit-sphere scale (unit_verts = verts_m * scale): the
+    top part slides by state[0] metres, by state[0] * scale in the unit sphere; None: BimArt's hinge.
+    Returns (hand features dict, object features dict, MANO vertices left, right).
     '''
     from utils import data_util, mano_utils
+    pose = data_util.object_verts_to_world_batch if slider_scale is None else hu.slide_verts_to_world_batch
     obj_t = 4
     obj_state_div = state_raw.copy()
     obj_state_div[:, obj_t:] /= 1000  # divide translation, so that it is consistent with hand unit
@@ -92,7 +111,7 @@ def features(mano_dict, state_raw, verts_m, parts, unit_verts, n_feat, layer, ha
 
     # ---------------- HandFeaturePreprocess.process_hand
     mano_dict = copy.deepcopy(mano_dict)
-    obj_cano_verts_dense = data_util.object_verts_to_world_batch(fv, fp, obj_state_artionly)
+    obj_cano_verts_dense = pose(fv, fp, obj_state_artionly)
     mano_tensor_dict = mano_to_tensor(mano_dict, device)
     hand_verts_l_all, keypoints_l_all = mano_utils.get_hand_verts_joints(layer, "left", mano_tensor_dict)
     hand_verts_r_all, keypoints_r_all = mano_utils.get_hand_verts_joints(layer, "right", mano_tensor_dict)
@@ -133,7 +152,11 @@ def features(mano_dict, state_raw, verts_m, parts, unit_verts, n_feat, layer, ha
     hand["dirvec"] = np.array(dirvec_concat).reshape(len(dirvec_concat), -1)
 
     # ---------------- ObjFeaturePreprocess.compute_obj_features
-    obj_cano_verts_unit = data_util.object_verts_to_world_batch(fu, fp, state=obj_state_artionly)
+    state_unit = obj_state_artionly
+    if slider_scale is not None:  # a turn is the same in the unit sphere, a slide shrinks with the template
+        state_unit = obj_state_artionly.copy()
+        state_unit[:, 0] *= slider_scale
+    obj_cano_verts_unit = pose(fu, fp, state_unit)
     top_inds = np.where(fp == 0)[0]
     bottom_inds = np.where(fp == 1)[0]
     trees = [cKDTree(b) for b in obj_cano_verts_unit[:, fp == 0]]
@@ -182,13 +205,21 @@ def init_worker(device, threads):
     _W["bps"] = np.load(os.path.join(ROOT, "assets/bps_normalized_part_based.npy"))
 
 
-def unit_entry(template):
+def unit_entry(template, slide=None):
     '''One mesh-dict entry like assets/mesh_dict_unit_sphere_085_no_recenter.npy (scaled so the farthest vertex
-    from the template origin is at 0.85, not re-centred), plus num_feature_verts.'''
+    from the template origin is at 0.85, not re-centred), plus num_feature_verts. slide: a slider clip's state[0]
+    (metres): the farthest vertex over the whole travel, the rest pose (0) included, is at 0.85; the entry also
+    gets joint_type "prismatic" and slide_range [lo, hi] (metres).'''
     verts = template["verts"]
-    scale = 0.85 / np.linalg.norm(verts, axis=1).max()
+    extra = {}
+    if slide is None:
+        scale = 0.85 / np.linalg.norm(verts, axis=1).max()
+    else:
+        lo, hi = min(0.0, float(np.min(slide))), max(0.0, float(np.max(slide)))
+        scale = 0.85 / hu.slide_radius(verts, template["parts"], lo, hi)
+        extra = {"joint_type": "prismatic", "slide_range": [lo, hi]}
     return {"verts": verts * scale, "faces": template["faces"], "parts": template["parts"], "scale": float(scale),
-            "centroid": np.zeros(3), "num_feature_verts": int(template["num_feature_verts"])}
+            "centroid": np.zeros(3), "num_feature_verts": int(template["num_feature_verts"]), **extra}
 
 
 def process(job):
@@ -199,9 +230,11 @@ def process(job):
     rel = "%s/%s/%s" % (key, subject, seq)
     hand_path, obj_path = hu.processed_paths(out, rel)
     template = dict(np.load(os.path.join(raw_dir, "meta/object_vtemplates", key, "template.npz")))
-    entry = unit_entry(template)
-    res = {"rel": rel, "key": key, "subject": subject}
     stem = os.path.join(raw_dir, "raw_seqs", subject, seq)
+    slider = str(template.get("joint_type", "")) == "prismatic"
+    entry = unit_entry(template, np.load(stem + ".object.npy")[:, 0] if slider else None)
+    pose = hu.slide_verts_to_world_batch if slider else data_util.object_verts_to_world_batch
+    res = {"rel": rel, "key": key, "subject": subject}
     try:
         state = np.load(stem + ".object.npy")
         hs = np.load(stem + ".hand_state.npy")
@@ -212,14 +245,25 @@ def process(job):
             mano = np.load(stem + ".mano.npy", allow_pickle=True).item()
             n = entry["num_feature_verts"]
             hand, obj, vl, vr = features(mano, state, template["verts"], template["parts"], entry["verts"], n,
-                                         _W["layer"], _W["hand_index"], _W["bps"], _W["device"], key)
+                                         _W["layer"], _W["hand_index"], _W["bps"], _W["device"], key,
+                                         entry["scale"] if slider else None)
             # checks against the exporter's independent reconstruction (hoi_gen link poses and MANO layer)
             chk = np.load(stem + ".check.npz")
             f = chk["frames"]
             st = state[f].copy()
             st[:, 4:] /= 1000
-            posed = data_util.object_verts_to_world_batch(template["verts"][:n], template["parts"][:n], st)
+            posed = pose(template["verts"][:n], template["parts"][:n], st)
             res["pose_err_m"] = float(np.abs(posed - chk["obj_points_world"]).max())
+            if slider:  # the unit-sphere copy (BPS features) = the metre template scaled, and inside radius 0.85
+                unit = obj["obj_cano_verts_dense"]
+                art = np.zeros((len(state), 7))
+                art[:, 0] = state[:, 0]
+                metres = pose(template["verts"][:n], template["parts"][:n], art)
+                res["unit_err_m"] = float(np.abs(unit / entry["scale"] - metres).max())
+                res["unit_radius_max"] = float(np.linalg.norm(unit, axis=2).max())
+                if res["unit_err_m"] > 1e-6 or res["unit_radius_max"] > 0.85 + 1e-6:
+                    raise ValueError("slider unit sphere: %.2e m off the metre template, radius %.4f"
+                                     % (res["unit_err_m"], res["unit_radius_max"]))
             res["hand_err_m"] = float(max(np.abs(vl[f] - chk["left_verts"]).max(),
                                           np.abs(vr[f] - chk["right_verts"]).max()))
             if res["pose_err_m"] > CHECK_TOL or res["hand_err_m"] > CHECK_TOL:
@@ -229,7 +273,7 @@ def process(job):
             import potpourri3d as pp3d
             st = state[hu.split_windows(hs, "test")].copy()
             st[:, 4:] /= 1000
-            for posed in data_util.object_verts_to_world_batch(entry["verts"] / entry["scale"], template["parts"], st):
+            for posed in pose(entry["verts"] / entry["scale"], template["parts"], st):
                 pp3d.PointCloudHeatSolver(posed)
             for d in (hand, obj):
                 d["hand_state"] = hs
@@ -267,10 +311,6 @@ def main():
     args = parse_args()
     with open(os.path.join(args.raw_dir, "clips.jsonl")) as f:
         rows = [json.loads(l) for l in f]
-    sliders = sum(r.get("joint_type") == "prismatic" for r in rows)
-    if sliders:  # BimArt's object_verts_to_world turns the top part by state[0]; a slider's state[0] is metres
-        sys.exit("%s holds %d slider clips (export.py --joint_type prismatic): BimArt's feature code turns the top part "
-                 "by state[0], sliders need its slider branch first" % (args.raw_dir, sliders))
     os.makedirs(args.out, exist_ok=True)
     jobs = [(r, os.path.abspath(args.raw_dir), os.path.abspath(args.out), args.force) for r in rows]
     results, mesh_dict = [], {}

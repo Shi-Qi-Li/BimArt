@@ -7,7 +7,7 @@ under `data/`.
 | File | Env | What it does |
 | --- | --- | --- |
 | `export.py` | `art` | usable clips -> ARCTIC's raw layout (`data/hoigen_raw`), using hoi_gen's URDF loader and MANO model; `--joint_type prismatic`: the slider clips (`data/hoigen_raw_prismatic`) |
-| `features.py` | `bimart_env` | BimArt's hand/object features (`data/hoigen_processed_data`), mesh dict, sequence list |
+| `features.py` | `bimart_env` | BimArt's hand/object features (`data/hoigen_processed_data`), mesh dict, sequence list; slider clips with a slider posing (`data/hoigen_processed_prismatic`) |
 | `stats.py` | `bimart_env` | normalization statistics in BimArt's two `.pkl` formats (hoi_gen, or hoi_gen + ARCTIC train) |
 | `arctic_frame.py` | `bimart_env` | ARCTIC re-framed with the same template rule (`data/arctic_processed_data_gravity`) |
 | `data.py` | `bimart_env` | BimArt's two datasets, subclassed: hoi_gen file list, mesh dict, windows from the hold span; for re-framed ARCTIC, its mesh dict; hoi_gen + ARCTIC mixed |
@@ -461,6 +461,12 @@ python preprocess/hoigen/prismatic_split.py check
 conda activate art
 python preprocess/hoigen/export.py --joint_type prismatic --workers 32   # 5 min; data/hoigen_raw_prismatic (215 clips)
 python preprocess/hoigen/prismatic_split.py check
+conda activate bimart_env
+python preprocess/hoigen/features.py --raw_dir data/hoigen_raw_prismatic --workers 24   # 30 s; data/hoigen_processed_prismatic (16 GB)
+python preprocess/hoigen/check.py --base_dir data/hoigen_processed_prismatic --max_seqs 0
+python preprocess/hoigen/stats.py --base_dir data/hoigen_processed_prismatic \
+       --hoigen_split preprocess/hoigen/splits/prismatic_objects.json --out_dir data/prismatic_split/hoigen --workers 24
+python -m unittest preprocess.hoigen.tests.test_slider
 ```
 
 The same raw layout and files as the hinge export, written to `data/hoigen_raw_prismatic` so that nothing mixes
@@ -486,8 +492,23 @@ live in `hoigen_utils`: `SLIDE_MIN_TRAVEL`, `SLIDE_MIN_WINDOW_TRAVEL`); skipped:
   forward kinematics of the URDF, part by part at 5 frames per clip, <= 0.28 mm, which is the template sampling's own
   distance to the mesh (hinge templates: 0.23 mm); the 46-clip hinge sample re-exported with this code is identical
   to `data/hoigen_raw` (files and `clips.jsonl` rows), so hinge exports are unchanged.
-* Not usable by BimArt yet: BimArt turns the top part by `state[0]` (`utils/data_util.object_verts_to_world` and what
-  calls it: feature code, guidance, metrics). `features.py` refuses slider clips until BimArt has a slider branch.
+* Features (`features.py`, 2026-12-21): BimArt's feature code with its object posing replaced, for templates with
+  `joint_type = "prismatic"`, by `hoigen_utils.slide_verts_to_world_batch` (the top part moves by `state[0]` along z;
+  identical to BimArt's posing when `state[0] = 0`). The unit-sphere copy (mesh dict entry, BPS features) is scaled
+  so the farthest vertex is at 0.85 over the clip's whole travel, rest pose included, and the slide is scaled with
+  it (`state[0] * scale`): a slide, unlike a turn about the origin, changes distances from it, and a rest-pose scale
+  would have put 78 of the 215 objects past 0.85 when slid (up to radius 1.6, outside the BPS points). The entry
+  carries `joint_type` and `slide_range` (m). Hinge features are unchanged (24 clips recomputed: every array
+  identical to `data/hoigen_processed_data_arctic_original`). Checked per clip: pose vs the export <= 1.3e-7 m,
+  MANO <= 1.2e-7 m, unit copy = metre template x scale (<= 2e-8 m) and within radius 0.85, potpourri3d's heat solver;
+  `check.py` passes on all 215. The windows are the hinge ones: 43,237 train, 811 test; under
+  `splits/prismatic_objects.json` the loaders (config key `hoigen_split`) give 157 training sequences (31,450
+  windows) and the 58 chosen test windows. Stats from those training windows: `data/prismatic_split/hoigen`
+  (shared translation std 19.0 mm; hoi_gen hinges 18.1 mm).
+* Not yet: BimArt's inference, guidance and metrics pose the object with `utils/data_util.object_verts_to_world`
+  (a turn), so evaluating on these windows needs a slider branch there, with the slide scaled by the mesh dict scale
+  where they pose the unit template (guidance.py and postprocess.py divide it out first); the contact metric's
+  "moving" test (|change of state[0]| > 0.001 per frame) assumes radians.
 
 ## Which clips
 
