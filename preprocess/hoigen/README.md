@@ -6,7 +6,7 @@ under `data/`.
 
 | File | Env | What it does |
 | --- | --- | --- |
-| `export.py` | `art` | usable clips -> ARCTIC's raw layout (`data/hoigen_raw`), using hoi_gen's URDF loader and MANO model |
+| `export.py` | `art` | usable clips -> ARCTIC's raw layout (`data/hoigen_raw`), using hoi_gen's URDF loader and MANO model; `--joint_type prismatic`: the slider clips (`data/hoigen_raw_prismatic`) |
 | `features.py` | `bimart_env` | BimArt's hand/object features (`data/hoigen_processed_data`), mesh dict, sequence list |
 | `stats.py` | `bimart_env` | normalization statistics in BimArt's two `.pkl` formats (hoi_gen, or hoi_gen + ARCTIC train) |
 | `arctic_frame.py` | `bimart_env` | ARCTIC re-framed with the same template rule (`data/arctic_processed_data_gravity`) |
@@ -14,6 +14,7 @@ under `data/`.
 | `run_bimart.py` | `bimart_env` | runs BimArt's unmodified training / inference scripts with those datasets |
 | `infer_parallel.py` | `bimart_env` | BimArt's inference on ARCTIC's test windows split over GPU worker processes (same outputs, per-window seeds, resumable) |
 | `object_split.py` | either | train / test split of the hoi_gen clips by object (`splits/objects.json`): new families + new instances, leakage rules, chosen test windows |
+| `prismatic_split.py` | `art` | train / test split of hoi_gen's slider clips (one moving prismatic joint) by object (`splits/prismatic_objects.json`), compatible with the hinge split, for the cross-joint-type study |
 | `check.py` | `bimart_env` | checks: ARCTIC reproduction, windows, sample formats, mesh dict, contact sanity, template frames |
 | `hoigen_utils.py` | both | names, the crop, the window rule, the template rules (`opening_sign`, `gravity_axes`, `arctic_counterpart`) |
 | `arctic_frames.json` | | ARCTIC's 11 objects under the gravity rule (`arctic_frame.py --frames_only`); `arctic_frames_before_20261211.json` is the version with ketchup and phone flipped by mistake, needed to evaluate models trained before 2026-12-11 |
@@ -417,6 +418,76 @@ Both percentages use all frames as their denominator.
 
 `*_10samples.yaml` variants: 10 samples per window (APD). Another family set: `object_split.py make --families
 a,b,... --out splits/<name>.json`, then point `hoigen_split` at it.
+
+## Slider split (`prismatic_split.py`, cross joint type)
+
+For testing hinge-trained models (ARCTIC, hoi_gen's revolute clips) on sliders, against models that also trained on
+sliders. `splits/prismatic_objects.json` (made 2026-12-20 from the MANO motions, one test set). The clips are exported
+by `export.py --joint_type prismatic` (next section).
+
+Clips: of the 309 clips whose only moving joint is prismatic, 215 slide: one rigid slider (as `export.py`'s hinge
+check; 3 fail: another link moves), travel >= 2 cm (about two template-point spacings at 4,000 points), and a
+non-overlapping 64-frame test window moving >= 1 cm. The other 91 are presses (pump bottles, sprays, pot lids lifted
+a few mm, buttons, clicks).
+
+| Set | Objects | Test windows | Types | What |
+| --- | ---: | ---: | ---: | --- |
+| train | 157 | | 36 | syringe 39, utility knife 12, zipper 10, stovetop kettle 10, storage box 9, juicer 8, ... |
+| test, `hinge_split` | 18 | 18 | 6 | sliders of the hinge split's held-out families / test generator groups: adjustable wrench 9, hand pump 4, specialty tool 2, jewelry box, easel, eyeglasses |
+| test, `held_out_group` | 23 | 23 | 9 | whole generator groups, half of a slider type that stays in training: utility knife 8, caliper 5, printer/scanner 2, clamp 2, remote 2, toaster, stapler, vise, zipper |
+| test, `held_out_type` | 17 | 17 | 4 | whole slider types training has not seen: contact grill 6, suitcase 5, hole punch 4, bicycle part 2 |
+
+Rules (`make` builds them in, `check` recomputes the clips and verifies the file): generator groups (merged by
+near-identical shape, Chamfer < 1% of the bbox diagonal after a principal-axes alignment; no merge was needed) never
+straddle train and test; no training slider belongs to a held-out family or a test generator group of
+`splits/objects.json`, so a model trained on both splits' train sets has seen neither test set; types with held-out
+groups keep at least one group and half their objects in training. Test windows: 58, one per object, the non-overlapping
+window where the slider moves most (1.6-17.6 cm, median 5.1 cm; `--win 2` gives 116); starts are saved-frame numbers under `hoigen_utils.crop_range`.
+
+Audit (per test object in the file): nearest training slider >= 1.45% Chamfer (median 3.2%), nearest hinge object
+>= 1.38% (median 2.9%); 53 of 58 test objects are of a type that has hinge clips, 21 of a generator group with hinge
+training clips (`type_hinge_clips`, `group_hinge_clips`), 23 of a type with training sliders (`type_in_train`);
+7 are ARCTIC-like (contact grill, jewelry box). Report the test set whole and by `held_out_by`.
+
+```bash
+conda activate art
+python preprocess/hoigen/prismatic_split.py make    # ~20 s on 32 workers
+python preprocess/hoigen/prismatic_split.py check
+```
+
+## Slider clips (`export.py --joint_type prismatic`)
+
+```bash
+conda activate art
+python preprocess/hoigen/export.py --joint_type prismatic --workers 32   # 5 min; data/hoigen_raw_prismatic (215 clips)
+python preprocess/hoigen/prismatic_split.py check
+```
+
+The same raw layout and files as the hinge export, written to `data/hoigen_raw_prismatic` so that nothing mixes
+slider clips into hinge training by accident. Exactly the 215 clips of `prismatic_split.py` (the travel thresholds
+live in `hoigen_utils`: `SLIDE_MIN_TRAVEL`, `SLIDE_MIN_WINDOW_TRAVEL`); skipped: 91 presses, 3 not one rigid slider
+(`skipped.jsonl`). Log of the 2026-12-21 run: `data/hoigen_logs/export_prismatic_20261221.log`.
+
+* State: ARCTIC's 7 numbers per frame, but `state[0]` is the slider's displacement in metres (not an angle): the
+  template's top part moves by `state[0]` along the template z axis (`export.bimart_pose(..., slider=True)`), the
+  bottom part stays, then the whole object takes the rotation and translation (mm) as for hinges.
+  `template.npz` has `joint_type = "prismatic"` (hinge templates have no `joint_type`).
+* Template frame (`export.slider_frame`, the hinge conventions carried over): origin at the joint's frame with the
+  slider closed; vertical slides z up (4 of 50 open downwards: `state[0] <= 0`), other slides z the way the part
+  opens, read from the shape (`hoigen_utils.slide_opening_sign`), so `state[0] >= 0`; no closed side (13 clips, e.g.
+  zippers): z to the person's right, else toward the person. `state[0] = 0` is the joint limit on the closed side,
+  or, where that limit is less closed than positions the clip reaches (URDF limits past the body: a caliper jaw
+  40 cm off its beam, a pump rod through the base; 16 clips), the most closed position between the two. Gravity rule
+  for the turn about z (horizontal: y = world up; vertical: x = toward the person).
+* The closed side is a shape guess: decisive for most clips (|open margin| >= 0.1 for 172, < 0.1 for 30, none for
+  13; `template_frame.open_margin` in `clips.jsonl`), but it can come out reversed for a jaw that slides along a beam
+  past the fixed jaw (seen on `aoc-caliper-005`: its `state[0] = 0` is the open jaw).
+* Checked: the export's own check (template + state vs the stored link poses, <= 2.7e-7 m); against hoi_gen's
+  forward kinematics of the URDF, part by part at 5 frames per clip, <= 0.28 mm, which is the template sampling's own
+  distance to the mesh (hinge templates: 0.23 mm); the 46-clip hinge sample re-exported with this code is identical
+  to `data/hoigen_raw` (files and `clips.jsonl` rows), so hinge exports are unchanged.
+* Not usable by BimArt yet: BimArt turns the top part by `state[0]` (`utils/data_util.object_verts_to_world` and what
+  calls it: feature code, guidance, metrics). `features.py` refuses slider clips until BimArt has a slider branch.
 
 ## Which clips
 

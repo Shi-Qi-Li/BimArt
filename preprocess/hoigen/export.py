@@ -8,6 +8,16 @@ Only clips where exactly one object joint moves and that joint is revolute or co
 object state is ARCTIC's 7 numbers per frame [angle, axis-angle rotation, translation in mm], a two-part template
 whose top part turns about the template's z axis through its origin.
 
+--joint_type prismatic exports the slider clips instead (one moving joint, prismatic), to data/hoigen_raw_prismatic:
+the same layout and 7 numbers, but state[0] is the slider's displacement in metres and the top part moves by
+state[0] along the template's z axis (0 = closed; z = the way it opens, or up for vertical slides; see
+slider_frame). BimArt itself only turns the top part, so these clips need a slider branch in BimArt
+(utils/data_util.object_verts_to_world and what calls it) before features.py can use them; features.py refuses them
+until then. Presses are skipped (travel under
+hoigen_utils.SLIDE_MIN_TRAVEL, or no test window moving SLIDE_MIN_WINDOW_TRAVEL): the clips are exactly those of
+prismatic_split.py. template.npz carries joint_type "prismatic" (hinge templates have no joint_type), info.json's
+clip row the joint's type as always.
+
 Per clip (see README.md in this folder):
   * object: geometry from hoi_gen.assets.urdf.load_object (collision meshes, else visual), the same surface the
     hands were generated against. Template frame (--template_frame, see template_frame()): origin on the hinge,
@@ -69,7 +79,11 @@ def parse_args():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--mano_dir", default="/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano",
                    help="hoi_gen MANO motions: <folder>/<name>_mano.npz")
-    p.add_argument("--out", default="data/hoigen_raw", help="output, ARCTIC raw layout")
+    p.add_argument("--joint_type", choices=sorted(JOINT_TYPES), default="hinge",
+                   help="hinge: clips whose moving joint is revolute or continuous (BimArt's object); "
+                        "prismatic: slider clips (state[0] = displacement in m, see the module doc)")
+    p.add_argument("--out", default=None, help="output, ARCTIC raw layout (default data/hoigen_raw, or "
+                                               "data/hoigen_raw_prismatic with --joint_type prismatic)")
     p.add_argument("--num_points", type=int, default=4000, help="surface samples per object (BimArt's features)")
     p.add_argument("--margin", type=int, default=hu.MARGIN, help="frames kept around the hold span")
     p.add_argument("--world", choices=sorted(WORLDS), default="arctic",
@@ -86,7 +100,10 @@ def parse_args():
     p.add_argument("--limit", type=int, default=0, help="export only the first N usable clips (0 = all)")
     p.add_argument("--only", nargs="*", default=None, help="folder names to export")
     p.add_argument("--force", action="store_true", help="redo clips whose output exists")
-    return p.parse_args()
+    args = p.parse_args()
+    if args.out is None:
+        args.out = "data/hoigen_raw_prismatic" if args.joint_type == "prismatic" else "data/hoigen_raw"
+    return args
 
 
 # ------------------------------------------------------------------ geometry
@@ -95,6 +112,13 @@ def rot4(axis, angles):
     from hoi_gen.assets.urdf import rodrigues
     M = np.broadcast_to(np.eye(4), (len(angles), 4, 4)).copy()
     M[:, :3, :3] = rodrigues(axis, angles)
+    return M
+
+
+def trans4(axis, dists):
+    '''[T, 4, 4] translations by `dists` along the unit `axis`.'''
+    M = np.broadcast_to(np.eye(4), (len(dists), 4, 4)).copy()
+    M[:, :3, 3] = np.asarray(axis)[None] * np.asarray(dists)[:, None]
     return M
 
 
@@ -191,12 +215,16 @@ def sample_mesh(verts, faces, n, seed):
     return pts, out_faces, q
 
 
-def bimart_pose(verts, parts, state):
-    '''utils/data_util.object_verts_to_world_batch, vectorised: state [T, 7] in metres -> [T, V, 3].'''
+def bimart_pose(verts, parts, state, slider=False):
+    '''utils/data_util.object_verts_to_world_batch, vectorised: state [T, 7] in metres -> [T, V, 3]. slider: the top
+    part moves by state[0] along z instead of turning by R_z(-state[0]) (what BimArt's slider branch must do).'''
     out = np.empty((len(state),) + verts.shape)
     for t, s in enumerate(state):
         v = verts.copy()
-        v[parts == 0] = v[parts == 0] @ R.from_rotvec((0, 0, -s[0])).as_matrix().T
+        if slider:
+            v[parts == 0] = v[parts == 0] + np.array([0.0, 0.0, s[0]])
+        else:
+            v[parts == 0] = v[parts == 0] @ R.from_rotvec((0, 0, -s[0])).as_matrix().T
         out[t] = v @ R.from_rotvec(s[1:4]).as_matrix().T + s[4:7]
     return out
 
@@ -406,8 +434,92 @@ def template_frame(rule, axis_base, R_WB0, q, joint, key, zero_q, world, motion=
     return sigma, float(closed), z_b, x_b, info
 
 
+def slider_frame(rule, axis_base, R_WB0, q, joint, key, zero_q, world, shape):
+    '''Template axes for a slider clip -> (sigma, q_ref, z_base, x_base, info), as template_frame for hinges: the
+    template z axis is sigma * the joint axis (unit, base frame), state[0] = sigma * (qpos - q_ref) is the displacement
+    in metres along it (the top part moves by state[0] * z), and the template shows the object at q_ref.
+    shape: (moving, fixed) surface points in the base frame, the moving part at q[0]. The conventions are the hinges':
+      * vertical slides (|cos(axis, up)| >= VERTICAL_COS): z points up, so the object stands upright in its template
+        frame, like vertical hinges; a part that opens downwards (a toaster lever) then has state[0] <= 0;
+      * other slides: z points the way the part opens (hoigen_utils.slide_opening_sign: away from the fixed part,
+        compared at the positions the clip visits, widened by SLIDE_WIDEN within the joint limits), so state[0] >= 0.
+        Parts without a closed side (a zipper's slider): z to the person's right, else toward the person;
+      * q_ref, where state[0] is 0: the joint limit on the closed side (no closed side: the limit that keeps
+        state[0] >= 0; no limits: the clip's extreme position on that side). Not the pose the clip starts in. Some
+        URDF limits reach past where the part can be (a caliper's jaw 40 cm off its beam): when the limit is less
+        closed (by more than OPEN_TOL) than some position between it and the clip's closed-side extreme, q_ref is
+        the most closed of SLIDE_REF_STEPS such positions instead;
+      * the turn about z as for hinges: "gravity" hoigen_utils.gravity_axes (horizontal slides y = world up,
+        vertical slides x = toward the person, at rest); "arctic_random" and "arctic_original" the random turn per
+        object (ARCTIC has no slider to line up with); "urdf": z = the joint axis, x from the base frame, q_ref = the
+        joint's zero.'''
+    a = axis_base / np.linalg.norm(axis_base)
+    if rule == "urdf":
+        e = np.eye(3)[0] if abs(a[0]) < 0.9 else np.eye(3)[1]
+        x_b = e - e.dot(a) * a
+        return 1.0, zero_q, a, x_b / np.linalg.norm(x_b), {"rule": "urdf", "joint_type": "prismatic"}
+    up, toward = WORLD_UP[world], TOWARD_PERSON[world]
+    a_w = R_WB0 @ a
+    cos_up = float(a_w @ up)
+    q_min, q_max = float(q.min()), float(q.max())
+    limited = joint.lower is not None and joint.upper is not None and joint.upper > joint.lower
+    lo, hi = q_min - hu.SLIDE_WIDEN, q_max + hu.SLIDE_WIDEN
+    if limited:
+        lo, hi = max(lo, min(joint.lower, q_min)), min(hi, max(joint.upper, q_max))
+    opens, margin = hu.slide_opening_sign(shape[0], shape[1], a, lo - q[0], hi - q[0])
+    vertical = abs(cos_up) >= VERTICAL_COS
+    if vertical:
+        sigma, z_rule = (1.0 if cos_up > 0 else -1.0), "vertical slide: z up"
+    elif opens:
+        sigma, z_rule = opens, "positive displacement opens (from the shape)"
+    else:
+        right = np.cross(up, toward)
+        ref, z_rule = (right, "no closed side: z to the person's right") if abs(a_w @ right) >= 0.3 else \
+            (toward, "no closed side: z toward the person")
+        sigma = 1.0 if a_w @ ref > 0 else -1.0
+    side = opens or sigma   # +1: the closed side is at low qpos
+    if limited:
+        closed = joint.lower if side > 0 else joint.upper
+    else:
+        closed = q_min if side > 0 else q_max
+    limit = float(closed)
+    grid = np.linspace(closed, q_min if side > 0 else q_max, hu.SLIDE_REF_STEPS)
+    c = hu.slide_closeness(shape[0], shape[1], a, grid - q[0])
+    best = int(np.argmax(c))
+    closed_rule = "joint limit on the closed side" if limited else "the clip's extreme on the closed side"
+    if c[best] > c[0] * (1 + hu.OPEN_TOL):
+        closed = float(grid[best])
+        closed_rule = "most closed position between the limit and the clip (the limit is %.0f%% less closed)" \
+            % (100 * (1 - c[0] / c[best]))
+    z_b = sigma * a
+    up_b, toward_b = R_WB0.T @ up, R_WB0.T @ toward   # world up / object -> person at rest, in the base frame
+    info = {"rule": rule, "joint_type": "prismatic", "slide": "vertical" if vertical else "horizontal",
+            "slide_up_cos": round(cos_up, 4), "z_rule": z_rule, "sigma": sigma, "closed_q": float(closed),
+            "closed_rule": closed_rule, "closed_limit": limit, "opens": opens, "open_margin": round(margin, 4)}
+    if rule == "gravity":
+        x_b, _, _, kind = hu.gravity_axes(z_b, up_b, toward_b)
+        assert kind == info["slide"]
+        info["turn_rule"] = "x = toward the person at rest" if vertical else "y = world up at rest"
+    else:   # arctic_random, arctic_original: template_frame's random turn
+        e = np.eye(3)[0] if abs(z_b[0]) < 0.9 else np.eye(3)[1]
+        e1 = e - e.dot(z_b) * z_b
+        e1 /= np.linalg.norm(e1)
+        turn = float(np.random.default_rng(zlib.crc32(("turn:" + key).encode())).uniform(0, 2 * np.pi))
+        x_b = np.cos(turn) * e1 + np.sin(turn) * np.cross(z_b, e1)
+        info["turn_deg"] = round(np.degrees(turn), 2)
+        if rule == "arctic_original":
+            info["arctic_counterpart"] = None
+    RM = np.stack([x_b, np.cross(z_b, x_b), z_b], 1)
+    info["up_template"] = np.round(RM.T @ up_b, 4).tolist()
+    info["toward_template"] = np.round(RM.T @ toward_b, 4).tolist()
+    return sigma, float(closed), z_b, x_b, info
+
+
+JOINT_TYPES = {"hinge": ("revolute", "continuous"), "prismatic": ("prismatic",)}
+
+
 def export_clip(npz_path, out_dir, num_points, margin, force, world="arctic", frame_rule="gravity",
-                arctic_raw="data/arctic_raw"):
+                arctic_raw="data/arctic_raw", joint_kind="hinge"):
     from hoi_gen.assets.urdf import load_object
     from hoi_gen.io.mano import mano_forward
 
@@ -429,7 +541,8 @@ def export_clip(npz_path, out_dir, num_points, margin, force, world="arctic", fr
         with open(done) as f:
             old = json.load(f)["clip"]
         made_by = old.get("template_frame", {})  # "opens": exported since the 2026-12-11 fix of the opening direction
-        if made_by.get("rule") == frame_rule and (frame_rule == "urdf" or "opens" in made_by):
+        if made_by.get("rule") == frame_rule and (frame_rule == "urdf" or "opens" in made_by) \
+                and old.get("joint_type") in JOINT_TYPES[joint_kind]:
             return old
 
     z = np.load(npz_path, allow_pickle=True)
@@ -444,8 +557,10 @@ def export_clip(npz_path, out_dir, num_points, margin, force, world="arctic", fr
         return skip("joint names differ from the URDF")
     joint = obj.joint(names[ji])
     row.update(joint=joint.name, joint_type=joint.type)
-    if joint.type not in ("revolute", "continuous"):
+    if joint.type not in JOINT_TYPES[joint_kind]:
         return skip("the moving joint is %s" % joint.type)
+    slider = joint.type == "prismatic"
+    move4 = trans4 if slider else rot4   # the child's motion about / along its joint axis by qpos
 
     hand_state = np.asarray(z["hand_state"])
     crop = hu.crop_range(hand_state, margin)
@@ -471,7 +586,7 @@ def export_clip(npz_path, out_dir, num_points, margin, force, world="arctic", fr
     axis = joint.axis / np.linalg.norm(joint.axis)
     q = qpos[:, ji]
     PC = P[child]
-    rigid_err = np.abs(PC[0] @ rot4(axis, q - q[0]) - PC).max()  # the child turns about its joint axis by qpos
+    rigid_err = np.abs(PC[0] @ move4(axis, q - q[0]) - PC).max()  # the child turns about / slides along its axis
     for ln in obj.link_meshes:
         if ln not in P:
             return skip("link %s has no stored pose" % ln)
@@ -479,9 +594,17 @@ def export_clip(npz_path, out_dir, num_points, margin, force, world="arctic", fr
         rigid_err = max(rigid_err, np.abs(rel - rel[0]).max())
     row["rigid_err"] = float(rigid_err)
     if rigid_err > RIGID_TOL:
-        return skip("links do not move as one hinge (err %.2e)" % rigid_err)
+        return skip("links do not move as one %s (err %.2e)" % ("slider" if slider else "hinge", rigid_err))
+    if slider:
+        travel = hu.test_window_travel(q[lo:hi + 1], hs)
+        row.update(travel_m=float(np.ptp(q)), test_window_travel_m=[round(t, 5) for _, t in travel])
+        if np.ptp(q) < hu.SLIDE_MIN_TRAVEL:
+            return skip("the slider travels under %g m (a press)" % hu.SLIDE_MIN_TRAVEL)
+        if max(t for _, t in travel) < hu.SLIDE_MIN_WINDOW_TRAVEL:
+            return skip("no test window moves the slider %g m" % hu.SLIDE_MIN_WINDOW_TRAVEL)
 
-    # template frame: origin on the hinge, z along it (BimArt turns the top part by R_z(-angle) about it)
+    # template frame: origin on the hinge, z along it (BimArt turns the top part by R_z(-angle) about it); sliders:
+    # origin at the joint's frame with the slider closed (moved there below), z along the slide
     p = PC[0][:3, 3].copy()
     meshes = {0: [], 1: []}  # the surface of the moving (0) and the fixed part (1), base frame about the hinge, at q[0]
     for ln, mesh in obj.link_meshes.items():
@@ -490,10 +613,16 @@ def export_clip(npz_path, out_dir, num_points, margin, force, world="arctic", fr
     if not meshes[0] or not meshes[1]:
         return skip("the %s part has no surface" % ("moving" if not meshes[0] else "static"))
     shape = [surface_points(meshes[k], k) for k in (0, 1)]
-    sigma, q_ref, z_ax, x_ax, frame = template_frame(frame_rule, PC[0][:3, :3] @ axis, base[0][:3, :3], q, joint,
-                                                     key, float(obj.zero_qpos()[ji]), world, motion, shape, arctic_raw)
+    if slider:
+        sigma, q_ref, z_ax, x_ax, frame = slider_frame(frame_rule, PC[0][:3, :3] @ axis, base[0][:3, :3], q, joint,
+                                                       key, float(obj.zero_qpos()[ji]), world, shape)
+        p = p + (q_ref - q[0]) * (PC[0][:3, :3] @ axis)
+    else:
+        sigma, q_ref, z_ax, x_ax, frame = template_frame(frame_rule, PC[0][:3, :3] @ axis, base[0][:3, :3], q, joint,
+                                                         key, float(obj.zero_qpos()[ji]), world, motion, shape,
+                                                         arctic_raw)
     RM = np.stack([x_ax, np.cross(z_ax, x_ax), z_ax], 1)  # columns: template axes in the base frame
-    PC_ref = PC[0] @ rot4(axis, np.array([q_ref - q[0]]))[0]
+    PC_ref = PC[0] @ move4(axis, np.array([q_ref - q[0]]))[0]
     row["template_frame"] = frame
 
     verts, faces, parts, nv = [], [], [], 0
@@ -538,6 +667,7 @@ def export_clip(npz_path, out_dir, num_points, margin, force, world="arctic", fr
     Rg = RWB @ RM
     tg = RWB @ p + tWB
     angle = sigma * (q - q_ref)   # template z = -sigma * joint axis, so R_z(-angle) is the joint's turn by q - q_ref
+    # (sliders: template z = sigma * joint axis, so angle * z is the joint's displacement by q - q_ref, in metres)
     state = np.concatenate([angle[:, None], R.from_matrix(Rg).as_rotvec(), tg * 1000.0], 1).astype(np.float32)
 
     # check: BimArt's posing of the template from the float32 state (as BimArt reads it) vs the link poses
@@ -550,7 +680,7 @@ def export_clip(npz_path, out_dir, num_points, margin, force, world="arctic", fr
         pB = pts_B_ref.copy()
         pB[mov] = transform(PC[t] @ np.linalg.inv(PC_ref), pB[mov])
         direct[i] = transform(base[t], pB)
-    pose_err = float(np.abs(bimart_pose(tverts[:N], tparts[:N], st.astype(np.float64)) - direct).max())
+    pose_err = float(np.abs(bimart_pose(tverts[:N], tparts[:N], st.astype(np.float64), slider) - direct).max())
     row["pose_err_m"] = pose_err
     if pose_err > POSE_TOL:
         return skip("template + state do not reproduce the object (err %.2e m)" % pose_err)
@@ -582,15 +712,16 @@ def export_clip(npz_path, out_dir, num_points, margin, force, world="arctic", fr
     np.save(stem + ".hand_state.npy", hs)
     np.savez(stem + ".check.npz", frames=check_frames, obj_points_world=direct[check_frames],
              left_verts=ref_hands["left"], right_verts=ref_hands["right"])
+    extra = {"joint_type": np.array("prismatic")} if slider else {}  # hinge templates have none (as before)
     np.savez(os.path.join(tmpl_dir, "template.npz"), verts=tverts, faces=tfaces, parts=tparts,
-             num_feature_verts=np.int64(N), mesh_verts=mverts, mesh_faces=mfaces, mesh_parts=mparts)
+             num_feature_verts=np.int64(N), mesh_verts=mverts, mesh_faces=mfaces, mesh_parts=mparts, **extra)
     train_windows = hu.window_starts(hs)
     row.update(
         T=int(len(hand_state)), frame_lo=lo, frame_hi=hi, saved_frames=int(hi - lo + 1),
         first_hold=int(np.where(hu.held_mask(hand_state))[0][0]), last_hold=int(np.where(hu.held_mask(hand_state))[0][-1]),
         train_windows=len(train_windows), test_windows=len(hu.non_overlapping(train_windows)),
         num_feature_verts=N, part_points=[n0, N - n0], mesh_verts=int(len(mverts)), mesh_faces=int(len(mfaces)),
-        q_ref=q_ref, angle_range=[float(angle.min()), float(angle.max())])
+        q_ref=q_ref, **{"displacement_range_m" if slider else "angle_range": [float(angle.min()), float(angle.max())]})
     info = {"clip": row, "urdf": str(z["object_urdf"]),
             "world": {"arctic": "ARCTIC's: z up, person facing -y (hoi_gen's world turned +90 deg about x)",
                       "hoigen": "hoi_gen's: y up, person facing +z"}[world],
@@ -599,7 +730,8 @@ def export_clip(npz_path, out_dir, num_points, margin, force, world="arctic", fr
             "geometry": "hoi_gen.assets.urdf.load_object (collision meshes, else visual)",
             "template": "verts = N surface samples (part 0 then part 1), faces = a mesh on them (export.sample_mesh); "
                         "mesh_* = the original geometry in the template frame; part 0 = moving (top), "
-                        "1 = static (bottom); metres"}
+                        "1 = static (bottom); metres"
+                        + ("; part 0 slides along z by state[0] (metres, 0 = closed)" if slider else "")}
     with open(done, "w") as f:
         json.dump(info, f, indent=1)
     return row
@@ -637,7 +769,7 @@ def main():
     rows = []
     with Pool(args.workers, initializer=init_worker) as pool:
         for i, row in enumerate(pool.imap_unordered(job, [(f, args.out, args.num_points, args.margin, args.force, args.world,
-                                                           args.template_frame, args.arctic_raw)
+                                                           args.template_frame, args.arctic_raw, args.joint_type)
                                                          for f in cand])):
             rows.append(row)
             if (i + 1) % 50 == 0 or i + 1 == len(cand):

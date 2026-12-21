@@ -267,6 +267,10 @@ def main():
     args = parse_args()
     with open(os.path.join(args.raw_dir, "clips.jsonl")) as f:
         rows = [json.loads(l) for l in f]
+    sliders = sum(r.get("joint_type") == "prismatic" for r in rows)
+    if sliders:  # BimArt's object_verts_to_world turns the top part by state[0]; a slider's state[0] is metres
+        sys.exit("%s holds %d slider clips (export.py --joint_type prismatic): BimArt's feature code turns the top part "
+                 "by state[0], sliders need its slider branch first" % (args.raw_dir, sliders))
     os.makedirs(args.out, exist_ok=True)
     jobs = [(r, os.path.abspath(args.raw_dir), os.path.abspath(args.out), args.force) for r in rows]
     results, mesh_dict = [], {}
