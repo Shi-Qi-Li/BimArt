@@ -91,15 +91,17 @@ def window_turns(raw_dir, r):
 
 
 class Shapes:
-    '''Template points (gravity frame, metres) per object, for near-duplicate and nearest-shape queries.'''
+    '''Template points (gravity frame, metres) per object, for near-duplicate and nearest-shape queries.
+    points: {key: [N, 3]} to use instead of the templates in raw_dir (prismatic_split.py).'''
 
-    def __init__(self, raw_dir, rows):
+    def __init__(self, raw_dir, rows, points=None):
         from scipy.spatial import cKDTree
         rng = np.random.default_rng(0)
         self.keys = [r["key"] for r in rows]
         self.pts, self.diag, desc = {}, {}, []
         for k in self.keys:
-            v = np.load(os.path.join(raw_dir, "meta", "object_vtemplates", k, "template.npz"))["verts"]
+            v = points[k] if points is not None else \
+                np.load(os.path.join(raw_dir, "meta", "object_vtemplates", k, "template.npz"))["verts"]
             p = v[rng.choice(len(v), POINTS, replace=False)]
             self.pts[k], self.diag[k] = p, float(np.linalg.norm(v.max(0) - v.min(0)))
             desc.append(self.voxels(p))

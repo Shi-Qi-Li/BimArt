@@ -1,0 +1,3814 @@
+{
+ "rule": "preprocess/hoigen/prismatic_split.py (module doc): slider clips; whole generator groups (merged by near-identical shape); compatible with the hinge split; held-out groups of known slider types + whole slider types; chosen test windows per test object",
+ "args": {
+  "mano_dir": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano",
+  "catalog": "/data/lishiqi/art/hoi_gen/_DATA/catalog.jsonl",
+  "raw_dir": "data/hoigen_raw",
+  "hinge_split": "/data/lishiqi/BimArt/preprocess/hoigen/splits/objects.json",
+  "out": "/data/lishiqi/BimArt/preprocess/hoigen/splits/prismatic_objects.json",
+  "split": "/data/lishiqi/BimArt/preprocess/hoigen/splits/prismatic_objects.json",
+  "min_travel": 0.02,
+  "min_window_travel": 0.01,
+  "test_frac": 0.25,
+  "type_frac": 0.5,
+  "max_type_unit": 6,
+  "win": 1,
+  "dup_rel": 0.01,
+  "seed": 0
+ },
+ "counts": {
+  "selected": {
+   "press": 91,
+   "not one rigid slider": 3,
+   "slide": 215
+  },
+  "single_prismatic_clips": 309,
+  "train": {
+   "objects": 157,
+   "types": 36,
+   "families": 22
+  },
+  "test": {
+   "objects": 58,
+   "types": 19,
+   "families": 16,
+   "windows": 58,
+   "held_out_by": {
+    "hinge_split": 18,
+    "held_out_group": 23,
+    "held_out_type": 17
+   },
+   "type_in_train": 23,
+   "type_has_hinge_clips": 53,
+   "group_has_hinge_train_clips": 21,
+   "axis": {
+    "lateral": 28,
+    "vertical": 12,
+    "toward_person": 18
+   },
+   "nearest_train_chamfer_rel": {
+    "min": 0.0145,
+    "median": 0.031549999999999995
+   },
+   "nearest_hinge_chamfer_rel": {
+    "min": 0.0138,
+    "median": 0.029150000000000002
+   }
+  }
+ },
+ "merged_by_shape": [],
+ "near_duplicate_pairs": [
+  [
+   "aoc-zipper-consists-of-two-000",
+   "aoc-zipper-consists-of-two-002",
+   0.01
+  ],
+  [
+   "aoc-zipper-consists-of-two-000",
+   "aoc-zipper-consists-of-two-006",
+   0.0099
+  ],
+  [
+   "aoc-zipper-consists-of-two-002",
+   "aoc-zipper-consists-of-two-003",
+   0.0082
+  ],
+  [
+   "aoc-zipper-consists-of-two-002",
+   "aoc-zipper-consists-of-two-006",
+   0.0089
+  ]
+ ],
+ "train": [
+  "aoc-ergonomic-clamp-with-adjustable-001/aoc/aoc-ergonomic-clamp-with-adjustable-001_clamp_slide_jaw",
+  "aoc-ergonomic-clamp-with-adjustable-components-000/aoc/aoc-ergonomic-clamp-with-adjustable-components-000_bar_clamp_slide_jaw",
+  "aoc-food-processor-000/aoc/aoc-food-processor-000_food_processor_pusher",
+  "aoc-food-processor-001/aoc/aoc-food-processor-001_food_processor_pusher",
+  "aoc-french-press-coffee-maker-with-plunger-mechanism-000/aoc/aoc-french-press-coffee-maker-with-plunger-mechanism-000_french_press_plunge_and_pour",
+  "aoc-hand-operated-drill-press-with-quill-feed-000/aoc/aoc-hand-operated-drill-press-with-quill-feed-000_drill_press_quill_feed",
+  "aoc-high-precision-digital-caliper-with-hardened-000/aoc/aoc-high-precision-digital-caliper-with-hardened-000_caliper_close_and_open_jaws",
+  "aoc-high-precision-digital-caliper-with-hardened-001/aoc/aoc-high-precision-digital-caliper-with-hardened-001_caliper_open_close",
+  "aoc-high-precision-digital-caliper-with-hardened-002/aoc/aoc-high-precision-digital-caliper-with-hardened-002_caliper_slide_jaw",
+  "aoc-high-precision-digital-caliper-with-hardened-003/aoc/aoc-high-precision-digital-caliper-with-hardened-003_caliper_open_and_close_jaw",
+  "aoc-high-precision-digital-caliper-with-hardened-004/aoc/aoc-high-precision-digital-caliper-with-hardened-004_caliper_open_close",
+  "aoc-laptop-010/aoc/aoc-laptop-010_laptop_camera_shutter",
+  "aoc-mandoline-slicer-with-adjustable-blade-height-000/aoc/aoc-mandoline-slicer-with-adjustable-blade-height-000_mandoline_slicer_push_food",
+  "aoc-precision-multi-tool-with-mechanical-001/aoc/aoc-precision-multi-tool-with-mechanical-001_multi_tool_blade_slide",
+  "aoc-retractable-tape-measure-with-locking-mechanism-000/aoc/aoc-retractable-tape-measure-with-locking-mechanism-000_tape_measure_pull_out",
+  "aoc-wireless-keyboard-with-ergonomic-000/aoc/aoc-wireless-keyboard-with-ergonomic-000_keyboard_battery_cover",
+  "aoc-zipper-consists-of-two-000/aoc/aoc-zipper-consists-of-two-000_zipper_zip_up",
+  "aoc-zipper-consists-of-two-001/aoc/aoc-zipper-consists-of-two-001_zipper_zip_up_down",
+  "aoc-zipper-consists-of-two-002/aoc/aoc-zipper-consists-of-two-002_zipper_pin_and_pull",
+  "aoc-zipper-consists-of-two-003/aoc/aoc-zipper-consists-of-two-003_zipper_pull_slider",
+  "aoc-zipper-consists-of-two-004/aoc/aoc-zipper-consists-of-two-004_zipper_zip_up_and_down",
+  "aoc-zipper-consists-of-two-005/aoc/aoc-zipper-consists-of-two-005_zipper_zip_down_and_up",
+  "aoc-zipper-consists-of-two-006/aoc/aoc-zipper-consists-of-two-006_zipper_slide_both_ways",
+  "aoc-zipper-consists-of-two-007/aoc/aoc-zipper-consists-of-two-007_zipper_zip_up_and_down",
+  "aoc-zipper-consists-of-two-008/aoc/aoc-zipper-consists-of-two-008_zipper_pull_slider",
+  "aoc-zipper-consists-of-two-009/aoc/aoc-zipper-consists-of-two-009_zipper_slide_open_close",
+  "articraft-rec-air-purifier-with-filter-door-c48454fbf9fc43649b665bda064e53f0/articraft/articraft-rec-air-purifier-with-filter-door-c48454fbf9fc43649b665bda064e53f0_air_purifier_filter_tray",
+  "articraft-rec-an-artisan-style-stand-mixer-with-a-broad-pedest-20260404-174024-454466-a3d76f8b/articraft/articraft-rec-an-artisan-style-stand-mixer-with-a-broad-pedest-20260404-174024-454466-a3d76f8b_stand_mixer_bowl_carriage_slide",
+  "articraft-rec-bench-vise-with-prismatic-jaw-0005/articraft/articraft-rec-bench-vise-with-prismatic-jaw-0005_drill_press_vise_open_close",
+  "articraft-rec-bench-vise-with-prismatic-jaw-0006/articraft/articraft-rec-bench-vise-with-prismatic-jaw-0006_bench_vise_open_close_jaw",
+  "articraft-rec-bench-vise-with-prismatic-jaw-820262edbdeb4e9289c172eb61ca7954/articraft/articraft-rec-bench-vise-with-prismatic-jaw-820262edbdeb4e9289c172eb61ca7954_bench_vise_open_jaw",
+  "articraft-rec-bench-vise-with-prismatic-jaw-912185dc568046bfb418413bd21d78c1/articraft/articraft-rec-bench-vise-with-prismatic-jaw-912185dc568046bfb418413bd21d78c1_bench_vise_open_close_jaw",
+  "articraft-rec-centrifugal-juicer-with-articulated-components-244ea670260245b784028dd0cf15dd5e/articraft/articraft-rec-centrifugal-juicer-with-articulated-components-244ea670260245b784028dd0cf15dd5e_juicer_drip_drawer",
+  "articraft-rec-centrifugal-juicer-with-articulated-components-3985abc7fb1046e0801cca53e695bfb9/articraft/articraft-rec-centrifugal-juicer-with-articulated-components-3985abc7fb1046e0801cca53e695bfb9_juicer_drip_tray_pull",
+  "articraft-rec-centrifugal-juicer-with-articulated-components-3a6761ab700042f389e67089e75fe646/articraft/articraft-rec-centrifugal-juicer-with-articulated-components-3a6761ab700042f389e67089e75fe646_juicer_drawer_pull",
+  "articraft-rec-centrifugal-juicer-with-articulated-components-6521c97d5d9445fba9b1217c7cbc3596/articraft/articraft-rec-centrifugal-juicer-with-articulated-components-6521c97d5d9445fba9b1217c7cbc3596_juicer_pulp_bin_pull",
+  "articraft-rec-centrifugal-juicer-with-articulated-components-6f2780ee79b4419caa0f68ba128c23c3/articraft/articraft-rec-centrifugal-juicer-with-articulated-components-6f2780ee79b4419caa0f68ba128c23c3_juicer_pulp_bin_pull",
+  "articraft-rec-centrifugal-juicer-with-articulated-components-8cf981d5e9bd4079bfcaa4a2e5ace079/articraft/articraft-rec-centrifugal-juicer-with-articulated-components-8cf981d5e9bd4079bfcaa4a2e5ace079_juicer_drip_tray_pull",
+  "articraft-rec-centrifugal-juicer-with-articulated-components-981d9af5c7b0467782d060d58a60dac9/articraft/articraft-rec-centrifugal-juicer-with-articulated-components-981d9af5c7b0467782d060d58a60dac9_juicer_drip_tray_pull",
+  "articraft-rec-centrifugal-juicer-with-articulated-components-a3dba0207b1246d39c6be083d1686933/articraft/articraft-rec-centrifugal-juicer-with-articulated-components-a3dba0207b1246d39c6be083d1686933_juicer_pulp_tray",
+  "articraft-rec-desktop-pc-tower-0003/articraft/articraft-rec-desktop-pc-tower-0003_pc_tower_optical_tray",
+  "articraft-rec-desktop-pc-tower-0004/articraft/articraft-rec-desktop-pc-tower-0004_pc_tower_optical_tray",
+  "articraft-rec-desktop-pc-tower-2f53c14e94f4436abd964fb55011279d/articraft/articraft-rec-desktop-pc-tower-2f53c14e94f4436abd964fb55011279d_pc_case_optical_tray",
+  "articraft-rec-desktop-pc-tower-5b6a202510db4e9ea8fb6fe8e2536bb9/articraft/articraft-rec-desktop-pc-tower-5b6a202510db4e9ea8fb6fe8e2536bb9_pc_case_psu_tray_pull",
+  "articraft-rec-desktop-pencil-sharpener-with-hand-crank-and-drawer-9071c729b94b4bcd9a69eb52e0b8c5e9/articraft/articraft-rec-desktop-pencil-sharpener-with-hand-crank-and-drawer-9071c729b94b4bcd9a69eb52e0b8c5e9_pencil_sharpener_drawer",
+  "articraft-rec-desktop-pencil-sharpener-with-hand-crank-and-drawer-d8271e6801304cb596736c13a8127e65/articraft/articraft-rec-desktop-pencil-sharpener-with-hand-crank-and-drawer-d8271e6801304cb596736c13a8127e65_pencil_sharpener_drawer",
+  "articraft-rec-desktop-stapler-with-hinged-top-arm-1f0a6d1208c14e8f84ca46905d3e62c3/articraft/articraft-rec-desktop-stapler-with-hinged-top-arm-1f0a6d1208c14e8f84ca46905d3e62c3_stapler_staple_tray",
+  "articraft-rec-desktop-stapler-with-hinged-top-arm-a7feac7ac12543788ba3fd0f8ccc034e/articraft/articraft-rec-desktop-stapler-with-hinged-top-arm-a7feac7ac12543788ba3fd0f8ccc034e_stapler_staple_tray_pull_push",
+  "articraft-rec-desktop-stapler-with-hinged-top-arm-d9afd332074446daa63dd83024551254/articraft/articraft-rec-desktop-stapler-with-hinged-top-arm-d9afd332074446daa63dd83024551254_stapler_tray_pull",
+  "articraft-rec-espresso-machine-with-articulated-components-48caf69bcf584e2f914b93139ffaf903/articraft/articraft-rec-espresso-machine-with-articulated-components-48caf69bcf584e2f914b93139ffaf903_espresso_drip_tray_pull",
+  "articraft-rec-fidget-toy-6bf45e62c67345a59b989700abd2069a/articraft/articraft-rec-fidget-toy-6bf45e62c67345a59b989700abd2069a_slider_fidget_thumb_slide",
+  "articraft-rec-fidget-toy-b7f1fb641b334827892db339b4d6563a/articraft/articraft-rec-fidget-toy-b7f1fb641b334827892db339b4d6563a_slider_fidget_slide",
+  "articraft-rec-flatbed-scanner-with-hinged-lid-0004/articraft/articraft-rec-flatbed-scanner-with-hinged-lid-0004_printer_tray_pull_and_push",
+  "articraft-rec-flatbed-scanner-with-hinged-lid-473f045f6c104b15a24f12c1db294380/articraft/articraft-rec-flatbed-scanner-with-hinged-lid-473f045f6c104b15a24f12c1db294380_flatbed_scanner_film_tray",
+  "articraft-rec-flatbed-scanner-with-hinged-lid-74a2db1034c9495eb2aa749dca96dccd/articraft/articraft-rec-flatbed-scanner-with-hinged-lid-74a2db1034c9495eb2aa749dca96dccd_film_scanner_tray_out_and_in",
+  "articraft-rec-flatbed-scanner-with-hinged-lid-af7760f75554471d937e86253472dd43/articraft/articraft-rec-flatbed-scanner-with-hinged-lid-af7760f75554471d937e86253472dd43_film_scanner_tray_pull",
+  "articraft-rec-flatbed-scanner-with-hinged-lid-d05fa8c959b6483c8e107c7c7f9bba4c/articraft/articraft-rec-flatbed-scanner-with-hinged-lid-d05fa8c959b6483c8e107c7c7f9bba4c_film_scanner_tray_out_and_in",
+  "articraft-rec-flatbed-scanner-with-hinged-lid-e00810fe6c2540bca664ec570e31a245/articraft/articraft-rec-flatbed-scanner-with-hinged-lid-e00810fe6c2540bca664ec570e31a245_film_scanner_tray_pull",
+  "articraft-rec-flatbed-scanner-with-hinged-lid-ff388597b1e74278baf2b6751251a1b3/articraft/articraft-rec-flatbed-scanner-with-hinged-lid-ff388597b1e74278baf2b6751251a1b3_film_scanner_tray_pull",
+  "articraft-rec-pet-door-flap-286bb257ba6a4713a7005401e6a7c492/articraft/articraft-rec-pet-door-flap-286bb257ba6a4713a7005401e6a7c492_pet_door_lockout_slide",
+  "articraft-rec-pet-door-flap-e7f91861e4954c2ebd57ef60f175fed6/articraft/articraft-rec-pet-door-flap-e7f91861e4954c2ebd57ef60f175fed6_pet_door_security_cover",
+  "articraft-rec-remote-2e0658a4b88e465792338ef478c08992/articraft/articraft-rec-remote-2e0658a4b88e465792338ef478c08992_remote_slide_cover",
+  "articraft-rec-remote-5694be04c13d4423a632309a1da04af1/articraft/articraft-rec-remote-5694be04c13d4423a632309a1da04af1_remote_slide_cover_press_button",
+  "articraft-rec-remote-6f460959fec74207936637d980023523/articraft/articraft-rec-remote-6f460959fec74207936637d980023523_presenter_remote_keyboard_tray",
+  "articraft-rec-remote-aa09636370164bcdb389a78cb42f92ba/articraft/articraft-rec-remote-aa09636370164bcdb389a78cb42f92ba_presenter_remote_keyboard_tray",
+  "articraft-rec-retractable-utility-knife-0001/articraft/articraft-rec-retractable-utility-knife-0001_utility_knife_extend_blade",
+  "articraft-rec-retractable-utility-knife-0003/articraft/articraft-rec-retractable-utility-knife-0003_utility_knife_extend_blade",
+  "articraft-rec-retractable-utility-knife-06f439ccf2f64bcaa98abfc8fc7f5ba8/articraft/articraft-rec-retractable-utility-knife-06f439ccf2f64bcaa98abfc8fc7f5ba8_utility_knife_extend_blade",
+  "articraft-rec-retractable-utility-knife-0a8e2e64a623474a9355b803c22ca82a/articraft/articraft-rec-retractable-utility-knife-0a8e2e64a623474a9355b803c22ca82a_utility_knife_extend_blade",
+  "articraft-rec-retractable-utility-knife-2ac43441a04647d7b2adce59bd6662f2/articraft/articraft-rec-retractable-utility-knife-2ac43441a04647d7b2adce59bd6662f2_utility_knife_extend_blade",
+  "articraft-rec-retractable-utility-knife-5a8cecb7e70e4d5e86a5da7778e56b3a/articraft/articraft-rec-retractable-utility-knife-5a8cecb7e70e4d5e86a5da7778e56b3a_utility_knife_extend_blade",
+  "articraft-rec-retractable-utility-knife-798e97109061433d8b043a2c814d3a00/articraft/articraft-rec-retractable-utility-knife-798e97109061433d8b043a2c814d3a00_utility_knife_extend_blade",
+  "articraft-rec-retractable-utility-knife-7dce33d5a5954fc0afe4a4633546ca6a/articraft/articraft-rec-retractable-utility-knife-7dce33d5a5954fc0afe4a4633546ca6a_utility_knife_extend_blade",
+  "articraft-rec-retractable-utility-knife-904d1340a9c44113972ae4639da8e44b/articraft/articraft-rec-retractable-utility-knife-904d1340a9c44113972ae4639da8e44b_utility_knife_extend_retract",
+  "articraft-rec-retractable-utility-knife-ca73b75711f14728811e0eb20df2279f/articraft/articraft-rec-retractable-utility-knife-ca73b75711f14728811e0eb20df2279f_utility_knife_extend_blade",
+  "articraft-rec-retractable-utility-knife-cb12e7d3c7ca49ac821ec3cb8184cf0c/articraft/articraft-rec-retractable-utility-knife-cb12e7d3c7ca49ac821ec3cb8184cf0c_utility_knife_extend_retract",
+  "articraft-rec-retractable-utility-knife-d025797ef7774315ac00131eb9c6b03f/articraft/articraft-rec-retractable-utility-knife-d025797ef7774315ac00131eb9c6b03f_utility_knife_extend_blade",
+  "articraft-rec-sewing-box-with-simple-hinged-lid-730b454ffa8e4a9b865863906ab80a44/articraft/articraft-rec-sewing-box-with-simple-hinged-lid-730b454ffa8e4a9b865863906ab80a44_sewing_box_drawer_pull",
+  "articraft-rec-sewing-box-with-simple-hinged-lid-834586f20cf8400b97e1ed9c20f5377b/articraft/articraft-rec-sewing-box-with-simple-hinged-lid-834586f20cf8400b97e1ed9c20f5377b_sewing_box_drawer_pull",
+  "articraft-rec-stand-mixer-097f1adc5cec45b8a775fb0a84b62b43/articraft/articraft-rec-stand-mixer-097f1adc5cec45b8a775fb0a84b62b43_stand_mixer_bowl_slide",
+  "articraft-rec-stand-mixer-0bafba91e5bc4f44883cbdd7d902ebce/articraft/articraft-rec-stand-mixer-0bafba91e5bc4f44883cbdd7d902ebce_stand_mixer_bowl_slide",
+  "articraft-rec-stand-mixer-0d29e9f37ed64d5ebb263ef275985e75/articraft/articraft-rec-stand-mixer-0d29e9f37ed64d5ebb263ef275985e75_stand_mixer_bowl_slide",
+  "articraft-rec-stand-mixer-185f70a29065483fb345b445a8f83ff5/articraft/articraft-rec-stand-mixer-185f70a29065483fb345b445a8f83ff5_stand_mixer_bowl_lift",
+  "articraft-rec-syringe-0001/articraft/articraft-rec-syringe-0001_syringe_draw_and_push",
+  "articraft-rec-syringe-0003/articraft/articraft-rec-syringe-0003_syringe_push_and_draw",
+  "articraft-rec-syringe-0004/articraft/articraft-rec-syringe-0004_syringe_draw_and_push",
+  "articraft-rec-syringe-0005/articraft/articraft-rec-syringe-0005_syringe_push_and_draw",
+  "articraft-rec-syringe-01774fcef6fa41d7b54c042512060dce/articraft/articraft-rec-syringe-01774fcef6fa41d7b54c042512060dce_syringe_push_and_draw",
+  "articraft-rec-syringe-1eb7ac68f132424bb19ff5ac8d664fa9/articraft/articraft-rec-syringe-1eb7ac68f132424bb19ff5ac8d664fa9_syringe_draw_and_push",
+  "articraft-rec-syringe-24343d0c77a843309d10942c2520d84c/articraft/articraft-rec-syringe-24343d0c77a843309d10942c2520d84c_syringe_draw_and_push",
+  "articraft-rec-syringe-30ae932b3d9a40f2ba9b84074b44f033/articraft/articraft-rec-syringe-30ae932b3d9a40f2ba9b84074b44f033_syringe_pull_and_push_plunger",
+  "articraft-rec-syringe-32d7e26d12be4d8497b78b6f8724e8a4/articraft/articraft-rec-syringe-32d7e26d12be4d8497b78b6f8724e8a4_syringe_draw_and_push",
+  "articraft-rec-syringe-3fe1b6ef031248bd87ab96d370584325/articraft/articraft-rec-syringe-3fe1b6ef031248bd87ab96d370584325_syringe_draw_and_push",
+  "articraft-rec-syringe-451bd8e3c2eb47ab834874c43cdf8a98/articraft/articraft-rec-syringe-451bd8e3c2eb47ab834874c43cdf8a98_syringe_draw_and_push",
+  "articraft-rec-syringe-468c6d904e764d23bc67758e6a96a49d/articraft/articraft-rec-syringe-468c6d904e764d23bc67758e6a96a49d_syringe_draw_and_inject",
+  "articraft-rec-syringe-6a9a3c4cb67a42e3a1c805fd3dfc80e5/articraft/articraft-rec-syringe-6a9a3c4cb67a42e3a1c805fd3dfc80e5_syringe_push_and_draw",
+  "articraft-rec-syringe-6a9c65b7c5db4472ac97ef0bd95d4eab/articraft/articraft-rec-syringe-6a9c65b7c5db4472ac97ef0bd95d4eab_syringe_draw_and_push",
+  "articraft-rec-syringe-6cc9e7de03d046a0be2b029f100aff2f/articraft/articraft-rec-syringe-6cc9e7de03d046a0be2b029f100aff2f_syringe_draw_and_push",
+  "articraft-rec-syringe-816785985adb46b4a2fbd3ed1db8e017/articraft/articraft-rec-syringe-816785985adb46b4a2fbd3ed1db8e017_syringe_push_and_draw",
+  "articraft-rec-syringe-877e2f8cc048429ea7536d59ee859e13/articraft/articraft-rec-syringe-877e2f8cc048429ea7536d59ee859e13_syringe_push_and_draw",
+  "articraft-rec-syringe-8bad80ff7093463d89c3a6023d5f7507/articraft/articraft-rec-syringe-8bad80ff7093463d89c3a6023d5f7507_syringe_push_and_draw",
+  "articraft-rec-syringe-945af6966659440f94df820481c62974/articraft/articraft-rec-syringe-945af6966659440f94df820481c62974_syringe_push_and_draw",
+  "articraft-rec-syringe-9d305896498d4d538274e0832bd724b0/articraft/articraft-rec-syringe-9d305896498d4d538274e0832bd724b0_syringe_push_and_draw",
+  "articraft-rec-syringe-a3162327647b489e8a68178f0e766b9b/articraft/articraft-rec-syringe-a3162327647b489e8a68178f0e766b9b_syringe_draw_and_push",
+  "articraft-rec-syringe-a3662b82adf343e293c12d4181e55193/articraft/articraft-rec-syringe-a3662b82adf343e293c12d4181e55193_syringe_draw_and_inject",
+  "articraft-rec-syringe-a4982895d8454513b6fcee4744fd2c1e/articraft/articraft-rec-syringe-a4982895d8454513b6fcee4744fd2c1e_syringe_draw_and_push",
+  "articraft-rec-syringe-acaa23b61b7f4afc8294f805f602c020/articraft/articraft-rec-syringe-acaa23b61b7f4afc8294f805f602c020_syringe_draw_and_push",
+  "articraft-rec-syringe-afd64aa7714145879f33c504f4dcf804/articraft/articraft-rec-syringe-afd64aa7714145879f33c504f4dcf804_syringe_push_and_pull",
+  "articraft-rec-syringe-ba6a1b3e0db744828e06ef9df610498a/articraft/articraft-rec-syringe-ba6a1b3e0db744828e06ef9df610498a_syringe_draw_and_push",
+  "articraft-rec-syringe-bdbc46d71192433ea8e78d0e9aa2ba94/articraft/articraft-rec-syringe-bdbc46d71192433ea8e78d0e9aa2ba94_syringe_push_and_draw",
+  "articraft-rec-syringe-c39d2f7994f0475e8e56d7f0930d6e37/articraft/articraft-rec-syringe-c39d2f7994f0475e8e56d7f0930d6e37_syringe_draw_and_push",
+  "articraft-rec-syringe-c538540102fc4ecbb71bfff1f275fe83/articraft/articraft-rec-syringe-c538540102fc4ecbb71bfff1f275fe83_syringe_draw_and_push",
+  "articraft-rec-syringe-c7a81c5b89df45609faaee82f2f5ae08/articraft/articraft-rec-syringe-c7a81c5b89df45609faaee82f2f5ae08_syringe_draw_and_push",
+  "articraft-rec-syringe-c8b2c4184451472ebe3b2fe57b4b7a85/articraft/articraft-rec-syringe-c8b2c4184451472ebe3b2fe57b4b7a85_syringe_push_pull_plunger",
+  "articraft-rec-syringe-cf444fde2e794e929be9ecd9d70c0a67/articraft/articraft-rec-syringe-cf444fde2e794e929be9ecd9d70c0a67_syringe_draw_and_push",
+  "articraft-rec-syringe-d02b769caa494f14881899d51ce4dcf8/articraft/articraft-rec-syringe-d02b769caa494f14881899d51ce4dcf8_syringe_push_and_draw",
+  "articraft-rec-syringe-e8ae7c12c3754b479434ade19057e8d2/articraft/articraft-rec-syringe-e8ae7c12c3754b479434ade19057e8d2_syringe_draw_and_push",
+  "articraft-rec-syringe-f06e5937f9eb4857be892eb320ef7aa6/articraft/articraft-rec-syringe-f06e5937f9eb4857be892eb320ef7aa6_syringe_draw_and_push",
+  "articraft-rec-syringe-f4758bcd559f49dd87ddc577bf9a7c8f/articraft/articraft-rec-syringe-f4758bcd559f49dd87ddc577bf9a7c8f_syringe_draw_and_push",
+  "articraft-rec-syringe-f5fdd4c269384849a664eee0b10e19af/articraft/articraft-rec-syringe-f5fdd4c269384849a664eee0b10e19af_syringe_draw_and_push",
+  "articraft-rec-syringe-f62c97714d15477d8e25872a43017830/articraft/articraft-rec-syringe-f62c97714d15477d8e25872a43017830_syringe_draw_and_push",
+  "articraft-rec-syringe-fde14c88825e49d5b5348f680ce00c63/articraft/articraft-rec-syringe-fde14c88825e49d5b5348f680ce00c63_syringe_push_and_draw",
+  "artiverse-fpModel-296b43e62a47818108187de2baa6011f06403446/artiverse/artiverse-fpModel-296b43e62a47818108187de2baa6011f06403446_monitor_height_adjust",
+  "artiverse-fpModel-31db4fd468ce40de28ea3bf907b1569ef27c9852/artiverse/artiverse-fpModel-31db4fd468ce40de28ea3bf907b1569ef27c9852_storage_box_lid_lift",
+  "artiverse-fpModel-34050850a0dbf47492860e9c9c1f9e5004348596/artiverse/artiverse-fpModel-34050850a0dbf47492860e9c9c1f9e5004348596_storage_box_lift_lid",
+  "artiverse-fpModel-3ce73ecc0fc7bbda8f698dcf339c8112c27eb6e8/artiverse/artiverse-fpModel-3ce73ecc0fc7bbda8f698dcf339c8112c27eb6e8_storage_box_lift_lid",
+  "artiverse-fpModel-490b6bd4057fd4405479ff57ebcdb4ebcaa27d49/artiverse/artiverse-fpModel-490b6bd4057fd4405479ff57ebcdb4ebcaa27d49_toaster_lever_and_cancel",
+  "artiverse-fpModel-5b842854c8dd112a18e51922da58267e7ea60d5d/artiverse/artiverse-fpModel-5b842854c8dd112a18e51922da58267e7ea60d5d_monitor_screen_depth_adjust",
+  "artiverse-fpModel-5efaa6062b1262ea0b978b327e281ceb1600ad19/artiverse/artiverse-fpModel-5efaa6062b1262ea0b978b327e281ceb1600ad19_storage_box_lift_lid",
+  "artiverse-fpModel-6559f3e7b5325e7981d153d288fbb8e54659584a/artiverse/artiverse-fpModel-6559f3e7b5325e7981d153d288fbb8e54659584a_bottle_pull_cap",
+  "artiverse-fpModel-6f460cfd36169f73909a0ce0084d755834570e7e/artiverse/artiverse-fpModel-6f460cfd36169f73909a0ce0084d755834570e7e_trash_can_lift_lid",
+  "artiverse-fpModel-867cf3a6f88aa00b97aee772c2349bff732fbac5/artiverse/artiverse-fpModel-867cf3a6f88aa00b97aee772c2349bff732fbac5_bottle_uncork",
+  "artiverse-fpModel-9074d79340ff79a56ec2e1cdcc3aec203ace5e87/artiverse/artiverse-fpModel-9074d79340ff79a56ec2e1cdcc3aec203ace5e87_bottle_uncork",
+  "artiverse-fpModel-9627223e88719a72addefff06a2851e2486a8f68/artiverse/artiverse-fpModel-9627223e88719a72addefff06a2851e2486a8f68_storage_box_slide_lid",
+  "artiverse-fpModel-a8795bf6e6d4508dab2b1d9c8cdad19dddacb2be/artiverse/artiverse-fpModel-a8795bf6e6d4508dab2b1d9c8cdad19dddacb2be_storage_box_lift_lid",
+  "artiverse-fpModel-b641256fca2bc0560890b7012a342af39ba41916/artiverse/artiverse-fpModel-b641256fca2bc0560890b7012a342af39ba41916_storage_box_lift_lid",
+  "artiverse-fpModel-ceaa4d9ba59855573d809bbfdc885170312f3ff3/artiverse/artiverse-fpModel-ceaa4d9ba59855573d809bbfdc885170312f3ff3_storage_box_lift_lid",
+  "artiverse-fpModel-d946cb7fdeeb63eefb33fa3ee04b98d3a44bc966/artiverse/artiverse-fpModel-d946cb7fdeeb63eefb33fa3ee04b98d3a44bc966_bottle_unstopper",
+  "artiverse-fpModel-e1070895619ea2e8cd564e3cba081e30358c7a97/artiverse/artiverse-fpModel-e1070895619ea2e8cd564e3cba081e30358c7a97_storage_box_lift_lid",
+  "artiverse-fpModel-f1c99d9ad79767c09aed2f6d96e1cf87f898b9df/artiverse/artiverse-fpModel-f1c99d9ad79767c09aed2f6d96e1cf87f898b9df_bottle_uncork",
+  "artiverse-objaverse-9008ace3ae74467d90512aa6649977b0/artiverse/artiverse-objaverse-9008ace3ae74467d90512aa6649977b0_kettle_lid_and_pour",
+  "artiverse-objaverse-a9ec83449cb54f56852f6090e45c682a/artiverse/artiverse-objaverse-a9ec83449cb54f56852f6090e45c682a_lidded_bin_lift_lid",
+  "artiverse-objaverse-xl-24fd832c98b8d6525e8681786e3b2fa5a673b48c8306e429f83e38ae618557b0/artiverse/artiverse-objaverse-xl-24fd832c98b8d6525e8681786e3b2fa5a673b48c8306e429f83e38ae618557b0_toaster_pull_handle",
+  "artiverse-objaverse-xl-48a15db4021ce6af3e14b37623acde1dd0399b173a6f12886c71f1e1ec8948e5/artiverse/artiverse-objaverse-xl-48a15db4021ce6af3e14b37623acde1dd0399b173a6f12886c71f1e1ec8948e5_kettle_lift_and_lid",
+  "artiverse-objaverse-xl-9d18e6b038fff1121a5a6e0fddce0b242bfcc53303d3238c00210671e8adac15/artiverse/artiverse-objaverse-xl-9d18e6b038fff1121a5a6e0fddce0b242bfcc53303d3238c00210671e8adac15_electric_kettle_lid_and_pour",
+  "artiverse-objaverse-xl-fb4ce146bbd4df5a659d2db16962c4902301404175eae0289db60b1fd6a132c3/artiverse/artiverse-objaverse-xl-fb4ce146bbd4df5a659d2db16962c4902301404175eae0289db60b1fd6a132c3_kettle_lift_lid",
+  "artiverse-texverse-154d6ea7f37049d585a721dc3829a955-1024/artiverse/artiverse-texverse-154d6ea7f37049d585a721dc3829a955-1024_table_lamp_pull_handle",
+  "artiverse-texverse-27f2ac58f7614f2796630bdc6f18ee2f-1024/artiverse/artiverse-texverse-27f2ac58f7614f2796630bdc6f18ee2f-1024_kettle_lift_lid",
+  "artiverse-texverse-33749aa118d5434d9dec9815db4e3955-1024/artiverse/artiverse-texverse-33749aa118d5434d9dec9815db4e3955-1024_teapot_lift_lid",
+  "artiverse-texverse-351903a3b4da46e09108bb574cc1cc4f-1024/artiverse/artiverse-texverse-351903a3b4da46e09108bb574cc1cc4f-1024_kettle_lid_and_pour",
+  "artiverse-texverse-48f156530c1448f7af33d2808b6db599-1024/artiverse/artiverse-texverse-48f156530c1448f7af33d2808b6db599-1024_kettle_lift_and_lid",
+  "artiverse-texverse-7f593e85398f490baa1487b213da84b5-1024/artiverse/artiverse-texverse-7f593e85398f490baa1487b213da84b5-1024_trash_can_lift_lid",
+  "artiverse-texverse-8e53dadfbcdf4875bc6190545f9f688b-1024/artiverse/artiverse-texverse-8e53dadfbcdf4875bc6190545f9f688b-1024_kettle_lift_lid_and_kettle",
+  "artiverse-texverse-b6f40b75f82f422dbac97f9651e5e970-1024/artiverse/artiverse-texverse-b6f40b75f82f422dbac97f9651e5e970-1024_kettle_lift_lid",
+  "artiverse-texverse-ba48413b13594190b05a18723af3a47f-1024/artiverse/artiverse-texverse-ba48413b13594190b05a18723af3a47f-1024_soap_dispenser_pump",
+  "artiverse-texverse-bb1023a8c09141d29996924e425fe6c5-1024/artiverse/artiverse-texverse-bb1023a8c09141d29996924e425fe6c5-1024_kettle_lift_lid",
+  "physag3d-img-239/physag3d/physag3d-img-239_water_carrier_collapse_extend"
+ ],
+ "test": [
+  "aoc-adjustable-wrench-001/aoc/aoc-adjustable-wrench-001_adjustable_wrench_slide_jaw",
+  "aoc-adjustable-wrench-011/aoc/aoc-adjustable-wrench-011_adjustable_wrench_open_jaw",
+  "aoc-adjustable-wrench-012/aoc/aoc-adjustable-wrench-012_adjustable_wrench_open_jaw",
+  "aoc-adjustable-wrench-015/aoc/aoc-adjustable-wrench-015_adjustable_wrench_open_jaw",
+  "aoc-adjustable-wrench-036/aoc/aoc-adjustable-wrench-036_adjustable_wrench_open_jaw",
+  "aoc-adjustable-wrench-037/aoc/aoc-adjustable-wrench-037_adjustable_wrench_open_jaw",
+  "aoc-adjustable-wrench-039/aoc/aoc-adjustable-wrench-039_adjustable_wrench_open_jaw",
+  "aoc-adjustable-wrench-features-a-handle-integrated-000/aoc/aoc-adjustable-wrench-features-a-handle-integrated-000_adjustable_wrench_open_jaw",
+  "aoc-all-in-one-printer-featuring-scanning-and-000/aoc/aoc-all-in-one-printer-featuring-scanning-and-000_printer_output_tray_extension",
+  "aoc-bicycle-pump-with-handle-and-pressure-gauge-000/aoc/aoc-bicycle-pump-with-handle-and-pressure-gauge-000_bike_pump_upright_pumping",
+  "aoc-caliper-002/aoc/aoc-caliper-002_caliper_slide_jaw",
+  "aoc-caliper-003/aoc/aoc-caliper-003_caliper_slide_jaw",
+  "aoc-caliper-004/aoc/aoc-caliper-004_caliper_slide_jaw",
+  "aoc-caliper-005/aoc/aoc-caliper-005_caliper_open_close",
+  "aoc-convection-toaster-oven-with-multiple-cooking-func-000/aoc/aoc-convection-toaster-oven-with-multiple-cooking-func-000_toaster_oven_press_lever",
+  "aoc-electric-stapler-featuring-automatic-feeding-000/aoc/aoc-electric-stapler-featuring-automatic-feeding-000_stapler_magazine_slide",
+  "aoc-flaring-tool-with-cone-and-clamp-000/aoc/aoc-flaring-tool-with-cone-and-clamp-000_flaring_tool_slide_yoke",
+  "aoc-hand-operated-bilge-pump-with-piston-mechanism-000/aoc/aoc-hand-operated-bilge-pump-with-piston-mechanism-000_bilge_pump_strokes",
+  "aoc-hand-operated-chain-breaker-tool-000/aoc/aoc-hand-operated-chain-breaker-tool-000_chain_breaker_push_pin",
+  "aoc-heavy-duty-vise-with-hardened-steel-construction-a-000/aoc/aoc-heavy-duty-vise-with-hardened-steel-construction-a-000_vise_push_screw",
+  "aoc-high-precision-digital-caliper-with-hardened-stain-000/aoc/aoc-high-precision-digital-caliper-with-hardened-stain-000_caliper_open_and_close",
+  "aoc-meticulously-crafted-clamp-incorporating-000/aoc/aoc-meticulously-crafted-clamp-incorporating-000_c_clamp_screw_drive",
+  "aoc-meticulously-crafted-clamp-incorporating-advance-000/aoc/aoc-meticulously-crafted-clamp-incorporating-advance-000_clamp_tighten_screw",
+  "aoc-precision-adjustable-wrench-with-003/aoc/aoc-precision-adjustable-wrench-with-003_adjustable_wrench_open_jaw",
+  "aoc-remote-with-many-buttons-000/aoc/aoc-remote-with-many-buttons-000_remote_battery_cover_pull",
+  "aoc-suitcase-with-a-handle-007/aoc/aoc-suitcase-with-a-handle-007_suitcase_handle_slide",
+  "aoc-suitcase-with-a-handle-008/aoc/aoc-suitcase-with-a-handle-008_suitcase_handle_stow",
+  "aoc-suitcase-with-a-handle-010/aoc/aoc-suitcase-with-a-handle-010_suitcase_pull_trolley_handle",
+  "aoc-suitcase-with-a-handle-011/aoc/aoc-suitcase-with-a-handle-011_suitcase_extend_handle",
+  "aoc-suitcase-with-a-handle-015/aoc/aoc-suitcase-with-a-handle-015_suitcase_pull_handle",
+  "aoc-this-knife-has-a-handle-body-often-metal-or-plast-000/aoc/aoc-this-knife-has-a-handle-body-often-metal-or-plast-000_utility_knife_slider",
+  "aoc-this-knife-has-a-handle-body-that-houses-a-replace-000/aoc/aoc-this-knife-has-a-handle-body-that-houses-a-replace-000_utility_knife_retract_extend",
+  "aoc-this-knife-has-a-handlebody-002/aoc/aoc-this-knife-has-a-handlebody-002_utility_knife_blade_extend",
+  "aoc-this-knife-has-a-handlebody-003/aoc/aoc-this-knife-has-a-handlebody-003_utility_knife_extend_blade",
+  "aoc-this-knife-has-a-handlebody-004/aoc/aoc-this-knife-has-a-handlebody-004_utility_knife_extend_blade",
+  "aoc-this-knife-has-a-handlebody-005/aoc/aoc-this-knife-has-a-handlebody-005_utility_knife_extend_blade",
+  "aoc-this-knife-has-a-handlebody-006/aoc/aoc-this-knife-has-a-handlebody-006_utility_knife_slide_blade",
+  "aoc-this-knife-has-a-handlebody-011/aoc/aoc-this-knife-has-a-handlebody-011_utility_knife_extend_blade",
+  "aoc-voice-activated-remote-with-microphone-and-smart-000/aoc/aoc-voice-activated-remote-with-microphone-and-smart-000_remote_battery_cover",
+  "aoc-wooden-jewelry-box-with-compartmented-000/aoc/aoc-wooden-jewelry-box-with-compartmented-000_jewelry_box_tray_slide",
+  "aoc-zipper-consists-of-two-rows-of-interlocking-teet-000/aoc/aoc-zipper-consists-of-two-rows-of-interlocking-teet-000_zipper_slide_pull",
+  "articraft-rec-air-pump-with-t-handle-b5283a768bbc49c2b7d9d06b0bd28f3c/articraft/articraft-rec-air-pump-with-t-handle-b5283a768bbc49c2b7d9d06b0bd28f3c_air_pump_stroke",
+  "articraft-rec-air-pump-with-t-handle-f2551708d48d458cac24458c1f947eef/articraft/articraft-rec-air-pump-with-t-handle-f2551708d48d458cac24458c1f947eef_air_pump_pumping",
+  "articraft-rec-all-in-one-printer-with-scanner-lid-and-paper-tray-2fa487f194524ba7b35fc345b2252469/articraft/articraft-rec-all-in-one-printer-with-scanner-lid-and-paper-tray-2fa487f194524ba7b35fc345b2252469_printer_paper_cassette",
+  "articraft-rec-bicycle-dropper-seatpost-assembly-0009/articraft/articraft-rec-bicycle-dropper-seatpost-assembly-0009_dropper_seatpost_extend",
+  "articraft-rec-bicycle-dropper-seatpost-assembly-1a9b4042147047a3b5ba6208482221e8/articraft/articraft-rec-bicycle-dropper-seatpost-assembly-1a9b4042147047a3b5ba6208482221e8_dropper_seatpost_extend",
+  "articraft-rec-desktop-hole-punch-with-articulated-components-8b89afd96d7d4214b4aec10871ae973d/articraft/articraft-rec-desktop-hole-punch-with-articulated-components-8b89afd96d7d4214b4aec10871ae973d_hole_punch_empty_tray",
+  "articraft-rec-desktop-hole-punch-with-articulated-components-a398d4e0431d4614b2c3e28061e10dbf/articraft/articraft-rec-desktop-hole-punch-with-articulated-components-a398d4e0431d4614b2c3e28061e10dbf_hole_punch_tray_pull",
+  "articraft-rec-desktop-hole-punch-with-articulated-components-a7e55adb3d6941b7a506f097db4da994/articraft/articraft-rec-desktop-hole-punch-with-articulated-components-a7e55adb3d6941b7a506f097db4da994_hole_punch_chad_drawer",
+  "articraft-rec-desktop-hole-punch-with-articulated-components-b9dd9f951ab24434b00c6e51bbc90d94/articraft/articraft-rec-desktop-hole-punch-with-articulated-components-b9dd9f951ab24434b00c6e51bbc90d94_hole_punch_ruler_guide_slide",
+  "articraft-rec-easel-922394e82b674e71944b16b5daa2ba49/articraft/articraft-rec-easel-922394e82b674e71944b16b5daa2ba49_easel_raise_ledge",
+  "articraft-rec-glasses-02a199df1f3e4f4fbd61de94c87210fb/articraft/articraft-rec-glasses-02a199df1f3e4f4fbd61de94c87210fb_glasses_telescoping_temple",
+  "articraft-rec-panini-press-with-clamshell-lid-310e70dfa85942e398613a78ca0a3a9e/articraft/articraft-rec-panini-press-with-clamshell-lid-310e70dfa85942e398613a78ca0a3a9e_panini_press_grease_drawer",
+  "articraft-rec-panini-press-with-clamshell-lid-c33af7b5a5e2423da80585a6fb2a1259/articraft/articraft-rec-panini-press-with-clamshell-lid-c33af7b5a5e2423da80585a6fb2a1259_panini_press_grease_drawer",
+  "articraft-rec-panini-press-with-clamshell-lid-c99bc78263a840ea8aedfb7242fe3201/articraft/articraft-rec-panini-press-with-clamshell-lid-c99bc78263a840ea8aedfb7242fe3201_panini_press_grease_drawer",
+  "articraft-rec-panini-press-with-clamshell-lid-e17edbe02fd64b2894d8bcd217e377fb/articraft/articraft-rec-panini-press-with-clamshell-lid-e17edbe02fd64b2894d8bcd217e377fb_panini_press_drip_tray",
+  "articraft-rec-panini-press-with-clamshell-lid-f881998eeed3491b925ab575d6abcb60/articraft/articraft-rec-panini-press-with-clamshell-lid-f881998eeed3491b925ab575d6abcb60_panini_press_drip_tray",
+  "articraft-rec-panini-press-with-clamshell-lid-fb8036f098c24a0e8db309b0e7b3442c/articraft/articraft-rec-panini-press-with-clamshell-lid-fb8036f098c24a0e8db309b0e7b3442c_panini_press_grease_drawer"
+ ],
+ "test_objects": {
+  "aoc-adjustable-wrench-001/aoc/aoc-adjustable-wrench-001_adjustable_wrench_slide_jaw": {
+   "set": "test",
+   "held_out_by": "hinge_split",
+   "key": "aoc-adjustable-wrench-001",
+   "type": "adjustable_wrench",
+   "family": "wrenches",
+   "domain": "tools",
+   "source": "aoc",
+   "group": "aoc/adjustable_wrench",
+   "joint_type": "prismatic",
+   "joint": "handle_to_movableJaw",
+   "axis": "lateral",
+   "travel_cm": 3.7,
+   "windows": [
+    129
+   ],
+   "travel_window_cm": [
+    3.7
+   ],
+   "type_in_train": 0,
+   "type_hinge_clips": 12,
+   "group_hinge_clips": {
+    "new_family": 7
+   },
+   "reasons": [
+    "hinge split held-out family wrenches",
+    "generator group aoc/adjustable_wrench has hinge test objects"
+   ],
+   "nearest_train": "articraft-rec-syringe-451bd8e3c2eb47ab834874c43cdf8a98",
+   "nearest_train_chamfer_rel": 0.0199,
+   "nearest_hinge": "aoc-nutcracker-027",
+   "nearest_hinge_set": "train",
+   "nearest_hinge_chamfer_rel": 0.0225
+  },
+  "aoc-adjustable-wrench-011/aoc/aoc-adjustable-wrench-011_adjustable_wrench_open_jaw": {
+   "set": "test",
+   "held_out_by": "hinge_split",
+   "key": "aoc-adjustable-wrench-011",
+   "type": "adjustable_wrench",
+   "family": "wrenches",
+   "domain": "tools",
+   "source": "aoc",
+   "group": "aoc/adjustable_wrench",
+   "joint_type": "prismatic",
+   "joint": "jaw_slider",
+   "axis": "lateral",
+   "travel_cm": 2.5,
+   "windows": [
+    65
+   ],
+   "travel_window_cm": [
+    2.5
+   ],
+   "type_in_train": 0,
+   "type_hinge_clips": 12,
+   "group_hinge_clips": {
+    "new_family": 7
+   },
+   "reasons": [
+    "hinge split held-out family wrenches",
+    "generator group aoc/adjustable_wrench has hinge test objects"
+   ],
+   "nearest_train": "aoc-zipper-consists-of-two-000",
+   "nearest_train_chamfer_rel": 0.0282,
+   "nearest_hinge": "aoc-scissors-consist-of-two-main-004",
+   "nearest_hinge_set": "train",
+   "nearest_hinge_chamfer_rel": 0.0273
+  },
+  "aoc-adjustable-wrench-012/aoc/aoc-adjustable-wrench-012_adjustable_wrench_open_jaw": {
+   "set": "test",
+   "held_out_by": "hinge_split",
+   "key": "aoc-adjustable-wrench-012",
+   "type": "adjustable_wrench",
+   "family": "wrenches",
+   "domain": "tools",
+   "source": "aoc",
+   "group": "aoc/adjustable_wrench",
+   "joint_type": "prismatic",
+   "joint": "handle_to_movable_jaw",
+   "axis": "lateral",
+   "travel_cm": 3.0,
+   "windows": [
+    129
+   ],
+   "travel_window_cm": [
+    3.0
+   ],
+   "type_in_train": 0,
+   "type_hinge_clips": 12,
+   "group_hinge_clips": {
+    "new_family": 7
+   },
+   "reasons": [
+    "hinge split held-out family wrenches",
+    "generator group aoc/adjustable_wrench has hinge test objects"
+   ],
+   "nearest_train": "articraft-rec-syringe-451bd8e3c2eb47ab834874c43cdf8a98",
+   "nearest_train_chamfer_rel": 0.0185,
+   "nearest_hinge": "aoc-adjustable-wrench-features-a-003",
+   "nearest_hinge_set": "new_family",
+   "nearest_hinge_chamfer_rel": 0.0163
+  },
+  "aoc-adjustable-wrench-015/aoc/aoc-adjustable-wrench-015_adjustable_wrench_open_jaw": {
+   "set": "test",
+   "held_out_by": "hinge_split",
+   "key": "aoc-adjustable-wrench-015",
+   "type": "adjustable_wrench",
+   "family": "wrenches",
+   "domain": "tools",
+   "source": "aoc",
+   "group": "aoc/adjustable_wrench",
+   "joint_type": "prismatic",
+   "joint": "handle_to_movable_jaw",
+   "axis": "lateral",
+   "travel_cm": 3.0,
+   "windows": [
+    129
+   ],
+   "travel_window_cm": [
+    3.0
+   ],
+   "type_in_train": 0,
+   "type_hinge_clips": 12,
+   "group_hinge_clips": {
+    "new_family": 7
+   },
+   "reasons": [
+    "hinge split held-out family wrenches",
+    "generator group aoc/adjustable_wrench has hinge test objects"
+   ],
+   "nearest_train": "aoc-zipper-consists-of-two-003",
+   "nearest_train_chamfer_rel": 0.0166,
+   "nearest_hinge": "aoc-adjustable-wrench-028",
+   "nearest_hinge_set": "new_family",
+   "nearest_hinge_chamfer_rel": 0.0138
+  },
+  "aoc-adjustable-wrench-036/aoc/aoc-adjustable-wrench-036_adjustable_wrench_open_jaw": {
+   "set": "test",
+   "held_out_by": "hinge_split",
+   "key": "aoc-adjustable-wrench-036",
+   "type": "adjustable_wrench",
+   "family": "wrenches",
+   "domain": "tools",
+   "source": "aoc",
+   "group": "aoc/adjustable_wrench",
+   "joint_type": "prismatic",
+   "joint": "body_to_movable_jaw",
+   "axis": "vertical",
+   "travel_cm": 2.5,
+   "windows": [
+    129
+   ],
+   "travel_window_cm": [
+    2.5
+   ],
+   "type_in_train": 0,
+   "type_hinge_clips": 12,
+   "group_hinge_clips": {
+    "new_family": 7
+   },
+   "reasons": [
+    "hinge split held-out family wrenches",
+    "generator group aoc/adjustable_wrench has hinge test objects"
+   ],
+   "nearest_train": "aoc-zipper-consists-of-two-004",
+   "nearest_train_chamfer_rel": 0.0195,
+   "nearest_hinge": "aoc-adjustable-wrench-028",
+   "nearest_hinge_set": "new_family",
+   "nearest_hinge_chamfer_rel": 0.0176
+  },
+  "aoc-adjustable-wrench-037/aoc/aoc-adjustable-wrench-037_adjustable_wrench_open_jaw": {
+   "set": "test",
+   "held_out_by": "hinge_split",
+   "key": "aoc-adjustable-wrench-037",
+   "type": "adjustable_wrench",
+   "family": "wrenches",
+   "domain": "tools",
+   "source": "aoc",
+   "group": "aoc/adjustable_wrench",
+   "joint_type": "prismatic",
+   "joint": "movable_jaw_slide",
+   "axis": "lateral",
+   "travel_cm": 3.0,
+   "windows": [
+    65
+   ],
+   "travel_window_cm": [
+    3.0
+   ],
+   "type_in_train": 0,
+   "type_hinge_clips": 12,
+   "group_hinge_clips": {
+    "new_family": 7
+   },
+   "reasons": [
+    "hinge split held-out family wrenches",
+    "generator group aoc/adjustable_wrench has hinge test objects"
+   ],
+   "nearest_train": "articraft-rec-syringe-f5fdd4c269384849a664eee0b10e19af",
+   "nearest_train_chamfer_rel": 0.0195,
+   "nearest_hinge": "aoc-scissors-consist-of-two-main-021",
+   "nearest_hinge_set": "train",
+   "nearest_hinge_chamfer_rel": 0.0138
+  },
+  "aoc-adjustable-wrench-039/aoc/aoc-adjustable-wrench-039_adjustable_wrench_open_jaw": {
+   "set": "test",
+   "held_out_by": "hinge_split",
+   "key": "aoc-adjustable-wrench-039",
+   "type": "adjustable_wrench",
+   "family": "wrenches",
+   "domain": "tools",
+   "source": "aoc",
+   "group": "aoc/adjustable_wrench",
+   "joint_type": "prismatic",
+   "joint": "jaw_slide",
+   "axis": "lateral",
+   "travel_cm": 2.1,
+   "windows": [
+    65
+   ],
+   "travel_window_cm": [
+    2.1
+   ],
+   "type_in_train": 0,
+   "type_hinge_clips": 12,
+   "group_hinge_clips": {
+    "new_family": 7
+   },
+   "reasons": [
+    "hinge split held-out family wrenches",
+    "generator group aoc/adjustable_wrench has hinge test objects"
+   ],
+   "nearest_train": "aoc-zipper-consists-of-two-003",
+   "nearest_train_chamfer_rel": 0.0162,
+   "nearest_hinge": "aoc-adjustable-wrench-028",
+   "nearest_hinge_set": "new_family",
+   "nearest_hinge_chamfer_rel": 0.0138
+  },
+  "aoc-adjustable-wrench-features-a-handle-integrated-000/aoc/aoc-adjustable-wrench-features-a-handle-integrated-000_adjustable_wrench_open_jaw": {
+   "set": "test",
+   "held_out_by": "hinge_split",
+   "key": "aoc-adjustable-wrench-features-a-handle-integrated-000",
+   "type": "adjustable_wrench",
+   "family": "wrenches",
+   "domain": "tools",
+   "source": "aoc",
+   "group": "aoc/adjustable_wrench_features_a_handle_integrated",
+   "joint_type": "prismatic",
+   "joint": "body_to_movable_jaw",
+   "axis": "toward_person",
+   "travel_cm": 2.5,
+   "windows": [
+    65
+   ],
+   "travel_window_cm": [
+    2.5
+   ],
+   "type_in_train": 0,
+   "type_hinge_clips": 12,
+   "group_hinge_clips": {},
+   "reasons": [
+    "hinge split held-out family wrenches"
+   ],
+   "nearest_train": "aoc-zipper-consists-of-two-002",
+   "nearest_train_chamfer_rel": 0.0154,
+   "nearest_hinge": "aoc-adjustable-wrench-features-a-003",
+   "nearest_hinge_set": "new_family",
+   "nearest_hinge_chamfer_rel": 0.017
+  },
+  "aoc-all-in-one-printer-featuring-scanning-and-000/aoc/aoc-all-in-one-printer-featuring-scanning-and-000_printer_output_tray_extension": {
+   "set": "test",
+   "held_out_by": "held_out_group",
+   "key": "aoc-all-in-one-printer-featuring-scanning-and-000",
+   "type": "printer_scanner",
+   "family": "office_machines",
+   "domain": "office",
+   "source": "aoc",
+   "group": "aoc/all_in_one_printer_featuring_scanning_and",
+   "joint_type": "prismatic",
+   "joint": "output_tray_to_extension",
+   "axis": "toward_person",
+   "travel_cm": 10.0,
+   "windows": [
+    129
+   ],
+   "travel_window_cm": [
+    6.19
+   ],
+   "type_in_train": 7,
+   "type_hinge_clips": 13,
+   "group_hinge_clips": {
+    "train": 1
+   },
+   "reasons": [],
+   "nearest_train": "articraft-rec-desktop-pc-tower-0004",
+   "nearest_train_chamfer_rel": 0.0369,
+   "nearest_hinge": "aoc-suitcase-with-a-handle-017",
+   "nearest_hinge_set": "train",
+   "nearest_hinge_chamfer_rel": 0.0364
+  },
+  "aoc-bicycle-pump-with-handle-and-pressure-gauge-000/aoc/aoc-bicycle-pump-with-handle-and-pressure-gauge-000_bike_pump_upright_pumping": {
+   "set": "test",
+   "held_out_by": "hinge_split",
+   "key": "aoc-bicycle-pump-with-handle-and-pressure-gauge-000",
+   "type": "hand_pump",
+   "family": "mechanical_hand_tools",
+   "domain": "tools",
+   "source": "aoc",
+   "group": "aoc/bicycle_pump_with_handle_and_pressure_gauge",
+   "joint_type": "prismatic",
+   "joint": "body_to_piston",
+   "axis": "vertical",
+   "travel_cm": 4.5,
+   "windows": [
+    65
+   ],
+   "travel_window_cm": [
+    4.5
+   ],
+   "type_in_train": 0,
+   "type_hinge_clips": 0,
+   "group_hinge_clips": {},
+   "reasons": [
+    "hinge split held-out family mechanical_hand_tools"
+   ],
+   "nearest_train": "articraft-rec-desktop-stapler-with-hinged-top-arm-a7feac7ac12543788ba3fd0f8ccc034e",
+   "nearest_train_chamfer_rel": 0.031,
+   "nearest_hinge": "articraft-rec-blender-98cc02afdcd244039aac6c823d64245d",
+   "nearest_hinge_set": "train",
+   "nearest_hinge_chamfer_rel": 0.0235
+  },
+  "aoc-caliper-002/aoc/aoc-caliper-002_caliper_slide_jaw": {
+   "set": "test",
+   "held_out_by": "held_out_group",
+   "key": "aoc-caliper-002",
+   "type": "caliper",
+   "family": "measuring_tools",
+   "domain": "tools",
+   "source": "aoc",
+   "group": "aoc/caliper",
+   "joint_type": "prismatic",
+   "joint": "fixed_jaw_to_sliding_jaw",
+   "axis": "vertical",
+   "travel_cm": 8.0,
+   "windows": [
+    129
+   ],
+   "travel_window_cm": [
+    8.0
+   ],
+   "type_in_train": 5,
+   "type_hinge_clips": 1,
+   "group_hinge_clips": {
+    "train": 1
+   },
+   "reasons": [],
+   "nearest_train": "articraft-rec-retractable-utility-knife-cb12e7d3c7ca49ac821ec3cb8184cf0c",
+   "nearest_train_chamfer_rel": 0.0534,
+   "nearest_hinge": "aoc-crimping-tool-000",
+   "nearest_hinge_set": "train",
+   "nearest_hinge_chamfer_rel": 0.0435
+  },
+  "aoc-caliper-003/aoc/aoc-caliper-003_caliper_slide_jaw": {
+   "set": "test",
+   "held_out_by": "held_out_group",
+   "key": "aoc-caliper-003",
+   "type": "caliper",
+   "family": "measuring_tools",
+   "domain": "tools",
+   "source": "aoc",
+   "group": "aoc/caliper",
+   "joint_type": "prismatic",
+   "joint": "scale_to_jaw",
+   "axis": "lateral",
+   "travel_cm": 8.0,
+   "windows": [
+    129
+   ],
+   "travel_window_cm": [
+    8.0
+   ],
+   "type_in_train": 5,
+   "type_hinge_clips": 1,
+   "group_hinge_clips": {
+    "train": 1
+   },
+   "reasons": [],
+   "nearest_train": "articraft-rec-retractable-utility-knife-cb12e7d3c7ca49ac821ec3cb8184cf0c",
+   "nearest_train_chamfer_rel": 0.0289,
+   "nearest_hinge": "articraft-rec-screwin-light-bulb-with-socket-1aa89ae38da7498985f44d1fd6a26b98",
+   "nearest_hinge_set": "train",
+   "nearest_hinge_chamfer_rel": 0.0386
+  },
+  "aoc-caliper-004/aoc/aoc-caliper-004_caliper_slide_jaw": {
+   "set": "test",
+   "held_out_by": "held_out_group",
+   "key": "aoc-caliper-004",
+   "type": "caliper",
+   "family": "measuring_tools",
+   "domain": "tools",
+   "source": "aoc",
+   "group": "aoc/caliper",
+   "joint_type": "prismatic",
+   "joint": "slider",
+   "axis": "lateral",
+   "travel_cm": 7.0,
+   "windows": [
+    129
+   ],
+   "travel_window_cm": [
+    7.0
+   ],
+   "type_in_train": 5,
+   "type_hinge_clips": 1,
+   "group_hinge_clips": {
+    "train": 1
+   },
+   "reasons": [],
+   "nearest_train": "articraft-rec-syringe-451bd8e3c2eb47ab834874c43cdf8a98",
+   "nearest_train_chamfer_rel": 0.017,
+   "nearest_hinge": "aoc-adjustable-wrench-028",
+   "nearest_hinge_set": "new_family",
+   "nearest_hinge_chamfer_rel": 0.0165
+  },
+  "aoc-caliper-005/aoc/aoc-caliper-005_caliper_open_close": {
+   "set": "test",
+   "held_out_by": "held_out_group",
+   "key": "aoc-caliper-005",
+   "type": "caliper",
+   "family": "measuring_tools",
+   "domain": "tools",
+   "source": "aoc",
+   "group": "aoc/caliper",
+   "joint_type": "prismatic",
+   "joint": "slider_joint",
+   "axis": "lateral",
+   "travel_cm": 6.0,
+   "windows": [
+    129
+   ],
+   "travel_window_cm": [
+    6.0
+   ],
+   "type_in_train": 5,
+   "type_hinge_clips": 1,
+   "group_hinge_clips": {
+    "train": 1
+   },
+   "reasons": [],
+   "nearest_train": "aoc-high-precision-digital-caliper-with-hardened-003",
+   "nearest_train_chamfer_rel": 0.0237,
+   "nearest_hinge": "artiverse-texverse-eacb143364f8405395df78e229aa7f12-1024",
+   "nearest_hinge_set": "train",
+   "nearest_hinge_chamfer_rel": 0.0184
+  },
+  "aoc-convection-toaster-oven-with-multiple-cooking-func-000/aoc/aoc-convection-toaster-oven-with-multiple-cooking-func-000_toaster_oven_press_lever": {
+   "set": "test",
+   "held_out_by": "held_out_group",
+   "key": "aoc-convection-toaster-oven-with-multiple-cooking-func-000",
+   "type": "toaster",
+   "family": "countertop_cooking",
+   "domain": "kitchen",
+   "source": "aoc",
+   "group": "aoc/convection_toaster_oven_with_multiple_cooking_func",
+   "joint_type": "prismatic",
+   "joint": "body_to_lever",
+   "axis": "vertical",
+   "travel_cm": 8.0,
+   "windows": [
+    65
+   ],
+   "travel_window_cm": [
+    8.0
+   ],
+   "type_in_train": 2,
+   "type_hinge_clips": 1,
+   "group_hinge_clips": {},
+   "reasons": [],
+   "nearest_train": "artiverse-fpModel-9627223e88719a72addefff06a2851e2486a8f68",
+   "nearest_train_chamfer_rel": 0.0334,
+   "nearest_hinge": "articraft-rec-conventional-oven-with-dropdown-door-801e83d423104d16bd13ed5b11490481",
+   "nearest_hinge_set": "new_instance",
+   "nearest_hinge_chamfer_rel": 0.0269
+  },
+  "aoc-electric-stapler-featuring-automatic-feeding-000/aoc/aoc-electric-stapler-featuring-automatic-feeding-000_stapler_magazine_slide": {
+   "set": "test",
+   "held_out_by": "held_out_group",
+   "key": "aoc-electric-stapler-featuring-automatic-feeding-000",
+   "type": "stapler",
+   "family": "desk_tools",
+   "domain": "office",
+   "source": "aoc",
+   "group": "aoc/electric_stapler_featuring_automatic_feeding",
+   "joint_type": "prismatic",
+   "joint": "body_to_staple_magazine",
+   "axis": "lateral",
+   "travel_cm": 18.0,
+   "windows": [
+    129
+   ],
+   "travel_window_cm": [
+    17.56
+   ],
+   "type_in_train": 3,
+   "type_hinge_clips": 45,
+   "group_hinge_clips": {},
+   "reasons": [],
+   "nearest_train": "artiverse-fpModel-5b842854c8dd112a18e51922da58267e7ea60d5d",
+   "nearest_train_chamfer_rel": 0.0469,
+   "nearest_hinge": "aoc-beautiful-laptop-computer-036",
+   "nearest_hinge_set": "train",
+   "nearest_hinge_chamfer_rel": 0.0381
+  },
+  "aoc-flaring-tool-with-cone-and-clamp-000/aoc/aoc-flaring-tool-with-cone-and-clamp-000_flaring_tool_slide_yoke": {
+   "set": "test",
+   "held_out_by": "hinge_split",
+   "key": "aoc-flaring-tool-with-cone-and-clamp-000",
+   "type": "specialty_tool",
+   "family": "mechanical_hand_tools",
+   "domain": "tools",
+   "source": "aoc",
+   "group": "aoc/flaring_tool_with_cone_and_clamp",
+   "joint_type": "prismatic",
+   "joint": "clamp_to_yoke",
+   "axis": "lateral",
+   "travel_cm": 9.0,
+   "windows": [
+    193
+   ],
+   "travel_window_cm": [
+    4.5
+   ],
+   "type_in_train": 0,
+   "type_hinge_clips": 2,
+   "group_hinge_clips": {},
+   "reasons": [
+    "hinge split held-out family mechanical_hand_tools"
+   ],
+   "nearest_train": "articraft-rec-desktop-pencil-sharpener-with-hand-crank-and-drawer-9071c729b94b4bcd9a69eb52e0b8c5e9",
+   "nearest_train_chamfer_rel": 0.0614,
+   "nearest_hinge": "articraft-rec-remote-9bc15a09cff0465c8fcd5ce147c93e92",
+   "nearest_hinge_set": "train",
+   "nearest_hinge_chamfer_rel": 0.0372
+  },
+  "aoc-hand-operated-bilge-pump-with-piston-mechanism-000/aoc/aoc-hand-operated-bilge-pump-with-piston-mechanism-000_bilge_pump_strokes": {
+   "set": "test",
+   "held_out_by": "hinge_split",
+   "key": "aoc-hand-operated-bilge-pump-with-piston-mechanism-000",
+   "type": "hand_pump",
+   "family": "mechanical_hand_tools",
+   "domain": "tools",
+   "source": "aoc",
+   "group": "aoc/hand_operated_bilge_pump_with_piston_mechanism",
+   "joint_type": "prismatic",
+   "joint": "cylinder_to_piston",
+   "axis": "vertical",
+   "travel_cm": 16.0,
+   "windows": [
+    65
+   ],
+   "travel_window_cm": [
+    16.0
+   ],
+   "type_in_train": 0,
+   "type_hinge_clips": 0,
+   "group_hinge_clips": {},
+   "reasons": [
+    "hinge split held-out family mechanical_hand_tools"
+   ],
+   "nearest_train": "articraft-rec-flatbed-scanner-with-hinged-lid-473f045f6c104b15a24f12c1db294380",
+   "nearest_train_chamfer_rel": 0.0356,
+   "nearest_hinge": "articraft-rec-blender-98cc02afdcd244039aac6c823d64245d",
+   "nearest_hinge_set": "train",
+   "nearest_hinge_chamfer_rel": 0.0177
+  },
+  "aoc-hand-operated-chain-breaker-tool-000/aoc/aoc-hand-operated-chain-breaker-tool-000_chain_breaker_push_pin": {
+   "set": "test",
+   "held_out_by": "hinge_split",
+   "key": "aoc-hand-operated-chain-breaker-tool-000",
+   "type": "specialty_tool",
+   "family": "mechanical_hand_tools",
+   "domain": "tools",
+   "source": "aoc",
+   "group": "aoc/hand_operated_chain_breaker_tool",
+   "joint_type": "prismatic",
+   "joint": "body_to_screw",
+   "axis": "lateral",
+   "travel_cm": 3.29,
+   "windows": [
+    129
+   ],
+   "travel_window_cm": [
+    3.29
+   ],
+   "type_in_train": 0,
+   "type_hinge_clips": 2,
+   "group_hinge_clips": {},
+   "reasons": [
+    "hinge split held-out family mechanical_hand_tools"
+   ],
+   "nearest_train": "articraft-rec-syringe-e8ae7c12c3754b479434ade19057e8d2",
+   "nearest_train_chamfer_rel": 0.0377,
+   "nearest_hinge": "aoc-adjustable-wrench-features-a-013",
+   "nearest_hinge_set": "new_family",
+   "nearest_hinge_chamfer_rel": 0.035
+  },
+  "aoc-heavy-duty-vise-with-hardened-steel-construction-a-000/aoc/aoc-heavy-duty-vise-with-hardened-steel-construction-a-000_vise_push_screw": {
+   "set": "test",
+   "held_out_by": "held_out_group",
+   "key": "aoc-heavy-duty-vise-with-hardened-steel-construction-a-000",
+   "type": "vise",
+   "family": "workshop_machines",
+   "domain": "tools",
+   "source": "aoc",
+   "group": "aoc/heavy_duty_vise_with_hardened_steel_construction_a",
+   "joint_type": "prismatic",
+   "joint": "frame_to_screw",
+   "axis": "toward_person",
+   "travel_cm": 6.5,
+   "windows": [
+    65
+   ],
+   "travel_window_cm": [
+    6.05
+   ],
+   "type_in_train": 4,
+   "type_hinge_clips": 2,
+   "group_hinge_clips": {},
+   "reasons": [],
+   "nearest_train": "articraft-rec-desktop-pencil-sharpener-with-hand-crank-and-drawer-d8271e6801304cb596736c13a8127e65",
+   "nearest_train_chamfer_rel": 0.0436,
+   "nearest_hinge": "aoc-beautiful-laptop-computer-036",
+   "nearest_hinge_set": "train",
+   "nearest_hinge_chamfer_rel": 0.0409
+  },
+  "aoc-high-precision-digital-caliper-with-hardened-stain-000/aoc/aoc-high-precision-digital-caliper-with-hardened-stain-000_caliper_open_and_close": {
+   "set": "test",
+   "held_out_by": "held_out_group",
+   "key": "aoc-high-precision-digital-caliper-with-hardened-stain-000",
+   "type": "caliper",
+   "family": "measuring_tools",
+   "domain": "tools",
+   "source": "aoc",
+   "group": "aoc/high_precision_digital_caliper_with_hardened_stain",
+   "joint_type": "prismatic",
+   "joint": "beam_to_jaw",
+   "axis": "lateral",
+   "travel_cm": 6.0,
+   "windows": [
+    129
+   ],
+   "travel_window_cm": [
+    6.0
+   ],
+   "type_in_train": 5,
+   "type_hinge_clips": 1,
+   "group_hinge_clips": {},
+   "reasons": [],
+   "nearest_train": "aoc-high-precision-digital-caliper-with-hardened-001",
+   "nearest_train_chamfer_rel": 0.0145,
+   "nearest_hinge": "artiverse-objaverse-05a12bc9a23c4c7bb5a84601b61221ce",
+   "nearest_hinge_set": "train",
+   "nearest_hinge_chamfer_rel": 0.0177
+  },
+  "aoc-meticulously-crafted-clamp-incorporating-000/aoc/aoc-meticulously-crafted-clamp-incorporating-000_c_clamp_screw_drive": {
+   "set": "test",
+   "held_out_by": "held_out_group",
+   "key": "aoc-meticulously-crafted-clamp-incorporating-000",
+   "type": "clamp",
+   "family": "gripping_tools",
+   "domain": "tools",
+   "source": "aoc",
+   "group": "aoc/meticulously_crafted_clamp_incorporating",
+   "joint_type": "prismatic",
+   "joint": "frame_to_screw",
+   "axis": "toward_person",
+   "travel_cm": 3.5,
+   "windows": [
+    129
+   ],
+   "travel_window_cm": [
+    3.5
+   ],
+   "type_in_train": 2,
+   "type_hinge_clips": 1,
+   "group_hinge_clips": {},
+   "reasons": [],
+   "nearest_train": "articraft-rec-syringe-0004",
+   "nearest_train_chamfer_rel": 0.0296,
+   "nearest_hinge": "physag3d-img-051",
+   "nearest_hinge_set": "new_instance",
+   "nearest_hinge_chamfer_rel": 0.0264
+  },
+  "aoc-meticulously-crafted-clamp-incorporating-advance-000/aoc/aoc-meticulously-crafted-clamp-incorporating-advance-000_clamp_tighten_screw": {
+   "set": "test",
+   "held_out_by": "held_out_group",
+   "key": "aoc-meticulously-crafted-clamp-incorporating-advance-000",
+   "type": "clamp",
+   "family": "gripping_tools",
+   "domain": "tools",
+   "source": "aoc",
+   "group": "aoc/meticulously_crafted_clamp_incorporating_advance",
+   "joint_type": "prismatic",
+   "joint": "frame_to_screw",
+   "axis": "toward_person",
+   "travel_cm": 4.0,
+   "windows": [
+    65
+   ],
+   "travel_window_cm": [
+    2.9
+   ],
+   "type_in_train": 2,
+   "type_hinge_clips": 1,
+   "group_hinge_clips": {},
+   "reasons": [],
+   "nearest_train": "articraft-rec-syringe-ba6a1b3e0db744828e06ef9df610498a",
+   "nearest_train_chamfer_rel": 0.0336,
+   "nearest_hinge": "aoc-pilers-008",
+   "nearest_hinge_set": "train",
+   "nearest_hinge_chamfer_rel": 0.0313
+  },
+  "aoc-precision-adjustable-wrench-with-003/aoc/aoc-precision-adjustable-wrench-with-003_adjustable_wrench_open_jaw": {
+   "set": "test",
+   "held_out_by": "hinge_split",
+   "key": "aoc-precision-adjustable-wrench-with-003",
+   "type": "adjustable_wrench",
+   "family": "wrenches",
+   "domain": "tools",
+   "source": "aoc",
+   "group": "aoc/precision_adjustable_wrench_with",
+   "joint_type": "prismatic",
+   "joint": "jaw_to_movable_jaw",
+   "axis": "toward_person",
+   "travel_cm": 2.4,
+   "windows": [
+    65
+   ],
+   "travel_window_cm": [
+    2.4
+   ],
+   "type_in_train": 0,
+   "type_hinge_clips": 12,
+   "group_hinge_clips": {},
+   "reasons": [
+    "hinge split held-out family wrenches"
+   ],
+   "nearest_train": "articraft-rec-retractable-utility-knife-cb12e7d3c7ca49ac821ec3cb8184cf0c",
+   "nearest_train_chamfer_rel": 0.0323,
+   "nearest_hinge": "artiverse-objaverse-05a12bc9a23c4c7bb5a84601b61221ce",
+   "nearest_hinge_set": "train",
+   "nearest_hinge_chamfer_rel": 0.0284
+  },
+  "aoc-remote-with-many-buttons-000/aoc/aoc-remote-with-many-buttons-000_remote_battery_cover_pull": {
+   "set": "test",
+   "held_out_by": "held_out_group",
+   "key": "aoc-remote-with-many-buttons-000",
+   "type": "remote_control",
+   "family": "remotes_phones",
+   "domain": "electronics",
+   "source": "aoc",
+   "group": "aoc/remote_with_many_buttons",
+   "joint_type": "prismatic",
+   "joint": "body_to_battery_cover",
+   "axis": "vertical",
+   "travel_cm": 4.5,
+   "windows": [
+    129
+   ],
+   "travel_window_cm": [
+    4.5
+   ],
+   "type_in_train": 4,
+   "type_hinge_clips": 15,
+   "group_hinge_clips": {},
+   "reasons": [],
+   "nearest_train": "articraft-rec-remote-2e0658a4b88e465792338ef478c08992",
+   "nearest_train_chamfer_rel": 0.0218,
+   "nearest_hinge": "aoc-voice-activated-remote-with-microphone-001",
+   "nearest_hinge_set": "new_instance",
+   "nearest_hinge_chamfer_rel": 0.0286
+  },
+  "aoc-suitcase-with-a-handle-007/aoc/aoc-suitcase-with-a-handle-007_suitcase_handle_slide": {
+   "set": "test",
+   "held_out_by": "held_out_type",
+   "key": "aoc-suitcase-with-a-handle-007",
+   "type": "suitcase",
+   "family": "cases_luggage",
+   "domain": "containers",
+   "source": "aoc",
+   "group": "aoc/suitcase_with_a_handle",
+   "joint_type": "prismatic",
+   "joint": "case_to_handle_slide",
+   "axis": "toward_person",
+   "travel_cm": 10.6,
+   "windows": [
+    129
+   ],
+   "travel_window_cm": [
+    10.6
+   ],
+   "type_in_train": 0,
+   "type_hinge_clips": 14,
+   "group_hinge_clips": {
+    "train": 12
+   },
+   "reasons": [],
+   "nearest_train": "articraft-rec-flatbed-scanner-with-hinged-lid-0004",
+   "nearest_train_chamfer_rel": 0.0363,
+   "nearest_hinge": "articraft-rec-tackle-box-with-simple-hinged-lid-6f97dc534df34989824fa36d5fc3329e",
+   "nearest_hinge_set": "train",
+   "nearest_hinge_chamfer_rel": 0.0332
+  },
+  "aoc-suitcase-with-a-handle-008/aoc/aoc-suitcase-with-a-handle-008_suitcase_handle_stow": {
+   "set": "test",
+   "held_out_by": "held_out_type",
+   "key": "aoc-suitcase-with-a-handle-008",
+   "type": "suitcase",
+   "family": "cases_luggage",
+   "domain": "containers",
+   "source": "aoc",
+   "group": "aoc/suitcase_with_a_handle",
+   "joint_type": "prismatic",
+   "joint": "suitcase_handle_slide",
+   "axis": "lateral",
+   "travel_cm": 20.0,
+   "windows": [
+    65
+   ],
+   "travel_window_cm": [
+    13.65
+   ],
+   "type_in_train": 0,
+   "type_hinge_clips": 14,
+   "group_hinge_clips": {
+    "train": 12
+   },
+   "reasons": [],
+   "nearest_train": "articraft-rec-stand-mixer-0d29e9f37ed64d5ebb263ef275985e75",
+   "nearest_train_chamfer_rel": 0.047,
+   "nearest_hinge": "aoc-suitcase-with-a-handle-000",
+   "nearest_hinge_set": "train",
+   "nearest_hinge_chamfer_rel": 0.0377
+  },
+  "aoc-suitcase-with-a-handle-010/aoc/aoc-suitcase-with-a-handle-010_suitcase_pull_trolley_handle": {
+   "set": "test",
+   "held_out_by": "held_out_type",
+   "key": "aoc-suitcase-with-a-handle-010",
+   "type": "suitcase",
+   "family": "cases_luggage",
+   "domain": "containers",
+   "source": "aoc",
+   "group": "aoc/suitcase_with_a_handle",
+   "joint_type": "prismatic",
+   "joint": "suitcase_body_to_suitcase_handle",
+   "axis": "toward_person",
+   "travel_cm": 14.0,
+   "windows": [
+    129
+   ],
+   "travel_window_cm": [
+    8.25
+   ],
+   "type_in_train": 0,
+   "type_hinge_clips": 14,
+   "group_hinge_clips": {
+    "train": 12
+   },
+   "reasons": [],
+   "nearest_train": "articraft-rec-desktop-pc-tower-5b6a202510db4e9ea8fb6fe8e2536bb9",
+   "nearest_train_chamfer_rel": 0.0374,
+   "nearest_hinge": "articraft-rec-desktop-pc-tower-fff752ab72a1451297bda65397ca6478",
+   "nearest_hinge_set": "train",
+   "nearest_hinge_chamfer_rel": 0.0347
+  },
+  "aoc-suitcase-with-a-handle-011/aoc/aoc-suitcase-with-a-handle-011_suitcase_extend_handle": {
+   "set": "test",
+   "held_out_by": "held_out_type",
+   "key": "aoc-suitcase-with-a-handle-011",
+   "type": "suitcase",
+   "family": "cases_luggage",
+   "domain": "containers",
+   "source": "aoc",
+   "group": "aoc/suitcase_with_a_handle",
+   "joint_type": "prismatic",
+   "joint": "body_to_handle",
+   "axis": "vertical",
+   "travel_cm": 16.0,
+   "windows": [
+    129
+   ],
+   "travel_window_cm": [
+    14.34
+   ],
+   "type_in_train": 0,
+   "type_hinge_clips": 14,
+   "group_hinge_clips": {
+    "train": 12
+   },
+   "reasons": [],
+   "nearest_train": "articraft-rec-bench-vise-with-prismatic-jaw-0006",
+   "nearest_train_chamfer_rel": 0.0351,
+   "nearest_hinge": "aoc-laptop-198",
+   "nearest_hinge_set": "train",
+   "nearest_hinge_chamfer_rel": 0.0322
+  },
+  "aoc-suitcase-with-a-handle-015/aoc/aoc-suitcase-with-a-handle-015_suitcase_pull_handle": {
+   "set": "test",
+   "held_out_by": "held_out_type",
+   "key": "aoc-suitcase-with-a-handle-015",
+   "type": "suitcase",
+   "family": "cases_luggage",
+   "domain": "containers",
+   "source": "aoc",
+   "group": "aoc/suitcase_with_a_handle",
+   "joint_type": "prismatic",
+   "joint": "handle_retraction_joint",
+   "axis": "lateral",
+   "travel_cm": 15.0,
+   "windows": [
+    129
+   ],
+   "travel_window_cm": [
+    13.59
+   ],
+   "type_in_train": 0,
+   "type_hinge_clips": 14,
+   "group_hinge_clips": {
+    "train": 12
+   },
+   "reasons": [],
+   "nearest_train": "articraft-rec-flatbed-scanner-with-hinged-lid-473f045f6c104b15a24f12c1db294380",
+   "nearest_train_chamfer_rel": 0.0255,
+   "nearest_hinge": "articraft-rec-blender-98cc02afdcd244039aac6c823d64245d",
+   "nearest_hinge_set": "train",
+   "nearest_hinge_chamfer_rel": 0.0249
+  },
+  "aoc-this-knife-has-a-handle-body-often-metal-or-plast-000/aoc/aoc-this-knife-has-a-handle-body-often-metal-or-plast-000_utility_knife_slider": {
+   "set": "test",
+   "held_out_by": "held_out_group",
+   "key": "aoc-this-knife-has-a-handle-body-often-metal-or-plast-000",
+   "type": "utility_knife",
+   "family": "cutting_tools",
+   "domain": "tools",
+   "source": "aoc",
+   "group": "aoc/this_knife_has_a_handle_body_often_metal_or_plast",
+   "joint_type": "prismatic",
+   "joint": "body_to_carrier",
+   "axis": "lateral",
+   "travel_cm": 3.5,
+   "windows": [
+    65
+   ],
+   "travel_window_cm": [
+    3.5
+   ],
+   "type_in_train": 12,
+   "type_hinge_clips": 2,
+   "group_hinge_clips": {},
+   "reasons": [],
+   "nearest_train": "articraft-rec-syringe-fde14c88825e49d5b5348f680ce00c63",
+   "nearest_train_chamfer_rel": 0.0197,
+   "nearest_hinge": "articraft-rec-retractable-utility-knife-597c1182836640f28391568d5962755e",
+   "nearest_hinge_set": "train",
+   "nearest_hinge_chamfer_rel": 0.0195
+  },
+  "aoc-this-knife-has-a-handle-body-that-houses-a-replace-000/aoc/aoc-this-knife-has-a-handle-body-that-houses-a-replace-000_utility_knife_retract_extend": {
+   "set": "test",
+   "held_out_by": "held_out_group",
+   "key": "aoc-this-knife-has-a-handle-body-that-houses-a-replace-000",
+   "type": "utility_knife",
+   "family": "cutting_tools",
+   "domain": "tools",
+   "source": "aoc",
+   "group": "aoc/this_knife_has_a_handle_body_that_houses_a_replace",
+   "joint_type": "prismatic",
+   "joint": "body_to_carrier",
+   "axis": "toward_person",
+   "travel_cm": 3.5,
+   "windows": [
+    129
+   ],
+   "travel_window_cm": [
+    3.5
+   ],
+   "type_in_train": 12,
+   "type_hinge_clips": 2,
+   "group_hinge_clips": {},
+   "reasons": [],
+   "nearest_train": "articraft-rec-syringe-cf444fde2e794e929be9ecd9d70c0a67",
+   "nearest_train_chamfer_rel": 0.0202,
+   "nearest_hinge": "aoc-pilers-022",
+   "nearest_hinge_set": "train",
+   "nearest_hinge_chamfer_rel": 0.0222
+  },
+  "aoc-this-knife-has-a-handlebody-002/aoc/aoc-this-knife-has-a-handlebody-002_utility_knife_blade_extend": {
+   "set": "test",
+   "held_out_by": "held_out_group",
+   "key": "aoc-this-knife-has-a-handlebody-002",
+   "type": "utility_knife",
+   "family": "cutting_tools",
+   "domain": "tools",
+   "source": "aoc",
+   "group": "aoc/this_knife_has_a_handlebody",
+   "joint_type": "prismatic",
+   "joint": "blade_slider_joint",
+   "axis": "lateral",
+   "travel_cm": 3.0,
+   "windows": [
+    129
+   ],
+   "travel_window_cm": [
+    3.0
+   ],
+   "type_in_train": 12,
+   "type_hinge_clips": 2,
+   "group_hinge_clips": {},
+   "reasons": [],
+   "nearest_train": "articraft-rec-syringe-acaa23b61b7f4afc8294f805f602c020",
+   "nearest_train_chamfer_rel": 0.0211,
+   "nearest_hinge": "aoc-pocket-knife-009",
+   "nearest_hinge_set": "train",
+   "nearest_hinge_chamfer_rel": 0.0237
+  },
+  "aoc-this-knife-has-a-handlebody-003/aoc/aoc-this-knife-has-a-handlebody-003_utility_knife_extend_blade": {
+   "set": "test",
+   "held_out_by": "held_out_group",
+   "key": "aoc-this-knife-has-a-handlebody-003",
+   "type": "utility_knife",
+   "family": "cutting_tools",
+   "domain": "tools",
+   "source": "aoc",
+   "group": "aoc/this_knife_has_a_handlebody",
+   "joint_type": "prismatic",
+   "joint": "handle_left_to_blade_carrier",
+   "axis": "lateral",
+   "travel_cm": 6.0,
+   "windows": [
+    129
+   ],
+   "travel_window_cm": [
+    6.0
+   ],
+   "type_in_train": 12,
+   "type_hinge_clips": 2,
+   "group_hinge_clips": {},
+   "reasons": [],
+   "nearest_train": "articraft-rec-syringe-acaa23b61b7f4afc8294f805f602c020",
+   "nearest_train_chamfer_rel": 0.0224,
+   "nearest_hinge": "aoc-pocket-knife-014",
+   "nearest_hinge_set": "train",
+   "nearest_hinge_chamfer_rel": 0.0186
+  },
+  "aoc-this-knife-has-a-handlebody-004/aoc/aoc-this-knife-has-a-handlebody-004_utility_knife_extend_blade": {
+   "set": "test",
+   "held_out_by": "held_out_group",
+   "key": "aoc-this-knife-has-a-handlebody-004",
+   "type": "utility_knife",
+   "family": "cutting_tools",
+   "domain": "tools",
+   "source": "aoc",
+   "group": "aoc/this_knife_has_a_handlebody",
+   "joint_type": "prismatic",
+   "joint": "handle_to_bladeCarrier",
+   "axis": "lateral",
+   "travel_cm": 3.5,
+   "windows": [
+    129
+   ],
+   "travel_window_cm": [
+    3.5
+   ],
+   "type_in_train": 12,
+   "type_hinge_clips": 2,
+   "group_hinge_clips": {},
+   "reasons": [],
+   "nearest_train": "articraft-rec-syringe-32d7e26d12be4d8497b78b6f8724e8a4",
+   "nearest_train_chamfer_rel": 0.027,
+   "nearest_hinge": "aoc-pocket-knife-comprises-a-018",
+   "nearest_hinge_set": "train",
+   "nearest_hinge_chamfer_rel": 0.0339
+  },
+  "aoc-this-knife-has-a-handlebody-005/aoc/aoc-this-knife-has-a-handlebody-005_utility_knife_extend_blade": {
+   "set": "test",
+   "held_out_by": "held_out_group",
+   "key": "aoc-this-knife-has-a-handlebody-005",
+   "type": "utility_knife",
+   "family": "cutting_tools",
+   "domain": "tools",
+   "source": "aoc",
+   "group": "aoc/this_knife_has_a_handlebody",
+   "joint_type": "prismatic",
+   "joint": "blade_slider",
+   "axis": "lateral",
+   "travel_cm": 5.0,
+   "windows": [
+    129
+   ],
+   "travel_window_cm": [
+    5.0
+   ],
+   "type_in_train": 12,
+   "type_hinge_clips": 2,
+   "group_hinge_clips": {},
+   "reasons": [],
+   "nearest_train": "articraft-rec-retractable-utility-knife-904d1340a9c44113972ae4639da8e44b",
+   "nearest_train_chamfer_rel": 0.0233,
+   "nearest_hinge": "articraft-rec-remote-8298814bca6b4ecd8c3f7b7704edaa7a",
+   "nearest_hinge_set": "train",
+   "nearest_hinge_chamfer_rel": 0.0221
+  },
+  "aoc-this-knife-has-a-handlebody-006/aoc/aoc-this-knife-has-a-handlebody-006_utility_knife_slide_blade": {
+   "set": "test",
+   "held_out_by": "held_out_group",
+   "key": "aoc-this-knife-has-a-handlebody-006",
+   "type": "utility_knife",
+   "family": "cutting_tools",
+   "domain": "tools",
+   "source": "aoc",
+   "group": "aoc/this_knife_has_a_handlebody",
+   "joint_type": "prismatic",
+   "joint": "handle_to_blade_assembly",
+   "axis": "lateral",
+   "travel_cm": 4.2,
+   "windows": [
+    65
+   ],
+   "travel_window_cm": [
+    4.2
+   ],
+   "type_in_train": 12,
+   "type_hinge_clips": 2,
+   "group_hinge_clips": {},
+   "reasons": [],
+   "nearest_train": "articraft-rec-retractable-utility-knife-0003",
+   "nearest_train_chamfer_rel": 0.0196,
+   "nearest_hinge": "aoc-nutcracker-018",
+   "nearest_hinge_set": "train",
+   "nearest_hinge_chamfer_rel": 0.0219
+  },
+  "aoc-this-knife-has-a-handlebody-011/aoc/aoc-this-knife-has-a-handlebody-011_utility_knife_extend_blade": {
+   "set": "test",
+   "held_out_by": "held_out_group",
+   "key": "aoc-this-knife-has-a-handlebody-011",
+   "type": "utility_knife",
+   "family": "cutting_tools",
+   "domain": "tools",
+   "source": "aoc",
+   "group": "aoc/this_knife_has_a_handlebody",
+   "joint_type": "prismatic",
+   "joint": "handle_to_bladeCarrier",
+   "axis": "lateral",
+   "travel_cm": 3.5,
+   "windows": [
+    65
+   ],
+   "travel_window_cm": [
+    3.5
+   ],
+   "type_in_train": 12,
+   "type_hinge_clips": 2,
+   "group_hinge_clips": {},
+   "reasons": [],
+   "nearest_train": "articraft-rec-syringe-24343d0c77a843309d10942c2520d84c",
+   "nearest_train_chamfer_rel": 0.0197,
+   "nearest_hinge": "aoc-pocket-knife-014",
+   "nearest_hinge_set": "train",
+   "nearest_hinge_chamfer_rel": 0.017
+  },
+  "aoc-voice-activated-remote-with-microphone-and-smart-000/aoc/aoc-voice-activated-remote-with-microphone-and-smart-000_remote_battery_cover": {
+   "set": "test",
+   "held_out_by": "held_out_group",
+   "key": "aoc-voice-activated-remote-with-microphone-and-smart-000",
+   "type": "remote_control",
+   "family": "remotes_phones",
+   "domain": "electronics",
+   "source": "aoc",
+   "group": "aoc/voice_activated_remote_with_microphone_and_smart",
+   "joint_type": "prismatic",
+   "joint": "body_to_battery_cover",
+   "axis": "vertical",
+   "travel_cm": 3.5,
+   "windows": [
+    65
+   ],
+   "travel_window_cm": [
+    3.5
+   ],
+   "type_in_train": 4,
+   "type_hinge_clips": 15,
+   "group_hinge_clips": {},
+   "reasons": [],
+   "nearest_train": "articraft-rec-retractable-utility-knife-7dce33d5a5954fc0afe4a4633546ca6a",
+   "nearest_train_chamfer_rel": 0.0298,
+   "nearest_hinge": "aoc-stapler-018",
+   "nearest_hinge_set": "train",
+   "nearest_hinge_chamfer_rel": 0.0297
+  },
+  "aoc-wooden-jewelry-box-with-compartmented-000/aoc/aoc-wooden-jewelry-box-with-compartmented-000_jewelry_box_tray_slide": {
+   "set": "test",
+   "held_out_by": "hinge_split",
+   "key": "aoc-wooden-jewelry-box-with-compartmented-000",
+   "type": "jewelry_box",
+   "family": "boxes",
+   "domain": "containers",
+   "source": "aoc",
+   "group": "aoc/wooden_jewelry_box_with_compartmented",
+   "joint_type": "prismatic",
+   "joint": "drawer_slide",
+   "axis": "vertical",
+   "travel_cm": 8.0,
+   "windows": [
+    65
+   ],
+   "travel_window_cm": [
+    7.77
+   ],
+   "type_in_train": 0,
+   "type_hinge_clips": 4,
+   "group_hinge_clips": {
+    "new_instance": 1
+   },
+   "reasons": [
+    "generator group aoc/wooden_jewelry_box_with_compartmented has hinge test objects"
+   ],
+   "nearest_train": "articraft-rec-centrifugal-juicer-with-articulated-components-6f2780ee79b4419caa0f68ba128c23c3",
+   "nearest_train_chamfer_rel": 0.0409,
+   "nearest_hinge": "aoc-wooden-jewelry-box-with-compartmented-interior-000",
+   "nearest_hinge_set": "train",
+   "nearest_hinge_chamfer_rel": 0.0388
+  },
+  "aoc-zipper-consists-of-two-rows-of-interlocking-teet-000/aoc/aoc-zipper-consists-of-two-rows-of-interlocking-teet-000_zipper_slide_pull": {
+   "set": "test",
+   "held_out_by": "held_out_group",
+   "key": "aoc-zipper-consists-of-two-rows-of-interlocking-teet-000",
+   "type": "zipper",
+   "family": "accessories",
+   "domain": "personal",
+   "source": "aoc",
+   "group": "aoc/zipper_consists_of_two_rows_of_interlocking_teet",
+   "joint_type": "prismatic",
+   "joint": "left_to_slider",
+   "axis": "toward_person",
+   "travel_cm": 10.0,
+   "windows": [
+    129
+   ],
+   "travel_window_cm": [
+    7.9
+   ],
+   "type_in_train": 10,
+   "type_hinge_clips": 0,
+   "group_hinge_clips": {},
+   "reasons": [],
+   "nearest_train": "aoc-zipper-consists-of-two-009",
+   "nearest_train_chamfer_rel": 0.021,
+   "nearest_hinge": "articraft-rec-syringe-ded42fe9f923488a9d557b8b9c0bb8f9",
+   "nearest_hinge_set": "train",
+   "nearest_hinge_chamfer_rel": 0.0279
+  },
+  "articraft-rec-air-pump-with-t-handle-b5283a768bbc49c2b7d9d06b0bd28f3c/articraft/articraft-rec-air-pump-with-t-handle-b5283a768bbc49c2b7d9d06b0bd28f3c_air_pump_stroke": {
+   "set": "test",
+   "held_out_by": "hinge_split",
+   "key": "articraft-rec-air-pump-with-t-handle-b5283a768bbc49c2b7d9d06b0bd28f3c",
+   "type": "hand_pump",
+   "family": "mechanical_hand_tools",
+   "domain": "tools",
+   "source": "articraft",
+   "group": "articraft/air_pump_with_t_handle",
+   "joint_type": "prismatic",
+   "joint": "shaft_slide",
+   "axis": "vertical",
+   "travel_cm": 9.0,
+   "windows": [
+    65
+   ],
+   "travel_window_cm": [
+    9.0
+   ],
+   "type_in_train": 0,
+   "type_hinge_clips": 0,
+   "group_hinge_clips": {},
+   "reasons": [
+    "hinge split held-out family mechanical_hand_tools"
+   ],
+   "nearest_train": "articraft-rec-desktop-stapler-with-hinged-top-arm-a7feac7ac12543788ba3fd0f8ccc034e",
+   "nearest_train_chamfer_rel": 0.0284,
+   "nearest_hinge": "articraft-rec-blender-98cc02afdcd244039aac6c823d64245d",
+   "nearest_hinge_set": "train",
+   "nearest_hinge_chamfer_rel": 0.0344
+  },
+  "articraft-rec-air-pump-with-t-handle-f2551708d48d458cac24458c1f947eef/articraft/articraft-rec-air-pump-with-t-handle-f2551708d48d458cac24458c1f947eef_air_pump_pumping": {
+   "set": "test",
+   "held_out_by": "hinge_split",
+   "key": "articraft-rec-air-pump-with-t-handle-f2551708d48d458cac24458c1f947eef",
+   "type": "hand_pump",
+   "family": "mechanical_hand_tools",
+   "domain": "tools",
+   "source": "articraft",
+   "group": "articraft/air_pump_with_t_handle",
+   "joint_type": "prismatic",
+   "joint": "barrel_to_handle",
+   "axis": "vertical",
+   "travel_cm": 9.0,
+   "windows": [
+    65
+   ],
+   "travel_window_cm": [
+    9.0
+   ],
+   "type_in_train": 0,
+   "type_hinge_clips": 0,
+   "group_hinge_clips": {},
+   "reasons": [
+    "hinge split held-out family mechanical_hand_tools"
+   ],
+   "nearest_train": "aoc-hand-operated-drill-press-with-quill-feed-000",
+   "nearest_train_chamfer_rel": 0.0473,
+   "nearest_hinge": "articraft-rec-benchtop-monocular-laboratory-microscope-553a639c275643c28d1ab89eaa06688d",
+   "nearest_hinge_set": "new_family",
+   "nearest_hinge_chamfer_rel": 0.0268
+  },
+  "articraft-rec-all-in-one-printer-with-scanner-lid-and-paper-tray-2fa487f194524ba7b35fc345b2252469/articraft/articraft-rec-all-in-one-printer-with-scanner-lid-and-paper-tray-2fa487f194524ba7b35fc345b2252469_printer_paper_cassette": {
+   "set": "test",
+   "held_out_by": "held_out_group",
+   "key": "articraft-rec-all-in-one-printer-with-scanner-lid-and-paper-tray-2fa487f194524ba7b35fc345b2252469",
+   "type": "printer_scanner",
+   "family": "office_machines",
+   "domain": "office",
+   "source": "articraft",
+   "group": "articraft/all_in_one_printer_with_scanner_lid_and_paper_tray",
+   "joint_type": "prismatic",
+   "joint": "body_to_paper_cassette",
+   "axis": "toward_person",
+   "travel_cm": 11.0,
+   "windows": [
+    129
+   ],
+   "travel_window_cm": [
+    9.41
+   ],
+   "type_in_train": 7,
+   "type_hinge_clips": 13,
+   "group_hinge_clips": {
+    "train": 1
+   },
+   "reasons": [],
+   "nearest_train": "articraft-rec-flatbed-scanner-with-hinged-lid-0004",
+   "nearest_train_chamfer_rel": 0.0333,
+   "nearest_hinge": "articraft-rec-sewing-box-with-simple-hinged-lid-9a1dc0bf20674b36ab61f36a46ae8acd",
+   "nearest_hinge_set": "train",
+   "nearest_hinge_chamfer_rel": 0.0306
+  },
+  "articraft-rec-bicycle-dropper-seatpost-assembly-0009/articraft/articraft-rec-bicycle-dropper-seatpost-assembly-0009_dropper_seatpost_extend": {
+   "set": "test",
+   "held_out_by": "held_out_type",
+   "key": "articraft-rec-bicycle-dropper-seatpost-assembly-0009",
+   "type": "bicycle_part",
+   "family": "vehicle_parts",
+   "domain": "vehicle_parts",
+   "source": "articraft",
+   "group": "articraft/bicycle_dropper_seatpost_assembly",
+   "joint_type": "prismatic",
+   "joint": "outer_to_inner",
+   "axis": "lateral",
+   "travel_cm": 10.0,
+   "windows": [
+    129
+   ],
+   "travel_window_cm": [
+    10.0
+   ],
+   "type_in_train": 0,
+   "type_hinge_clips": 2,
+   "group_hinge_clips": {},
+   "reasons": [],
+   "nearest_train": "articraft-rec-syringe-0004",
+   "nearest_train_chamfer_rel": 0.0188,
+   "nearest_hinge": "aoc-tongs-are-typically-made-of-two-arms-joined-at-one-000",
+   "nearest_hinge_set": "new_instance",
+   "nearest_hinge_chamfer_rel": 0.0185
+  },
+  "articraft-rec-bicycle-dropper-seatpost-assembly-1a9b4042147047a3b5ba6208482221e8/articraft/articraft-rec-bicycle-dropper-seatpost-assembly-1a9b4042147047a3b5ba6208482221e8_dropper_seatpost_extend": {
+   "set": "test",
+   "held_out_by": "held_out_type",
+   "key": "articraft-rec-bicycle-dropper-seatpost-assembly-1a9b4042147047a3b5ba6208482221e8",
+   "type": "bicycle_part",
+   "family": "vehicle_parts",
+   "domain": "vehicle_parts",
+   "source": "articraft",
+   "group": "articraft/bicycle_dropper_seatpost_assembly",
+   "joint_type": "prismatic",
+   "joint": "sleeve_to_post",
+   "axis": "lateral",
+   "travel_cm": 10.0,
+   "windows": [
+    193
+   ],
+   "travel_window_cm": [
+    8.0
+   ],
+   "type_in_train": 0,
+   "type_hinge_clips": 2,
+   "group_hinge_clips": {},
+   "reasons": [],
+   "nearest_train": "aoc-hand-operated-drill-press-with-quill-feed-000",
+   "nearest_train_chamfer_rel": 0.0473,
+   "nearest_hinge": "articraft-rec-blender-98cc02afdcd244039aac6c823d64245d",
+   "nearest_hinge_set": "train",
+   "nearest_hinge_chamfer_rel": 0.0328
+  },
+  "articraft-rec-desktop-hole-punch-with-articulated-components-8b89afd96d7d4214b4aec10871ae973d/articraft/articraft-rec-desktop-hole-punch-with-articulated-components-8b89afd96d7d4214b4aec10871ae973d_hole_punch_empty_tray": {
+   "set": "test",
+   "held_out_by": "held_out_type",
+   "key": "articraft-rec-desktop-hole-punch-with-articulated-components-8b89afd96d7d4214b4aec10871ae973d",
+   "type": "hole_punch",
+   "family": "desk_tools",
+   "domain": "office",
+   "source": "articraft",
+   "group": "articraft/desktop_hole_punch_with_articulated_components",
+   "joint_type": "prismatic",
+   "joint": "tray_slide",
+   "axis": "lateral",
+   "travel_cm": 2.6,
+   "windows": [
+    129
+   ],
+   "travel_window_cm": [
+    1.57
+   ],
+   "type_in_train": 0,
+   "type_hinge_clips": 3,
+   "group_hinge_clips": {
+    "train": 3
+   },
+   "reasons": [],
+   "nearest_train": "articraft-rec-desktop-stapler-with-hinged-top-arm-1f0a6d1208c14e8f84ca46905d3e62c3",
+   "nearest_train_chamfer_rel": 0.037,
+   "nearest_hinge": "articraft-rec-flip-phone-0001",
+   "nearest_hinge_set": "train",
+   "nearest_hinge_chamfer_rel": 0.0393
+  },
+  "articraft-rec-desktop-hole-punch-with-articulated-components-a398d4e0431d4614b2c3e28061e10dbf/articraft/articraft-rec-desktop-hole-punch-with-articulated-components-a398d4e0431d4614b2c3e28061e10dbf_hole_punch_tray_pull": {
+   "set": "test",
+   "held_out_by": "held_out_type",
+   "key": "articraft-rec-desktop-hole-punch-with-articulated-components-a398d4e0431d4614b2c3e28061e10dbf",
+   "type": "hole_punch",
+   "family": "desk_tools",
+   "domain": "office",
+   "source": "articraft",
+   "group": "articraft/desktop_hole_punch_with_articulated_components",
+   "joint_type": "prismatic",
+   "joint": "tray_slide",
+   "axis": "lateral",
+   "travel_cm": 4.2,
+   "windows": [
+    129
+   ],
+   "travel_window_cm": [
+    4.2
+   ],
+   "type_in_train": 0,
+   "type_hinge_clips": 3,
+   "group_hinge_clips": {
+    "train": 3
+   },
+   "reasons": [],
+   "nearest_train": "articraft-rec-syringe-9d305896498d4d538274e0832bd724b0",
+   "nearest_train_chamfer_rel": 0.0482,
+   "nearest_hinge": "articraft-rec-single-revolute-hinge-0004",
+   "nearest_hinge_set": "train",
+   "nearest_hinge_chamfer_rel": 0.0367
+  },
+  "articraft-rec-desktop-hole-punch-with-articulated-components-a7e55adb3d6941b7a506f097db4da994/articraft/articraft-rec-desktop-hole-punch-with-articulated-components-a7e55adb3d6941b7a506f097db4da994_hole_punch_chad_drawer": {
+   "set": "test",
+   "held_out_by": "held_out_type",
+   "key": "articraft-rec-desktop-hole-punch-with-articulated-components-a7e55adb3d6941b7a506f097db4da994",
+   "type": "hole_punch",
+   "family": "desk_tools",
+   "domain": "office",
+   "source": "articraft",
+   "group": "articraft/desktop_hole_punch_with_articulated_components",
+   "joint_type": "prismatic",
+   "joint": "base_to_drawer",
+   "axis": "lateral",
+   "travel_cm": 4.0,
+   "windows": [
+    193
+   ],
+   "travel_window_cm": [
+    3.5
+   ],
+   "type_in_train": 0,
+   "type_hinge_clips": 3,
+   "group_hinge_clips": {
+    "train": 3
+   },
+   "reasons": [],
+   "nearest_train": "articraft-rec-flatbed-scanner-with-hinged-lid-af7760f75554471d937e86253472dd43",
+   "nearest_train_chamfer_rel": 0.0293,
+   "nearest_hinge": "articraft-rec-screwcap-bottle-0002",
+   "nearest_hinge_set": "train",
+   "nearest_hinge_chamfer_rel": 0.028
+  },
+  "articraft-rec-desktop-hole-punch-with-articulated-components-b9dd9f951ab24434b00c6e51bbc90d94/articraft/articraft-rec-desktop-hole-punch-with-articulated-components-b9dd9f951ab24434b00c6e51bbc90d94_hole_punch_ruler_guide_slide": {
+   "set": "test",
+   "held_out_by": "held_out_type",
+   "key": "articraft-rec-desktop-hole-punch-with-articulated-components-b9dd9f951ab24434b00c6e51bbc90d94",
+   "type": "hole_punch",
+   "family": "desk_tools",
+   "domain": "office",
+   "source": "articraft",
+   "group": "articraft/desktop_hole_punch_with_articulated_components",
+   "joint_type": "prismatic",
+   "joint": "base_to_ruler_guide",
+   "axis": "toward_person",
+   "travel_cm": 3.3,
+   "windows": [
+    65
+   ],
+   "travel_window_cm": [
+    1.99
+   ],
+   "type_in_train": 0,
+   "type_hinge_clips": 3,
+   "group_hinge_clips": {
+    "train": 3
+   },
+   "reasons": [],
+   "nearest_train": "articraft-rec-syringe-ba6a1b3e0db744828e06ef9df610498a",
+   "nearest_train_chamfer_rel": 0.0389,
+   "nearest_hinge": "articraft-rec-digital-multimeter-with-tilt-stand-and-rotary-selector-b890f963ac08460c98caee38f1b1f04c",
+   "nearest_hinge_set": "train",
+   "nearest_hinge_chamfer_rel": 0.0354
+  },
+  "articraft-rec-easel-922394e82b674e71944b16b5daa2ba49/articraft/articraft-rec-easel-922394e82b674e71944b16b5daa2ba49_easel_raise_ledge": {
+   "set": "test",
+   "held_out_by": "hinge_split",
+   "key": "articraft-rec-easel-922394e82b674e71944b16b5daa2ba49",
+   "type": "easel",
+   "family": "decor",
+   "domain": "home",
+   "source": "articraft",
+   "group": "articraft/easel",
+   "joint_type": "prismatic",
+   "joint": "ledge_slide",
+   "axis": "vertical",
+   "travel_cm": 12.0,
+   "windows": [
+    65
+   ],
+   "travel_window_cm": [
+    7.33
+   ],
+   "type_in_train": 0,
+   "type_hinge_clips": 2,
+   "group_hinge_clips": {
+    "new_family": 2
+   },
+   "reasons": [
+    "hinge split held-out family decor",
+    "generator group articraft/easel has hinge test objects"
+   ],
+   "nearest_train": "physag3d-img-239",
+   "nearest_train_chamfer_rel": 0.0495,
+   "nearest_hinge": "articraft-rec-lazy-susan-1e4cff34e9ae4374bff164090489ab6b",
+   "nearest_hinge_set": "train",
+   "nearest_hinge_chamfer_rel": 0.0443
+  },
+  "articraft-rec-glasses-02a199df1f3e4f4fbd61de94c87210fb/articraft/articraft-rec-glasses-02a199df1f3e4f4fbd61de94c87210fb_glasses_telescoping_temple": {
+   "set": "test",
+   "held_out_by": "hinge_split",
+   "key": "articraft-rec-glasses-02a199df1f3e4f4fbd61de94c87210fb",
+   "type": "eyeglasses",
+   "family": "eyewear",
+   "domain": "personal",
+   "source": "articraft",
+   "group": "articraft/glasses",
+   "joint_type": "prismatic",
+   "joint": "right_temple_to_right_tip",
+   "axis": "lateral",
+   "travel_cm": 3.0,
+   "windows": [
+    65
+   ],
+   "travel_window_cm": [
+    3.0
+   ],
+   "type_in_train": 0,
+   "type_hinge_clips": 13,
+   "group_hinge_clips": {
+    "new_family": 3
+   },
+   "reasons": [
+    "hinge split held-out family eyewear",
+    "generator group articraft/glasses has hinge test objects"
+   ],
+   "nearest_train": "artiverse-fpModel-5b842854c8dd112a18e51922da58267e7ea60d5d",
+   "nearest_train_chamfer_rel": 0.0601,
+   "nearest_hinge": "artiverse-3dc200-88-018",
+   "nearest_hinge_set": "new_family",
+   "nearest_hinge_chamfer_rel": 0.049
+  },
+  "articraft-rec-panini-press-with-clamshell-lid-310e70dfa85942e398613a78ca0a3a9e/articraft/articraft-rec-panini-press-with-clamshell-lid-310e70dfa85942e398613a78ca0a3a9e_panini_press_grease_drawer": {
+   "set": "test",
+   "held_out_by": "held_out_type",
+   "key": "articraft-rec-panini-press-with-clamshell-lid-310e70dfa85942e398613a78ca0a3a9e",
+   "type": "contact_grill",
+   "family": "countertop_cooking",
+   "domain": "kitchen",
+   "source": "articraft",
+   "group": "articraft/panini_press_with_clamshell_lid",
+   "joint_type": "prismatic",
+   "joint": "drawer_slide",
+   "axis": "toward_person",
+   "travel_cm": 9.0,
+   "windows": [
+    129
+   ],
+   "travel_window_cm": [
+    8.44
+   ],
+   "type_in_train": 0,
+   "type_hinge_clips": 16,
+   "group_hinge_clips": {
+    "train": 8
+   },
+   "reasons": [],
+   "nearest_train": "articraft-rec-stand-mixer-097f1adc5cec45b8a775fb0a84b62b43",
+   "nearest_train_chamfer_rel": 0.0355,
+   "nearest_hinge": "articraft-rec-panini-press-with-clamshell-lid-8cb0c545f47f4930ba0c7fcd9a059afa",
+   "nearest_hinge_set": "train",
+   "nearest_hinge_chamfer_rel": 0.0306
+  },
+  "articraft-rec-panini-press-with-clamshell-lid-c33af7b5a5e2423da80585a6fb2a1259/articraft/articraft-rec-panini-press-with-clamshell-lid-c33af7b5a5e2423da80585a6fb2a1259_panini_press_grease_drawer": {
+   "set": "test",
+   "held_out_by": "held_out_type",
+   "key": "articraft-rec-panini-press-with-clamshell-lid-c33af7b5a5e2423da80585a6fb2a1259",
+   "type": "contact_grill",
+   "family": "countertop_cooking",
+   "domain": "kitchen",
+   "source": "articraft",
+   "group": "articraft/panini_press_with_clamshell_lid",
+   "joint_type": "prismatic",
+   "joint": "drawer_slide",
+   "axis": "toward_person",
+   "travel_cm": 7.0,
+   "windows": [
+    129
+   ],
+   "travel_window_cm": [
+    6.95
+   ],
+   "type_in_train": 0,
+   "type_hinge_clips": 16,
+   "group_hinge_clips": {
+    "train": 8
+   },
+   "reasons": [],
+   "nearest_train": "artiverse-fpModel-5b842854c8dd112a18e51922da58267e7ea60d5d",
+   "nearest_train_chamfer_rel": 0.0321,
+   "nearest_hinge": "physag3d-img-141",
+   "nearest_hinge_set": "train",
+   "nearest_hinge_chamfer_rel": 0.0309
+  },
+  "articraft-rec-panini-press-with-clamshell-lid-c99bc78263a840ea8aedfb7242fe3201/articraft/articraft-rec-panini-press-with-clamshell-lid-c99bc78263a840ea8aedfb7242fe3201_panini_press_grease_drawer": {
+   "set": "test",
+   "held_out_by": "held_out_type",
+   "key": "articraft-rec-panini-press-with-clamshell-lid-c99bc78263a840ea8aedfb7242fe3201",
+   "type": "contact_grill",
+   "family": "countertop_cooking",
+   "domain": "kitchen",
+   "source": "articraft",
+   "group": "articraft/panini_press_with_clamshell_lid",
+   "joint_type": "prismatic",
+   "joint": "drawer_slide",
+   "axis": "toward_person",
+   "travel_cm": 10.0,
+   "windows": [
+    193
+   ],
+   "travel_window_cm": [
+    4.0
+   ],
+   "type_in_train": 0,
+   "type_hinge_clips": 16,
+   "group_hinge_clips": {
+    "train": 8
+   },
+   "reasons": [],
+   "nearest_train": "articraft-rec-stand-mixer-097f1adc5cec45b8a775fb0a84b62b43",
+   "nearest_train_chamfer_rel": 0.0357,
+   "nearest_hinge": "aoc-suitcase-002",
+   "nearest_hinge_set": "new_instance",
+   "nearest_hinge_chamfer_rel": 0.0333
+  },
+  "articraft-rec-panini-press-with-clamshell-lid-e17edbe02fd64b2894d8bcd217e377fb/articraft/articraft-rec-panini-press-with-clamshell-lid-e17edbe02fd64b2894d8bcd217e377fb_panini_press_drip_tray": {
+   "set": "test",
+   "held_out_by": "held_out_type",
+   "key": "articraft-rec-panini-press-with-clamshell-lid-e17edbe02fd64b2894d8bcd217e377fb",
+   "type": "contact_grill",
+   "family": "countertop_cooking",
+   "domain": "kitchen",
+   "source": "articraft",
+   "group": "articraft/panini_press_with_clamshell_lid",
+   "joint_type": "prismatic",
+   "joint": "body_to_drip_tray",
+   "axis": "toward_person",
+   "travel_cm": 14.0,
+   "windows": [
+    65
+   ],
+   "travel_window_cm": [
+    8.52
+   ],
+   "type_in_train": 0,
+   "type_hinge_clips": 16,
+   "group_hinge_clips": {
+    "train": 8
+   },
+   "reasons": [],
+   "nearest_train": "articraft-rec-bench-vise-with-prismatic-jaw-912185dc568046bfb418413bd21d78c1",
+   "nearest_train_chamfer_rel": 0.0361,
+   "nearest_hinge": "physag3d-img-142",
+   "nearest_hinge_set": "new_instance",
+   "nearest_hinge_chamfer_rel": 0.0368
+  },
+  "articraft-rec-panini-press-with-clamshell-lid-f881998eeed3491b925ab575d6abcb60/articraft/articraft-rec-panini-press-with-clamshell-lid-f881998eeed3491b925ab575d6abcb60_panini_press_drip_tray": {
+   "set": "test",
+   "held_out_by": "held_out_type",
+   "key": "articraft-rec-panini-press-with-clamshell-lid-f881998eeed3491b925ab575d6abcb60",
+   "type": "contact_grill",
+   "family": "countertop_cooking",
+   "domain": "kitchen",
+   "source": "articraft",
+   "group": "articraft/panini_press_with_clamshell_lid",
+   "joint_type": "prismatic",
+   "joint": "tray_slide",
+   "axis": "toward_person",
+   "travel_cm": 5.5,
+   "windows": [
+    129
+   ],
+   "travel_window_cm": [
+    5.2
+   ],
+   "type_in_train": 0,
+   "type_hinge_clips": 16,
+   "group_hinge_clips": {
+    "train": 8
+   },
+   "reasons": [],
+   "nearest_train": "articraft-rec-flatbed-scanner-with-hinged-lid-ff388597b1e74278baf2b6751251a1b3",
+   "nearest_train_chamfer_rel": 0.036,
+   "nearest_hinge": "aoc-wooden-jewelry-box-with-compartmented-interior-000",
+   "nearest_hinge_set": "train",
+   "nearest_hinge_chamfer_rel": 0.0329
+  },
+  "articraft-rec-panini-press-with-clamshell-lid-fb8036f098c24a0e8db309b0e7b3442c/articraft/articraft-rec-panini-press-with-clamshell-lid-fb8036f098c24a0e8db309b0e7b3442c_panini_press_grease_drawer": {
+   "set": "test",
+   "held_out_by": "held_out_type",
+   "key": "articraft-rec-panini-press-with-clamshell-lid-fb8036f098c24a0e8db309b0e7b3442c",
+   "type": "contact_grill",
+   "family": "countertop_cooking",
+   "domain": "kitchen",
+   "source": "articraft",
+   "group": "articraft/panini_press_with_clamshell_lid",
+   "joint_type": "prismatic",
+   "joint": "base_to_grease_drawer",
+   "axis": "toward_person",
+   "travel_cm": 11.0,
+   "windows": [
+    129
+   ],
+   "travel_window_cm": [
+    9.72
+   ],
+   "type_in_train": 0,
+   "type_hinge_clips": 16,
+   "group_hinge_clips": {
+    "train": 8
+   },
+   "reasons": [],
+   "nearest_train": "articraft-rec-bench-vise-with-prismatic-jaw-912185dc568046bfb418413bd21d78c1",
+   "nearest_train_chamfer_rel": 0.0373,
+   "nearest_hinge": "physag3d-img-205",
+   "nearest_hinge_set": "train",
+   "nearest_hinge_chamfer_rel": 0.0356
+  }
+ },
+ "clips": {
+  "aoc-adjustable-wrench-001/aoc/aoc-adjustable-wrench-001_adjustable_wrench_slide_jaw": {
+   "folder": "aoc__adjustable_wrench_001",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/aoc__adjustable_wrench_001/adjustable_wrench_slide_jaw_mano.npz",
+   "crop": [
+    38,
+    330
+   ]
+  },
+  "aoc-adjustable-wrench-011/aoc/aoc-adjustable-wrench-011_adjustable_wrench_open_jaw": {
+   "folder": "aoc__adjustable_wrench_011",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/aoc__adjustable_wrench_011/adjustable_wrench_open_jaw_mano.npz",
+   "crop": [
+    38,
+    300
+   ]
+  },
+  "aoc-adjustable-wrench-012/aoc/aoc-adjustable-wrench-012_adjustable_wrench_open_jaw": {
+   "folder": "aoc__adjustable_wrench_012",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/aoc__adjustable_wrench_012/adjustable_wrench_open_jaw_mano.npz",
+   "crop": [
+    38,
+    312
+   ]
+  },
+  "aoc-adjustable-wrench-015/aoc/aoc-adjustable-wrench-015_adjustable_wrench_open_jaw": {
+   "folder": "aoc__adjustable_wrench_015",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/aoc__adjustable_wrench_015/adjustable_wrench_open_jaw_mano.npz",
+   "crop": [
+    38,
+    315
+   ]
+  },
+  "aoc-adjustable-wrench-036/aoc/aoc-adjustable-wrench-036_adjustable_wrench_open_jaw": {
+   "folder": "aoc__adjustable_wrench_036",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/aoc__adjustable_wrench_036/adjustable_wrench_open_jaw_mano.npz",
+   "crop": [
+    38,
+    309
+   ]
+  },
+  "aoc-adjustable-wrench-037/aoc/aoc-adjustable-wrench-037_adjustable_wrench_open_jaw": {
+   "folder": "aoc__adjustable_wrench_037",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/aoc__adjustable_wrench_037/adjustable_wrench_open_jaw_mano.npz",
+   "crop": [
+    38,
+    306
+   ]
+  },
+  "aoc-adjustable-wrench-039/aoc/aoc-adjustable-wrench-039_adjustable_wrench_open_jaw": {
+   "folder": "aoc__adjustable_wrench_039",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/aoc__adjustable_wrench_039/adjustable_wrench_open_jaw_mano.npz",
+   "crop": [
+    38,
+    321
+   ]
+  },
+  "aoc-adjustable-wrench-features-a-handle-integrated-000/aoc/aoc-adjustable-wrench-features-a-handle-integrated-000_adjustable_wrench_open_jaw": {
+   "folder": "aoc__adjustable_wrench_features_a_handle_integrated_000",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/aoc__adjustable_wrench_features_a_handle_integrated_000/adjustable_wrench_open_jaw_mano.npz",
+   "crop": [
+    38,
+    306
+   ]
+  },
+  "aoc-all-in-one-printer-featuring-scanning-and-000/aoc/aoc-all-in-one-printer-featuring-scanning-and-000_printer_output_tray_extension": {
+   "folder": "aoc__all_in_one_printer_featuring_scanning_and_000",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/aoc__all_in_one_printer_featuring_scanning_and_000/printer_output_tray_extension_mano.npz",
+   "crop": [
+    44,
+    258
+   ]
+  },
+  "aoc-bicycle-pump-with-handle-and-pressure-gauge-000/aoc/aoc-bicycle-pump-with-handle-and-pressure-gauge-000_bike_pump_upright_pumping": {
+   "folder": "aoc__bicycle_pump_with_handle_and_pressure_gauge_000",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/aoc__bicycle_pump_with_handle_and_pressure_gauge_000/bike_pump_upright_pumping_mano.npz",
+   "crop": [
+    39,
+    320
+   ]
+  },
+  "aoc-caliper-002/aoc/aoc-caliper-002_caliper_slide_jaw": {
+   "folder": "aoc__caliper_002",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/aoc__caliper_002/caliper_slide_jaw_mano.npz",
+   "crop": [
+    38,
+    309
+   ]
+  },
+  "aoc-caliper-003/aoc/aoc-caliper-003_caliper_slide_jaw": {
+   "folder": "aoc__caliper_003",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/aoc__caliper_003/caliper_slide_jaw_mano.npz",
+   "crop": [
+    38,
+    315
+   ]
+  },
+  "aoc-caliper-004/aoc/aoc-caliper-004_caliper_slide_jaw": {
+   "folder": "aoc__caliper_004",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/aoc__caliper_004/caliper_slide_jaw_mano.npz",
+   "crop": [
+    35,
+    312
+   ]
+  },
+  "aoc-caliper-005/aoc/aoc-caliper-005_caliper_open_close": {
+   "folder": "aoc__caliper_005",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/aoc__caliper_005/caliper_open_close_mano.npz",
+   "crop": [
+    38,
+    309
+   ]
+  },
+  "aoc-convection-toaster-oven-with-multiple-cooking-func-000/aoc/aoc-convection-toaster-oven-with-multiple-cooking-func-000_toaster_oven_press_lever": {
+   "folder": "aoc__convection_toaster_oven_with_multiple_cooking_func_000",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/aoc__convection_toaster_oven_with_multiple_cooking_func_000/toaster_oven_press_lever_mano.npz",
+   "crop": [
+    47,
+    306
+   ]
+  },
+  "aoc-electric-stapler-featuring-automatic-feeding-000/aoc/aoc-electric-stapler-featuring-automatic-feeding-000_stapler_magazine_slide": {
+   "folder": "aoc__electric_stapler_featuring_automatic_feeding_000",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/aoc__electric_stapler_featuring_automatic_feeding_000/stapler_magazine_slide_mano.npz",
+   "crop": [
+    37,
+    267
+   ]
+  },
+  "aoc-ergonomic-clamp-with-adjustable-001/aoc/aoc-ergonomic-clamp-with-adjustable-001_clamp_slide_jaw": {
+   "folder": "aoc__ergonomic_clamp_with_adjustable_001",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/aoc__ergonomic_clamp_with_adjustable_001/clamp_slide_jaw_mano.npz",
+   "crop": [
+    38,
+    336
+   ]
+  },
+  "aoc-ergonomic-clamp-with-adjustable-components-000/aoc/aoc-ergonomic-clamp-with-adjustable-components-000_bar_clamp_slide_jaw": {
+   "folder": "aoc__ergonomic_clamp_with_adjustable_components_000",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/aoc__ergonomic_clamp_with_adjustable_components_000/bar_clamp_slide_jaw_mano.npz",
+   "crop": [
+    38,
+    309
+   ]
+  },
+  "aoc-flaring-tool-with-cone-and-clamp-000/aoc/aoc-flaring-tool-with-cone-and-clamp-000_flaring_tool_slide_yoke": {
+   "folder": "aoc__flaring_tool_with_cone_and_clamp_000",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/aoc__flaring_tool_with_cone_and_clamp_000/flaring_tool_slide_yoke_mano.npz",
+   "crop": [
+    34,
+    336
+   ]
+  },
+  "aoc-food-processor-000/aoc/aoc-food-processor-000_food_processor_pusher": {
+   "folder": "aoc__food_processor_000",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/aoc__food_processor_000/food_processor_pusher_mano.npz",
+   "crop": [
+    41,
+    313
+   ]
+  },
+  "aoc-food-processor-001/aoc/aoc-food-processor-001_food_processor_pusher": {
+   "folder": "aoc__food_processor_001",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/aoc__food_processor_001/food_processor_pusher_mano.npz",
+   "crop": [
+    37,
+    315
+   ]
+  },
+  "aoc-french-press-coffee-maker-with-plunger-mechanism-000/aoc/aoc-french-press-coffee-maker-with-plunger-mechanism-000_french_press_plunge_and_pour": {
+   "folder": "aoc__french_press_coffee_maker_with_plunger_mechanism_000",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/aoc__french_press_coffee_maker_with_plunger_mechanism_000/french_press_plunge_and_pour_mano.npz",
+   "crop": [
+    37,
+    315
+   ]
+  },
+  "aoc-hand-operated-bilge-pump-with-piston-mechanism-000/aoc/aoc-hand-operated-bilge-pump-with-piston-mechanism-000_bilge_pump_strokes": {
+   "folder": "aoc__hand_operated_bilge_pump_with_piston_mechanism_000",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/aoc__hand_operated_bilge_pump_with_piston_mechanism_000/bilge_pump_strokes_mano.npz",
+   "crop": [
+    40,
+    331
+   ]
+  },
+  "aoc-hand-operated-chain-breaker-tool-000/aoc/aoc-hand-operated-chain-breaker-tool-000_chain_breaker_push_pin": {
+   "folder": "aoc__hand_operated_chain_breaker_tool_000",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/aoc__hand_operated_chain_breaker_tool_000/chain_breaker_push_pin_mano.npz",
+   "crop": [
+    38,
+    315
+   ]
+  },
+  "aoc-hand-operated-drill-press-with-quill-feed-000/aoc/aoc-hand-operated-drill-press-with-quill-feed-000_drill_press_quill_feed": {
+   "folder": "aoc__hand_operated_drill_press_with_quill_feed_000",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/aoc__hand_operated_drill_press_with_quill_feed_000/drill_press_quill_feed_mano.npz",
+   "crop": [
+    39,
+    312
+   ]
+  },
+  "aoc-heavy-duty-vise-with-hardened-steel-construction-a-000/aoc/aoc-heavy-duty-vise-with-hardened-steel-construction-a-000_vise_push_screw": {
+   "folder": "aoc__heavy_duty_vise_with_hardened_steel_construction_a_000",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/aoc__heavy_duty_vise_with_hardened_steel_construction_a_000/vise_push_screw_mano.npz",
+   "crop": [
+    37,
+    318
+   ]
+  },
+  "aoc-high-precision-digital-caliper-with-hardened-000/aoc/aoc-high-precision-digital-caliper-with-hardened-000_caliper_close_and_open_jaws": {
+   "folder": "aoc__high_precision_digital_caliper_with_hardened_000",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/aoc__high_precision_digital_caliper_with_hardened_000/caliper_close_and_open_jaws_mano.npz",
+   "crop": [
+    38,
+    318
+   ]
+  },
+  "aoc-high-precision-digital-caliper-with-hardened-001/aoc/aoc-high-precision-digital-caliper-with-hardened-001_caliper_open_close": {
+   "folder": "aoc__high_precision_digital_caliper_with_hardened_001",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/aoc__high_precision_digital_caliper_with_hardened_001/caliper_open_close_mano.npz",
+   "crop": [
+    38,
+    309
+   ]
+  },
+  "aoc-high-precision-digital-caliper-with-hardened-002/aoc/aoc-high-precision-digital-caliper-with-hardened-002_caliper_slide_jaw": {
+   "folder": "aoc__high_precision_digital_caliper_with_hardened_002",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/aoc__high_precision_digital_caliper_with_hardened_002/caliper_slide_jaw_mano.npz",
+   "crop": [
+    34,
+    327
+   ]
+  },
+  "aoc-high-precision-digital-caliper-with-hardened-003/aoc/aoc-high-precision-digital-caliper-with-hardened-003_caliper_open_and_close_jaw": {
+   "folder": "aoc__high_precision_digital_caliper_with_hardened_003",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/aoc__high_precision_digital_caliper_with_hardened_003/caliper_open_and_close_jaw_mano.npz",
+   "crop": [
+    38,
+    312
+   ]
+  },
+  "aoc-high-precision-digital-caliper-with-hardened-004/aoc/aoc-high-precision-digital-caliper-with-hardened-004_caliper_open_close": {
+   "folder": "aoc__high_precision_digital_caliper_with_hardened_004",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/aoc__high_precision_digital_caliper_with_hardened_004/caliper_open_close_mano.npz",
+   "crop": [
+    38,
+    306
+   ]
+  },
+  "aoc-high-precision-digital-caliper-with-hardened-stain-000/aoc/aoc-high-precision-digital-caliper-with-hardened-stain-000_caliper_open_and_close": {
+   "folder": "aoc__high_precision_digital_caliper_with_hardened_stain_000",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/aoc__high_precision_digital_caliper_with_hardened_stain_000/caliper_open_and_close_mano.npz",
+   "crop": [
+    38,
+    312
+   ]
+  },
+  "aoc-laptop-010/aoc/aoc-laptop-010_laptop_camera_shutter": {
+   "folder": "aoc__laptop_010",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/aoc__laptop_010/laptop_camera_shutter_mano.npz",
+   "crop": [
+    37,
+    261
+   ]
+  },
+  "aoc-mandoline-slicer-with-adjustable-blade-height-000/aoc/aoc-mandoline-slicer-with-adjustable-blade-height-000_mandoline_slicer_push_food": {
+   "folder": "aoc__mandoline_slicer_with_adjustable_blade_height_000",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/aoc__mandoline_slicer_with_adjustable_blade_height_000/mandoline_slicer_push_food_mano.npz",
+   "crop": [
+    34,
+    321
+   ]
+  },
+  "aoc-meticulously-crafted-clamp-incorporating-000/aoc/aoc-meticulously-crafted-clamp-incorporating-000_c_clamp_screw_drive": {
+   "folder": "aoc__meticulously_crafted_clamp_incorporating_000",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/aoc__meticulously_crafted_clamp_incorporating_000/c_clamp_screw_drive_mano.npz",
+   "crop": [
+    38,
+    309
+   ]
+  },
+  "aoc-meticulously-crafted-clamp-incorporating-advance-000/aoc/aoc-meticulously-crafted-clamp-incorporating-advance-000_clamp_tighten_screw": {
+   "folder": "aoc__meticulously_crafted_clamp_incorporating_advance_000",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/aoc__meticulously_crafted_clamp_incorporating_advance_000/clamp_tighten_screw_mano.npz",
+   "crop": [
+    37,
+    315
+   ]
+  },
+  "aoc-precision-adjustable-wrench-with-003/aoc/aoc-precision-adjustable-wrench-with-003_adjustable_wrench_open_jaw": {
+   "folder": "aoc__precision_adjustable_wrench_with_003",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/aoc__precision_adjustable_wrench_with_003/adjustable_wrench_open_jaw_mano.npz",
+   "crop": [
+    38,
+    306
+   ]
+  },
+  "aoc-precision-multi-tool-with-mechanical-001/aoc/aoc-precision-multi-tool-with-mechanical-001_multi_tool_blade_slide": {
+   "folder": "aoc__precision_multi_tool_with_mechanical_001",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/aoc__precision_multi_tool_with_mechanical_001/multi_tool_blade_slide_mano.npz",
+   "crop": [
+    38,
+    303
+   ]
+  },
+  "aoc-remote-with-many-buttons-000/aoc/aoc-remote-with-many-buttons-000_remote_battery_cover_pull": {
+   "folder": "aoc__remote_with_many_buttons_000",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/aoc__remote_with_many_buttons_000/remote_battery_cover_pull_mano.npz",
+   "crop": [
+    38,
+    327
+   ]
+  },
+  "aoc-retractable-tape-measure-with-locking-mechanism-000/aoc/aoc-retractable-tape-measure-with-locking-mechanism-000_tape_measure_pull_out": {
+   "folder": "aoc__retractable_tape_measure_with_locking_mechanism_000",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/aoc__retractable_tape_measure_with_locking_mechanism_000/tape_measure_pull_out_mano.npz",
+   "crop": [
+    38,
+    324
+   ]
+  },
+  "aoc-suitcase-with-a-handle-007/aoc/aoc-suitcase-with-a-handle-007_suitcase_handle_slide": {
+   "folder": "aoc__suitcase_with_a_handle_007",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/aoc__suitcase_with_a_handle_007/suitcase_handle_slide_mano.npz",
+   "crop": [
+    41,
+    313
+   ]
+  },
+  "aoc-suitcase-with-a-handle-008/aoc/aoc-suitcase-with-a-handle-008_suitcase_handle_stow": {
+   "folder": "aoc__suitcase_with_a_handle_008",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/aoc__suitcase_with_a_handle_008/suitcase_handle_stow_mano.npz",
+   "crop": [
+    37,
+    315
+   ]
+  },
+  "aoc-suitcase-with-a-handle-010/aoc/aoc-suitcase-with-a-handle-010_suitcase_pull_trolley_handle": {
+   "folder": "aoc__suitcase_with_a_handle_010",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/aoc__suitcase_with_a_handle_010/suitcase_pull_trolley_handle_mano.npz",
+   "crop": [
+    45,
+    254
+   ]
+  },
+  "aoc-suitcase-with-a-handle-011/aoc/aoc-suitcase-with-a-handle-011_suitcase_extend_handle": {
+   "folder": "aoc__suitcase_with_a_handle_011",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/aoc__suitcase_with_a_handle_011/suitcase_extend_handle_mano.npz",
+   "crop": [
+    40,
+    264
+   ]
+  },
+  "aoc-suitcase-with-a-handle-015/aoc/aoc-suitcase-with-a-handle-015_suitcase_pull_handle": {
+   "folder": "aoc__suitcase_with_a_handle_015",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/aoc__suitcase_with_a_handle_015/suitcase_pull_handle_mano.npz",
+   "crop": [
+    34,
+    297
+   ]
+  },
+  "aoc-this-knife-has-a-handle-body-often-metal-or-plast-000/aoc/aoc-this-knife-has-a-handle-body-often-metal-or-plast-000_utility_knife_slider": {
+   "folder": "aoc__this_knife_has_a_handle_body_often_metal_or_plast_000",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/aoc__this_knife_has_a_handle_body_often_metal_or_plast_000/utility_knife_slider_mano.npz",
+   "crop": [
+    38,
+    306
+   ]
+  },
+  "aoc-this-knife-has-a-handle-body-that-houses-a-replace-000/aoc/aoc-this-knife-has-a-handle-body-that-houses-a-replace-000_utility_knife_retract_extend": {
+   "folder": "aoc__this_knife_has_a_handle_body_that_houses_a_replace_000",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/aoc__this_knife_has_a_handle_body_that_houses_a_replace_000/utility_knife_retract_extend_mano.npz",
+   "crop": [
+    38,
+    312
+   ]
+  },
+  "aoc-this-knife-has-a-handlebody-002/aoc/aoc-this-knife-has-a-handlebody-002_utility_knife_blade_extend": {
+   "folder": "aoc__this_knife_has_a_handlebody_002",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/aoc__this_knife_has_a_handlebody_002/utility_knife_blade_extend_mano.npz",
+   "crop": [
+    38,
+    312
+   ]
+  },
+  "aoc-this-knife-has-a-handlebody-003/aoc/aoc-this-knife-has-a-handlebody-003_utility_knife_extend_blade": {
+   "folder": "aoc__this_knife_has_a_handlebody_003",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/aoc__this_knife_has_a_handlebody_003/utility_knife_extend_blade_mano.npz",
+   "crop": [
+    41,
+    318
+   ]
+  },
+  "aoc-this-knife-has-a-handlebody-004/aoc/aoc-this-knife-has-a-handlebody-004_utility_knife_extend_blade": {
+   "folder": "aoc__this_knife_has_a_handlebody_004",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/aoc__this_knife_has_a_handlebody_004/utility_knife_extend_blade_mano.npz",
+   "crop": [
+    38,
+    309
+   ]
+  },
+  "aoc-this-knife-has-a-handlebody-005/aoc/aoc-this-knife-has-a-handlebody-005_utility_knife_extend_blade": {
+   "folder": "aoc__this_knife_has_a_handlebody_005",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/aoc__this_knife_has_a_handlebody_005/utility_knife_extend_blade_mano.npz",
+   "crop": [
+    38,
+    312
+   ]
+  },
+  "aoc-this-knife-has-a-handlebody-006/aoc/aoc-this-knife-has-a-handlebody-006_utility_knife_slide_blade": {
+   "folder": "aoc__this_knife_has_a_handlebody_006",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/aoc__this_knife_has_a_handlebody_006/utility_knife_slide_blade_mano.npz",
+   "crop": [
+    38,
+    315
+   ]
+  },
+  "aoc-this-knife-has-a-handlebody-011/aoc/aoc-this-knife-has-a-handlebody-011_utility_knife_extend_blade": {
+   "folder": "aoc__this_knife_has_a_handlebody_011",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/aoc__this_knife_has_a_handlebody_011/utility_knife_extend_blade_mano.npz",
+   "crop": [
+    38,
+    309
+   ]
+  },
+  "aoc-voice-activated-remote-with-microphone-and-smart-000/aoc/aoc-voice-activated-remote-with-microphone-and-smart-000_remote_battery_cover": {
+   "folder": "aoc__voice_activated_remote_with_microphone_and_smart_000",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/aoc__voice_activated_remote_with_microphone_and_smart_000/remote_battery_cover_mano.npz",
+   "crop": [
+    38,
+    307
+   ]
+  },
+  "aoc-wireless-keyboard-with-ergonomic-000/aoc/aoc-wireless-keyboard-with-ergonomic-000_keyboard_battery_cover": {
+   "folder": "aoc__wireless_keyboard_with_ergonomic_000",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/aoc__wireless_keyboard_with_ergonomic_000/keyboard_battery_cover_mano.npz",
+   "crop": [
+    37,
+    273
+   ]
+  },
+  "aoc-wooden-jewelry-box-with-compartmented-000/aoc/aoc-wooden-jewelry-box-with-compartmented-000_jewelry_box_tray_slide": {
+   "folder": "aoc__wooden_jewelry_box_with_compartmented_000",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/aoc__wooden_jewelry_box_with_compartmented_000/jewelry_box_tray_slide_mano.npz",
+   "crop": [
+    34,
+    315
+   ]
+  },
+  "aoc-zipper-consists-of-two-000/aoc/aoc-zipper-consists-of-two-000_zipper_zip_up": {
+   "folder": "aoc__zipper_consists_of_two_000",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/aoc__zipper_consists_of_two_000/zipper_zip_up_mano.npz",
+   "crop": [
+    34,
+    315
+   ]
+  },
+  "aoc-zipper-consists-of-two-001/aoc/aoc-zipper-consists-of-two-001_zipper_zip_up_down": {
+   "folder": "aoc__zipper_consists_of_two_001",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/aoc__zipper_consists_of_two_001/zipper_zip_up_down_mano.npz",
+   "crop": [
+    34,
+    315
+   ]
+  },
+  "aoc-zipper-consists-of-two-002/aoc/aoc-zipper-consists-of-two-002_zipper_pin_and_pull": {
+   "folder": "aoc__zipper_consists_of_two_002",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/aoc__zipper_consists_of_two_002/zipper_pin_and_pull_mano.npz",
+   "crop": [
+    37,
+    321
+   ]
+  },
+  "aoc-zipper-consists-of-two-003/aoc/aoc-zipper-consists-of-two-003_zipper_pull_slider": {
+   "folder": "aoc__zipper_consists_of_two_003",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/aoc__zipper_consists_of_two_003/zipper_pull_slider_mano.npz",
+   "crop": [
+    34,
+    324
+   ]
+  },
+  "aoc-zipper-consists-of-two-004/aoc/aoc-zipper-consists-of-two-004_zipper_zip_up_and_down": {
+   "folder": "aoc__zipper_consists_of_two_004",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/aoc__zipper_consists_of_two_004/zipper_zip_up_and_down_mano.npz",
+   "crop": [
+    34,
+    273
+   ]
+  },
+  "aoc-zipper-consists-of-two-005/aoc/aoc-zipper-consists-of-two-005_zipper_zip_down_and_up": {
+   "folder": "aoc__zipper_consists_of_two_005",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/aoc__zipper_consists_of_two_005/zipper_zip_down_and_up_mano.npz",
+   "crop": [
+    37,
+    285
+   ]
+  },
+  "aoc-zipper-consists-of-two-006/aoc/aoc-zipper-consists-of-two-006_zipper_slide_both_ways": {
+   "folder": "aoc__zipper_consists_of_two_006",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/aoc__zipper_consists_of_two_006/zipper_slide_both_ways_mano.npz",
+   "crop": [
+    34,
+    327
+   ]
+  },
+  "aoc-zipper-consists-of-two-007/aoc/aoc-zipper-consists-of-two-007_zipper_zip_up_and_down": {
+   "folder": "aoc__zipper_consists_of_two_007",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/aoc__zipper_consists_of_two_007/zipper_zip_up_and_down_mano.npz",
+   "crop": [
+    37,
+    309
+   ]
+  },
+  "aoc-zipper-consists-of-two-008/aoc/aoc-zipper-consists-of-two-008_zipper_pull_slider": {
+   "folder": "aoc__zipper_consists_of_two_008",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/aoc__zipper_consists_of_two_008/zipper_pull_slider_mano.npz",
+   "crop": [
+    37,
+    288
+   ]
+  },
+  "aoc-zipper-consists-of-two-009/aoc/aoc-zipper-consists-of-two-009_zipper_slide_open_close": {
+   "folder": "aoc__zipper_consists_of_two_009",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/aoc__zipper_consists_of_two_009/zipper_slide_open_close_mano.npz",
+   "crop": [
+    37,
+    297
+   ]
+  },
+  "aoc-zipper-consists-of-two-rows-of-interlocking-teet-000/aoc/aoc-zipper-consists-of-two-rows-of-interlocking-teet-000_zipper_slide_pull": {
+   "folder": "aoc__zipper_consists_of_two_rows_of_interlocking_teet_000",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/aoc__zipper_consists_of_two_rows_of_interlocking_teet_000/zipper_slide_pull_mano.npz",
+   "crop": [
+    37,
+    315
+   ]
+  },
+  "articraft-rec-air-pump-with-t-handle-b5283a768bbc49c2b7d9d06b0bd28f3c/articraft/articraft-rec-air-pump-with-t-handle-b5283a768bbc49c2b7d9d06b0bd28f3c_air_pump_stroke": {
+   "folder": "articraft__rec_air_pump_with_t_handle_b5283a768bbc49c2b7d9d06b0bd28f3c",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_air_pump_with_t_handle_b5283a768bbc49c2b7d9d06b0bd28f3c/air_pump_stroke_mano.npz",
+   "crop": [
+    36,
+    319
+   ]
+  },
+  "articraft-rec-air-pump-with-t-handle-f2551708d48d458cac24458c1f947eef/articraft/articraft-rec-air-pump-with-t-handle-f2551708d48d458cac24458c1f947eef_air_pump_pumping": {
+   "folder": "articraft__rec_air_pump_with_t_handle_f2551708d48d458cac24458c1f947eef",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_air_pump_with_t_handle_f2551708d48d458cac24458c1f947eef/air_pump_pumping_mano.npz",
+   "crop": [
+    37,
+    321
+   ]
+  },
+  "articraft-rec-air-purifier-with-filter-door-c48454fbf9fc43649b665bda064e53f0/articraft/articraft-rec-air-purifier-with-filter-door-c48454fbf9fc43649b665bda064e53f0_air_purifier_filter_tray": {
+   "folder": "articraft__rec_air_purifier_with_filter_door_c48454fbf9fc43649b665bda064e53f0",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_air_purifier_with_filter_door_c48454fbf9fc43649b665bda064e53f0/air_purifier_filter_tray_mano.npz",
+   "crop": [
+    37,
+    318
+   ]
+  },
+  "articraft-rec-all-in-one-printer-with-scanner-lid-and-paper-tray-2fa487f194524ba7b35fc345b2252469/articraft/articraft-rec-all-in-one-printer-with-scanner-lid-and-paper-tray-2fa487f194524ba7b35fc345b2252469_printer_paper_cassette": {
+   "folder": "articraft__rec_all_in_one_printer_with_scanner_lid_and_paper_tray_2fa487f194524ba7b35fc345b2252469",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_all_in_one_printer_with_scanner_lid_and_paper_tray_2fa487f194524ba7b35fc345b2252469/printer_paper_cassette_mano.npz",
+   "crop": [
+    45,
+    260
+   ]
+  },
+  "articraft-rec-an-artisan-style-stand-mixer-with-a-broad-pedest-20260404-174024-454466-a3d76f8b/articraft/articraft-rec-an-artisan-style-stand-mixer-with-a-broad-pedest-20260404-174024-454466-a3d76f8b_stand_mixer_bowl_carriage_slide": {
+   "folder": "articraft__rec_an-artisan-style-stand-mixer-with-a-broad-pedest_20260404_174024_454466_a3d76f8b",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_an-artisan-style-stand-mixer-with-a-broad-pedest_20260404_174024_454466_a3d76f8b/stand_mixer_bowl_carriage_slide_mano.npz",
+   "crop": [
+    54,
+    295
+   ]
+  },
+  "articraft-rec-bench-vise-with-prismatic-jaw-0005/articraft/articraft-rec-bench-vise-with-prismatic-jaw-0005_drill_press_vise_open_close": {
+   "folder": "articraft__rec_bench_vise_with_prismatic_jaw_0005",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_bench_vise_with_prismatic_jaw_0005/drill_press_vise_open_close_mano.npz",
+   "crop": [
+    37,
+    237
+   ]
+  },
+  "articraft-rec-bench-vise-with-prismatic-jaw-0006/articraft/articraft-rec-bench-vise-with-prismatic-jaw-0006_bench_vise_open_close_jaw": {
+   "folder": "articraft__rec_bench_vise_with_prismatic_jaw_0006",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_bench_vise_with_prismatic_jaw_0006/bench_vise_open_close_jaw_mano.npz",
+   "crop": [
+    34,
+    315
+   ]
+  },
+  "articraft-rec-bench-vise-with-prismatic-jaw-820262edbdeb4e9289c172eb61ca7954/articraft/articraft-rec-bench-vise-with-prismatic-jaw-820262edbdeb4e9289c172eb61ca7954_bench_vise_open_jaw": {
+   "folder": "articraft__rec_bench_vise_with_prismatic_jaw_820262edbdeb4e9289c172eb61ca7954",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_bench_vise_with_prismatic_jaw_820262edbdeb4e9289c172eb61ca7954/bench_vise_open_jaw_mano.npz",
+   "crop": [
+    43,
+    316
+   ]
+  },
+  "articraft-rec-bench-vise-with-prismatic-jaw-912185dc568046bfb418413bd21d78c1/articraft/articraft-rec-bench-vise-with-prismatic-jaw-912185dc568046bfb418413bd21d78c1_bench_vise_open_close_jaw": {
+   "folder": "articraft__rec_bench_vise_with_prismatic_jaw_912185dc568046bfb418413bd21d78c1",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_bench_vise_with_prismatic_jaw_912185dc568046bfb418413bd21d78c1/bench_vise_open_close_jaw_mano.npz",
+   "crop": [
+    45,
+    284
+   ]
+  },
+  "articraft-rec-bicycle-dropper-seatpost-assembly-0009/articraft/articraft-rec-bicycle-dropper-seatpost-assembly-0009_dropper_seatpost_extend": {
+   "folder": "articraft__rec_bicycle_dropper_seatpost_assembly_0009",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_bicycle_dropper_seatpost_assembly_0009/dropper_seatpost_extend_mano.npz",
+   "crop": [
+    38,
+    330
+   ]
+  },
+  "articraft-rec-bicycle-dropper-seatpost-assembly-1a9b4042147047a3b5ba6208482221e8/articraft/articraft-rec-bicycle-dropper-seatpost-assembly-1a9b4042147047a3b5ba6208482221e8_dropper_seatpost_extend": {
+   "folder": "articraft__rec_bicycle_dropper_seatpost_assembly_1a9b4042147047a3b5ba6208482221e8",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_bicycle_dropper_seatpost_assembly_1a9b4042147047a3b5ba6208482221e8/dropper_seatpost_extend_mano.npz",
+   "crop": [
+    34,
+    309
+   ]
+  },
+  "articraft-rec-centrifugal-juicer-with-articulated-components-244ea670260245b784028dd0cf15dd5e/articraft/articraft-rec-centrifugal-juicer-with-articulated-components-244ea670260245b784028dd0cf15dd5e_juicer_drip_drawer": {
+   "folder": "articraft__rec_centrifugal_juicer_with_articulated_components_244ea670260245b784028dd0cf15dd5e",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_centrifugal_juicer_with_articulated_components_244ea670260245b784028dd0cf15dd5e/juicer_drip_drawer_mano.npz",
+   "crop": [
+    37,
+    213
+   ]
+  },
+  "articraft-rec-centrifugal-juicer-with-articulated-components-3985abc7fb1046e0801cca53e695bfb9/articraft/articraft-rec-centrifugal-juicer-with-articulated-components-3985abc7fb1046e0801cca53e695bfb9_juicer_drip_tray_pull": {
+   "folder": "articraft__rec_centrifugal_juicer_with_articulated_components_3985abc7fb1046e0801cca53e695bfb9",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_centrifugal_juicer_with_articulated_components_3985abc7fb1046e0801cca53e695bfb9/juicer_drip_tray_pull_mano.npz",
+   "crop": [
+    37,
+    243
+   ]
+  },
+  "articraft-rec-centrifugal-juicer-with-articulated-components-3a6761ab700042f389e67089e75fe646/articraft/articraft-rec-centrifugal-juicer-with-articulated-components-3a6761ab700042f389e67089e75fe646_juicer_drawer_pull": {
+   "folder": "articraft__rec_centrifugal_juicer_with_articulated_components_3a6761ab700042f389e67089e75fe646",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_centrifugal_juicer_with_articulated_components_3a6761ab700042f389e67089e75fe646/juicer_drawer_pull_mano.npz",
+   "crop": [
+    34,
+    297
+   ]
+  },
+  "articraft-rec-centrifugal-juicer-with-articulated-components-6521c97d5d9445fba9b1217c7cbc3596/articraft/articraft-rec-centrifugal-juicer-with-articulated-components-6521c97d5d9445fba9b1217c7cbc3596_juicer_pulp_bin_pull": {
+   "folder": "articraft__rec_centrifugal_juicer_with_articulated_components_6521c97d5d9445fba9b1217c7cbc3596",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_centrifugal_juicer_with_articulated_components_6521c97d5d9445fba9b1217c7cbc3596/juicer_pulp_bin_pull_mano.npz",
+   "crop": [
+    34,
+    255
+   ]
+  },
+  "articraft-rec-centrifugal-juicer-with-articulated-components-6f2780ee79b4419caa0f68ba128c23c3/articraft/articraft-rec-centrifugal-juicer-with-articulated-components-6f2780ee79b4419caa0f68ba128c23c3_juicer_pulp_bin_pull": {
+   "folder": "articraft__rec_centrifugal_juicer_with_articulated_components_6f2780ee79b4419caa0f68ba128c23c3",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_centrifugal_juicer_with_articulated_components_6f2780ee79b4419caa0f68ba128c23c3/juicer_pulp_bin_pull_mano.npz",
+   "crop": [
+    34,
+    267
+   ]
+  },
+  "articraft-rec-centrifugal-juicer-with-articulated-components-8cf981d5e9bd4079bfcaa4a2e5ace079/articraft/articraft-rec-centrifugal-juicer-with-articulated-components-8cf981d5e9bd4079bfcaa4a2e5ace079_juicer_drip_tray_pull": {
+   "folder": "articraft__rec_centrifugal_juicer_with_articulated_components_8cf981d5e9bd4079bfcaa4a2e5ace079",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_centrifugal_juicer_with_articulated_components_8cf981d5e9bd4079bfcaa4a2e5ace079/juicer_drip_tray_pull_mano.npz",
+   "crop": [
+    34,
+    267
+   ]
+  },
+  "articraft-rec-centrifugal-juicer-with-articulated-components-981d9af5c7b0467782d060d58a60dac9/articraft/articraft-rec-centrifugal-juicer-with-articulated-components-981d9af5c7b0467782d060d58a60dac9_juicer_drip_tray_pull": {
+   "folder": "articraft__rec_centrifugal_juicer_with_articulated_components_981d9af5c7b0467782d060d58a60dac9",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_centrifugal_juicer_with_articulated_components_981d9af5c7b0467782d060d58a60dac9/juicer_drip_tray_pull_mano.npz",
+   "crop": [
+    34,
+    261
+   ]
+  },
+  "articraft-rec-centrifugal-juicer-with-articulated-components-a3dba0207b1246d39c6be083d1686933/articraft/articraft-rec-centrifugal-juicer-with-articulated-components-a3dba0207b1246d39c6be083d1686933_juicer_pulp_tray": {
+   "folder": "articraft__rec_centrifugal_juicer_with_articulated_components_a3dba0207b1246d39c6be083d1686933",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_centrifugal_juicer_with_articulated_components_a3dba0207b1246d39c6be083d1686933/juicer_pulp_tray_mano.npz",
+   "crop": [
+    37,
+    297
+   ]
+  },
+  "articraft-rec-desktop-hole-punch-with-articulated-components-8b89afd96d7d4214b4aec10871ae973d/articraft/articraft-rec-desktop-hole-punch-with-articulated-components-8b89afd96d7d4214b4aec10871ae973d_hole_punch_empty_tray": {
+   "folder": "articraft__rec_desktop_hole_punch_with_articulated_components_8b89afd96d7d4214b4aec10871ae973d",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_desktop_hole_punch_with_articulated_components_8b89afd96d7d4214b4aec10871ae973d/hole_punch_empty_tray_mano.npz",
+   "crop": [
+    34,
+    231
+   ]
+  },
+  "articraft-rec-desktop-hole-punch-with-articulated-components-a398d4e0431d4614b2c3e28061e10dbf/articraft/articraft-rec-desktop-hole-punch-with-articulated-components-a398d4e0431d4614b2c3e28061e10dbf_hole_punch_tray_pull": {
+   "folder": "articraft__rec_desktop_hole_punch_with_articulated_components_a398d4e0431d4614b2c3e28061e10dbf",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_desktop_hole_punch_with_articulated_components_a398d4e0431d4614b2c3e28061e10dbf/hole_punch_tray_pull_mano.npz",
+   "crop": [
+    37,
+    306
+   ]
+  },
+  "articraft-rec-desktop-hole-punch-with-articulated-components-a7e55adb3d6941b7a506f097db4da994/articraft/articraft-rec-desktop-hole-punch-with-articulated-components-a7e55adb3d6941b7a506f097db4da994_hole_punch_chad_drawer": {
+   "folder": "articraft__rec_desktop_hole_punch_with_articulated_components_a7e55adb3d6941b7a506f097db4da994",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_desktop_hole_punch_with_articulated_components_a7e55adb3d6941b7a506f097db4da994/hole_punch_chad_drawer_mano.npz",
+   "crop": [
+    34,
+    321
+   ]
+  },
+  "articraft-rec-desktop-hole-punch-with-articulated-components-b9dd9f951ab24434b00c6e51bbc90d94/articraft/articraft-rec-desktop-hole-punch-with-articulated-components-b9dd9f951ab24434b00c6e51bbc90d94_hole_punch_ruler_guide_slide": {
+   "folder": "articraft__rec_desktop_hole_punch_with_articulated_components_b9dd9f951ab24434b00c6e51bbc90d94",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_desktop_hole_punch_with_articulated_components_b9dd9f951ab24434b00c6e51bbc90d94/hole_punch_ruler_guide_slide_mano.npz",
+   "crop": [
+    34,
+    291
+   ]
+  },
+  "articraft-rec-desktop-pc-tower-0003/articraft/articraft-rec-desktop-pc-tower-0003_pc_tower_optical_tray": {
+   "folder": "articraft__rec_desktop_pc_tower_0003",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_desktop_pc_tower_0003/pc_tower_optical_tray_mano.npz",
+   "crop": [
+    36,
+    307
+   ]
+  },
+  "articraft-rec-desktop-pc-tower-0004/articraft/articraft-rec-desktop-pc-tower-0004_pc_tower_optical_tray": {
+   "folder": "articraft__rec_desktop_pc_tower_0004",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_desktop_pc_tower_0004/pc_tower_optical_tray_mano.npz",
+   "crop": [
+    42,
+    321
+   ]
+  },
+  "articraft-rec-desktop-pc-tower-2f53c14e94f4436abd964fb55011279d/articraft/articraft-rec-desktop-pc-tower-2f53c14e94f4436abd964fb55011279d_pc_case_optical_tray": {
+   "folder": "articraft__rec_desktop_pc_tower_2f53c14e94f4436abd964fb55011279d",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_desktop_pc_tower_2f53c14e94f4436abd964fb55011279d/pc_case_optical_tray_mano.npz",
+   "crop": [
+    34,
+    270
+   ]
+  },
+  "articraft-rec-desktop-pc-tower-5b6a202510db4e9ea8fb6fe8e2536bb9/articraft/articraft-rec-desktop-pc-tower-5b6a202510db4e9ea8fb6fe8e2536bb9_pc_case_psu_tray_pull": {
+   "folder": "articraft__rec_desktop_pc_tower_5b6a202510db4e9ea8fb6fe8e2536bb9",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_desktop_pc_tower_5b6a202510db4e9ea8fb6fe8e2536bb9/pc_case_psu_tray_pull_mano.npz",
+   "crop": [
+    34,
+    297
+   ]
+  },
+  "articraft-rec-desktop-pencil-sharpener-with-hand-crank-and-drawer-9071c729b94b4bcd9a69eb52e0b8c5e9/articraft/articraft-rec-desktop-pencil-sharpener-with-hand-crank-and-drawer-9071c729b94b4bcd9a69eb52e0b8c5e9_pencil_sharpener_drawer": {
+   "folder": "articraft__rec_desktop_pencil_sharpener_with_hand_crank_and_drawer_9071c729b94b4bcd9a69eb52e0b8c5e9",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_desktop_pencil_sharpener_with_hand_crank_and_drawer_9071c729b94b4bcd9a69eb52e0b8c5e9/pencil_sharpener_drawer_mano.npz",
+   "crop": [
+    34,
+    330
+   ]
+  },
+  "articraft-rec-desktop-pencil-sharpener-with-hand-crank-and-drawer-d8271e6801304cb596736c13a8127e65/articraft/articraft-rec-desktop-pencil-sharpener-with-hand-crank-and-drawer-d8271e6801304cb596736c13a8127e65_pencil_sharpener_drawer": {
+   "folder": "articraft__rec_desktop_pencil_sharpener_with_hand_crank_and_drawer_d8271e6801304cb596736c13a8127e65",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_desktop_pencil_sharpener_with_hand_crank_and_drawer_d8271e6801304cb596736c13a8127e65/pencil_sharpener_drawer_mano.npz",
+   "crop": [
+    34,
+    321
+   ]
+  },
+  "articraft-rec-desktop-stapler-with-hinged-top-arm-1f0a6d1208c14e8f84ca46905d3e62c3/articraft/articraft-rec-desktop-stapler-with-hinged-top-arm-1f0a6d1208c14e8f84ca46905d3e62c3_stapler_staple_tray": {
+   "folder": "articraft__rec_desktop_stapler_with_hinged_top_arm_1f0a6d1208c14e8f84ca46905d3e62c3",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_desktop_stapler_with_hinged_top_arm_1f0a6d1208c14e8f84ca46905d3e62c3/stapler_staple_tray_mano.npz",
+   "crop": [
+    34,
+    321
+   ]
+  },
+  "articraft-rec-desktop-stapler-with-hinged-top-arm-a7feac7ac12543788ba3fd0f8ccc034e/articraft/articraft-rec-desktop-stapler-with-hinged-top-arm-a7feac7ac12543788ba3fd0f8ccc034e_stapler_staple_tray_pull_push": {
+   "folder": "articraft__rec_desktop_stapler_with_hinged_top_arm_a7feac7ac12543788ba3fd0f8ccc034e",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_desktop_stapler_with_hinged_top_arm_a7feac7ac12543788ba3fd0f8ccc034e/stapler_staple_tray_pull_push_mano.npz",
+   "crop": [
+    34,
+    303
+   ]
+  },
+  "articraft-rec-desktop-stapler-with-hinged-top-arm-d9afd332074446daa63dd83024551254/articraft/articraft-rec-desktop-stapler-with-hinged-top-arm-d9afd332074446daa63dd83024551254_stapler_tray_pull": {
+   "folder": "articraft__rec_desktop_stapler_with_hinged_top_arm_d9afd332074446daa63dd83024551254",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_desktop_stapler_with_hinged_top_arm_d9afd332074446daa63dd83024551254/stapler_tray_pull_mano.npz",
+   "crop": [
+    37,
+    267
+   ]
+  },
+  "articraft-rec-easel-922394e82b674e71944b16b5daa2ba49/articraft/articraft-rec-easel-922394e82b674e71944b16b5daa2ba49_easel_raise_ledge": {
+   "folder": "articraft__rec_easel_922394e82b674e71944b16b5daa2ba49",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_easel_922394e82b674e71944b16b5daa2ba49/easel_raise_ledge_mano.npz",
+   "crop": [
+    59,
+    306
+   ]
+  },
+  "articraft-rec-espresso-machine-with-articulated-components-48caf69bcf584e2f914b93139ffaf903/articraft/articraft-rec-espresso-machine-with-articulated-components-48caf69bcf584e2f914b93139ffaf903_espresso_drip_tray_pull": {
+   "folder": "articraft__rec_espresso_machine_with_articulated_components_48caf69bcf584e2f914b93139ffaf903",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_espresso_machine_with_articulated_components_48caf69bcf584e2f914b93139ffaf903/espresso_drip_tray_pull_mano.npz",
+   "crop": [
+    37,
+    249
+   ]
+  },
+  "articraft-rec-fidget-toy-6bf45e62c67345a59b989700abd2069a/articraft/articraft-rec-fidget-toy-6bf45e62c67345a59b989700abd2069a_slider_fidget_thumb_slide": {
+   "folder": "articraft__rec_fidget_toy_6bf45e62c67345a59b989700abd2069a",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_fidget_toy_6bf45e62c67345a59b989700abd2069a/slider_fidget_thumb_slide_mano.npz",
+   "crop": [
+    38,
+    327
+   ]
+  },
+  "articraft-rec-fidget-toy-b7f1fb641b334827892db339b4d6563a/articraft/articraft-rec-fidget-toy-b7f1fb641b334827892db339b4d6563a_slider_fidget_slide": {
+   "folder": "articraft__rec_fidget_toy_b7f1fb641b334827892db339b4d6563a",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_fidget_toy_b7f1fb641b334827892db339b4d6563a/slider_fidget_slide_mano.npz",
+   "crop": [
+    38,
+    333
+   ]
+  },
+  "articraft-rec-flatbed-scanner-with-hinged-lid-0004/articraft/articraft-rec-flatbed-scanner-with-hinged-lid-0004_printer_tray_pull_and_push": {
+   "folder": "articraft__rec_flatbed_scanner_with_hinged_lid_0004",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_flatbed_scanner_with_hinged_lid_0004/printer_tray_pull_and_push_mano.npz",
+   "crop": [
+    34,
+    285
+   ]
+  },
+  "articraft-rec-flatbed-scanner-with-hinged-lid-473f045f6c104b15a24f12c1db294380/articraft/articraft-rec-flatbed-scanner-with-hinged-lid-473f045f6c104b15a24f12c1db294380_flatbed_scanner_film_tray": {
+   "folder": "articraft__rec_flatbed_scanner_with_hinged_lid_473f045f6c104b15a24f12c1db294380",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_flatbed_scanner_with_hinged_lid_473f045f6c104b15a24f12c1db294380/flatbed_scanner_film_tray_mano.npz",
+   "crop": [
+    37,
+    267
+   ]
+  },
+  "articraft-rec-flatbed-scanner-with-hinged-lid-74a2db1034c9495eb2aa749dca96dccd/articraft/articraft-rec-flatbed-scanner-with-hinged-lid-74a2db1034c9495eb2aa749dca96dccd_film_scanner_tray_out_and_in": {
+   "folder": "articraft__rec_flatbed_scanner_with_hinged_lid_74a2db1034c9495eb2aa749dca96dccd",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_flatbed_scanner_with_hinged_lid_74a2db1034c9495eb2aa749dca96dccd/film_scanner_tray_out_and_in_mano.npz",
+   "crop": [
+    38,
+    270
+   ]
+  },
+  "articraft-rec-flatbed-scanner-with-hinged-lid-af7760f75554471d937e86253472dd43/articraft/articraft-rec-flatbed-scanner-with-hinged-lid-af7760f75554471d937e86253472dd43_film_scanner_tray_pull": {
+   "folder": "articraft__rec_flatbed_scanner_with_hinged_lid_af7760f75554471d937e86253472dd43",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_flatbed_scanner_with_hinged_lid_af7760f75554471d937e86253472dd43/film_scanner_tray_pull_mano.npz",
+   "crop": [
+    37,
+    321
+   ]
+  },
+  "articraft-rec-flatbed-scanner-with-hinged-lid-d05fa8c959b6483c8e107c7c7f9bba4c/articraft/articraft-rec-flatbed-scanner-with-hinged-lid-d05fa8c959b6483c8e107c7c7f9bba4c_film_scanner_tray_out_and_in": {
+   "folder": "articraft__rec_flatbed_scanner_with_hinged_lid_d05fa8c959b6483c8e107c7c7f9bba4c",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_flatbed_scanner_with_hinged_lid_d05fa8c959b6483c8e107c7c7f9bba4c/film_scanner_tray_out_and_in_mano.npz",
+   "crop": [
+    34,
+    279
+   ]
+  },
+  "articraft-rec-flatbed-scanner-with-hinged-lid-e00810fe6c2540bca664ec570e31a245/articraft/articraft-rec-flatbed-scanner-with-hinged-lid-e00810fe6c2540bca664ec570e31a245_film_scanner_tray_pull": {
+   "folder": "articraft__rec_flatbed_scanner_with_hinged_lid_e00810fe6c2540bca664ec570e31a245",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_flatbed_scanner_with_hinged_lid_e00810fe6c2540bca664ec570e31a245/film_scanner_tray_pull_mano.npz",
+   "crop": [
+    37,
+    243
+   ]
+  },
+  "articraft-rec-flatbed-scanner-with-hinged-lid-ff388597b1e74278baf2b6751251a1b3/articraft/articraft-rec-flatbed-scanner-with-hinged-lid-ff388597b1e74278baf2b6751251a1b3_film_scanner_tray_pull": {
+   "folder": "articraft__rec_flatbed_scanner_with_hinged_lid_ff388597b1e74278baf2b6751251a1b3",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_flatbed_scanner_with_hinged_lid_ff388597b1e74278baf2b6751251a1b3/film_scanner_tray_pull_mano.npz",
+   "crop": [
+    37,
+    258
+   ]
+  },
+  "articraft-rec-glasses-02a199df1f3e4f4fbd61de94c87210fb/articraft/articraft-rec-glasses-02a199df1f3e4f4fbd61de94c87210fb_glasses_telescoping_temple": {
+   "folder": "articraft__rec_glasses_02a199df1f3e4f4fbd61de94c87210fb",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_glasses_02a199df1f3e4f4fbd61de94c87210fb/glasses_telescoping_temple_mano.npz",
+   "crop": [
+    35,
+    333
+   ]
+  },
+  "articraft-rec-panini-press-with-clamshell-lid-310e70dfa85942e398613a78ca0a3a9e/articraft/articraft-rec-panini-press-with-clamshell-lid-310e70dfa85942e398613a78ca0a3a9e_panini_press_grease_drawer": {
+   "folder": "articraft__rec_panini_press_with_clamshell_lid_310e70dfa85942e398613a78ca0a3a9e",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_panini_press_with_clamshell_lid_310e70dfa85942e398613a78ca0a3a9e/panini_press_grease_drawer_mano.npz",
+   "crop": [
+    51,
+    283
+   ]
+  },
+  "articraft-rec-panini-press-with-clamshell-lid-c33af7b5a5e2423da80585a6fb2a1259/articraft/articraft-rec-panini-press-with-clamshell-lid-c33af7b5a5e2423da80585a6fb2a1259_panini_press_grease_drawer": {
+   "folder": "articraft__rec_panini_press_with_clamshell_lid_c33af7b5a5e2423da80585a6fb2a1259",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_panini_press_with_clamshell_lid_c33af7b5a5e2423da80585a6fb2a1259/panini_press_grease_drawer_mano.npz",
+   "crop": [
+    37,
+    297
+   ]
+  },
+  "articraft-rec-panini-press-with-clamshell-lid-c99bc78263a840ea8aedfb7242fe3201/articraft/articraft-rec-panini-press-with-clamshell-lid-c99bc78263a840ea8aedfb7242fe3201_panini_press_grease_drawer": {
+   "folder": "articraft__rec_panini_press_with_clamshell_lid_c99bc78263a840ea8aedfb7242fe3201",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_panini_press_with_clamshell_lid_c99bc78263a840ea8aedfb7242fe3201/panini_press_grease_drawer_mano.npz",
+   "crop": [
+    37,
+    321
+   ]
+  },
+  "articraft-rec-panini-press-with-clamshell-lid-e17edbe02fd64b2894d8bcd217e377fb/articraft/articraft-rec-panini-press-with-clamshell-lid-e17edbe02fd64b2894d8bcd217e377fb_panini_press_drip_tray": {
+   "folder": "articraft__rec_panini_press_with_clamshell_lid_e17edbe02fd64b2894d8bcd217e377fb",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_panini_press_with_clamshell_lid_e17edbe02fd64b2894d8bcd217e377fb/panini_press_drip_tray_mano.npz",
+   "crop": [
+    49,
+    292
+   ]
+  },
+  "articraft-rec-panini-press-with-clamshell-lid-f881998eeed3491b925ab575d6abcb60/articraft/articraft-rec-panini-press-with-clamshell-lid-f881998eeed3491b925ab575d6abcb60_panini_press_drip_tray": {
+   "folder": "articraft__rec_panini_press_with_clamshell_lid_f881998eeed3491b925ab575d6abcb60",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_panini_press_with_clamshell_lid_f881998eeed3491b925ab575d6abcb60/panini_press_drip_tray_mano.npz",
+   "crop": [
+    34,
+    237
+   ]
+  },
+  "articraft-rec-panini-press-with-clamshell-lid-fb8036f098c24a0e8db309b0e7b3442c/articraft/articraft-rec-panini-press-with-clamshell-lid-fb8036f098c24a0e8db309b0e7b3442c_panini_press_grease_drawer": {
+   "folder": "articraft__rec_panini_press_with_clamshell_lid_fb8036f098c24a0e8db309b0e7b3442c",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_panini_press_with_clamshell_lid_fb8036f098c24a0e8db309b0e7b3442c/panini_press_grease_drawer_mano.npz",
+   "crop": [
+    47,
+    296
+   ]
+  },
+  "articraft-rec-pet-door-flap-286bb257ba6a4713a7005401e6a7c492/articraft/articraft-rec-pet-door-flap-286bb257ba6a4713a7005401e6a7c492_pet_door_lockout_slide": {
+   "folder": "articraft__rec_pet_door_flap_286bb257ba6a4713a7005401e6a7c492",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_pet_door_flap_286bb257ba6a4713a7005401e6a7c492/pet_door_lockout_slide_mano.npz",
+   "crop": [
+    39,
+    281
+   ]
+  },
+  "articraft-rec-pet-door-flap-e7f91861e4954c2ebd57ef60f175fed6/articraft/articraft-rec-pet-door-flap-e7f91861e4954c2ebd57ef60f175fed6_pet_door_security_cover": {
+   "folder": "articraft__rec_pet_door_flap_e7f91861e4954c2ebd57ef60f175fed6",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_pet_door_flap_e7f91861e4954c2ebd57ef60f175fed6/pet_door_security_cover_mano.npz",
+   "crop": [
+    46,
+    270
+   ]
+  },
+  "articraft-rec-remote-2e0658a4b88e465792338ef478c08992/articraft/articraft-rec-remote-2e0658a4b88e465792338ef478c08992_remote_slide_cover": {
+   "folder": "articraft__rec_remote_2e0658a4b88e465792338ef478c08992",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_remote_2e0658a4b88e465792338ef478c08992/remote_slide_cover_mano.npz",
+   "crop": [
+    38,
+    309
+   ]
+  },
+  "articraft-rec-remote-5694be04c13d4423a632309a1da04af1/articraft/articraft-rec-remote-5694be04c13d4423a632309a1da04af1_remote_slide_cover_press_button": {
+   "folder": "articraft__rec_remote_5694be04c13d4423a632309a1da04af1",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_remote_5694be04c13d4423a632309a1da04af1/remote_slide_cover_press_button_mano.npz",
+   "crop": [
+    32,
+    329
+   ]
+  },
+  "articraft-rec-remote-6f460959fec74207936637d980023523/articraft/articraft-rec-remote-6f460959fec74207936637d980023523_presenter_remote_keyboard_tray": {
+   "folder": "articraft__rec_remote_6f460959fec74207936637d980023523",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_remote_6f460959fec74207936637d980023523/presenter_remote_keyboard_tray_mano.npz",
+   "crop": [
+    38,
+    309
+   ]
+  },
+  "articraft-rec-remote-aa09636370164bcdb389a78cb42f92ba/articraft/articraft-rec-remote-aa09636370164bcdb389a78cb42f92ba_presenter_remote_keyboard_tray": {
+   "folder": "articraft__rec_remote_aa09636370164bcdb389a78cb42f92ba",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_remote_aa09636370164bcdb389a78cb42f92ba/presenter_remote_keyboard_tray_mano.npz",
+   "crop": [
+    38,
+    312
+   ]
+  },
+  "articraft-rec-retractable-utility-knife-0001/articraft/articraft-rec-retractable-utility-knife-0001_utility_knife_extend_blade": {
+   "folder": "articraft__rec_retractable_utility_knife_0001",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_retractable_utility_knife_0001/utility_knife_extend_blade_mano.npz",
+   "crop": [
+    38,
+    327
+   ]
+  },
+  "articraft-rec-retractable-utility-knife-0003/articraft/articraft-rec-retractable-utility-knife-0003_utility_knife_extend_blade": {
+   "folder": "articraft__rec_retractable_utility_knife_0003",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_retractable_utility_knife_0003/utility_knife_extend_blade_mano.npz",
+   "crop": [
+    38,
+    318
+   ]
+  },
+  "articraft-rec-retractable-utility-knife-06f439ccf2f64bcaa98abfc8fc7f5ba8/articraft/articraft-rec-retractable-utility-knife-06f439ccf2f64bcaa98abfc8fc7f5ba8_utility_knife_extend_blade": {
+   "folder": "articraft__rec_retractable_utility_knife_06f439ccf2f64bcaa98abfc8fc7f5ba8",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_retractable_utility_knife_06f439ccf2f64bcaa98abfc8fc7f5ba8/utility_knife_extend_blade_mano.npz",
+   "crop": [
+    38,
+    306
+   ]
+  },
+  "articraft-rec-retractable-utility-knife-0a8e2e64a623474a9355b803c22ca82a/articraft/articraft-rec-retractable-utility-knife-0a8e2e64a623474a9355b803c22ca82a_utility_knife_extend_blade": {
+   "folder": "articraft__rec_retractable_utility_knife_0a8e2e64a623474a9355b803c22ca82a",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_retractable_utility_knife_0a8e2e64a623474a9355b803c22ca82a/utility_knife_extend_blade_mano.npz",
+   "crop": [
+    38,
+    318
+   ]
+  },
+  "articraft-rec-retractable-utility-knife-2ac43441a04647d7b2adce59bd6662f2/articraft/articraft-rec-retractable-utility-knife-2ac43441a04647d7b2adce59bd6662f2_utility_knife_extend_blade": {
+   "folder": "articraft__rec_retractable_utility_knife_2ac43441a04647d7b2adce59bd6662f2",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_retractable_utility_knife_2ac43441a04647d7b2adce59bd6662f2/utility_knife_extend_blade_mano.npz",
+   "crop": [
+    38,
+    306
+   ]
+  },
+  "articraft-rec-retractable-utility-knife-5a8cecb7e70e4d5e86a5da7778e56b3a/articraft/articraft-rec-retractable-utility-knife-5a8cecb7e70e4d5e86a5da7778e56b3a_utility_knife_extend_blade": {
+   "folder": "articraft__rec_retractable_utility_knife_5a8cecb7e70e4d5e86a5da7778e56b3a",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_retractable_utility_knife_5a8cecb7e70e4d5e86a5da7778e56b3a/utility_knife_extend_blade_mano.npz",
+   "crop": [
+    38,
+    318
+   ]
+  },
+  "articraft-rec-retractable-utility-knife-798e97109061433d8b043a2c814d3a00/articraft/articraft-rec-retractable-utility-knife-798e97109061433d8b043a2c814d3a00_utility_knife_extend_blade": {
+   "folder": "articraft__rec_retractable_utility_knife_798e97109061433d8b043a2c814d3a00",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_retractable_utility_knife_798e97109061433d8b043a2c814d3a00/utility_knife_extend_blade_mano.npz",
+   "crop": [
+    38,
+    309
+   ]
+  },
+  "articraft-rec-retractable-utility-knife-7dce33d5a5954fc0afe4a4633546ca6a/articraft/articraft-rec-retractable-utility-knife-7dce33d5a5954fc0afe4a4633546ca6a_utility_knife_extend_blade": {
+   "folder": "articraft__rec_retractable_utility_knife_7dce33d5a5954fc0afe4a4633546ca6a",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_retractable_utility_knife_7dce33d5a5954fc0afe4a4633546ca6a/utility_knife_extend_blade_mano.npz",
+   "crop": [
+    35,
+    329
+   ]
+  },
+  "articraft-rec-retractable-utility-knife-904d1340a9c44113972ae4639da8e44b/articraft/articraft-rec-retractable-utility-knife-904d1340a9c44113972ae4639da8e44b_utility_knife_extend_retract": {
+   "folder": "articraft__rec_retractable_utility_knife_904d1340a9c44113972ae4639da8e44b",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_retractable_utility_knife_904d1340a9c44113972ae4639da8e44b/utility_knife_extend_retract_mano.npz",
+   "crop": [
+    38,
+    306
+   ]
+  },
+  "articraft-rec-retractable-utility-knife-ca73b75711f14728811e0eb20df2279f/articraft/articraft-rec-retractable-utility-knife-ca73b75711f14728811e0eb20df2279f_utility_knife_extend_blade": {
+   "folder": "articraft__rec_retractable_utility_knife_ca73b75711f14728811e0eb20df2279f",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_retractable_utility_knife_ca73b75711f14728811e0eb20df2279f/utility_knife_extend_blade_mano.npz",
+   "crop": [
+    38,
+    318
+   ]
+  },
+  "articraft-rec-retractable-utility-knife-cb12e7d3c7ca49ac821ec3cb8184cf0c/articraft/articraft-rec-retractable-utility-knife-cb12e7d3c7ca49ac821ec3cb8184cf0c_utility_knife_extend_retract": {
+   "folder": "articraft__rec_retractable_utility_knife_cb12e7d3c7ca49ac821ec3cb8184cf0c",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_retractable_utility_knife_cb12e7d3c7ca49ac821ec3cb8184cf0c/utility_knife_extend_retract_mano.npz",
+   "crop": [
+    38,
+    315
+   ]
+  },
+  "articraft-rec-retractable-utility-knife-d025797ef7774315ac00131eb9c6b03f/articraft/articraft-rec-retractable-utility-knife-d025797ef7774315ac00131eb9c6b03f_utility_knife_extend_blade": {
+   "folder": "articraft__rec_retractable_utility_knife_d025797ef7774315ac00131eb9c6b03f",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_retractable_utility_knife_d025797ef7774315ac00131eb9c6b03f/utility_knife_extend_blade_mano.npz",
+   "crop": [
+    38,
+    309
+   ]
+  },
+  "articraft-rec-sewing-box-with-simple-hinged-lid-730b454ffa8e4a9b865863906ab80a44/articraft/articraft-rec-sewing-box-with-simple-hinged-lid-730b454ffa8e4a9b865863906ab80a44_sewing_box_drawer_pull": {
+   "folder": "articraft__rec_sewing_box_with_simple_hinged_lid_730b454ffa8e4a9b865863906ab80a44",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_sewing_box_with_simple_hinged_lid_730b454ffa8e4a9b865863906ab80a44/sewing_box_drawer_pull_mano.npz",
+   "crop": [
+    45,
+    306
+   ]
+  },
+  "articraft-rec-sewing-box-with-simple-hinged-lid-834586f20cf8400b97e1ed9c20f5377b/articraft/articraft-rec-sewing-box-with-simple-hinged-lid-834586f20cf8400b97e1ed9c20f5377b_sewing_box_drawer_pull": {
+   "folder": "articraft__rec_sewing_box_with_simple_hinged_lid_834586f20cf8400b97e1ed9c20f5377b",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_sewing_box_with_simple_hinged_lid_834586f20cf8400b97e1ed9c20f5377b/sewing_box_drawer_pull_mano.npz",
+   "crop": [
+    37,
+    249
+   ]
+  },
+  "articraft-rec-stand-mixer-097f1adc5cec45b8a775fb0a84b62b43/articraft/articraft-rec-stand-mixer-097f1adc5cec45b8a775fb0a84b62b43_stand_mixer_bowl_slide": {
+   "folder": "articraft__rec_stand_mixer_097f1adc5cec45b8a775fb0a84b62b43",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_stand_mixer_097f1adc5cec45b8a775fb0a84b62b43/stand_mixer_bowl_slide_mano.npz",
+   "crop": [
+    64,
+    275
+   ]
+  },
+  "articraft-rec-stand-mixer-0bafba91e5bc4f44883cbdd7d902ebce/articraft/articraft-rec-stand-mixer-0bafba91e5bc4f44883cbdd7d902ebce_stand_mixer_bowl_slide": {
+   "folder": "articraft__rec_stand_mixer_0bafba91e5bc4f44883cbdd7d902ebce",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_stand_mixer_0bafba91e5bc4f44883cbdd7d902ebce/stand_mixer_bowl_slide_mano.npz",
+   "crop": [
+    34,
+    321
+   ]
+  },
+  "articraft-rec-stand-mixer-0d29e9f37ed64d5ebb263ef275985e75/articraft/articraft-rec-stand-mixer-0d29e9f37ed64d5ebb263ef275985e75_stand_mixer_bowl_slide": {
+   "folder": "articraft__rec_stand_mixer_0d29e9f37ed64d5ebb263ef275985e75",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_stand_mixer_0d29e9f37ed64d5ebb263ef275985e75/stand_mixer_bowl_slide_mano.npz",
+   "crop": [
+    37,
+    231
+   ]
+  },
+  "articraft-rec-stand-mixer-185f70a29065483fb345b445a8f83ff5/articraft/articraft-rec-stand-mixer-185f70a29065483fb345b445a8f83ff5_stand_mixer_bowl_lift": {
+   "folder": "articraft__rec_stand_mixer_185f70a29065483fb345b445a8f83ff5",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_stand_mixer_185f70a29065483fb345b445a8f83ff5/stand_mixer_bowl_lift_mano.npz",
+   "crop": [
+    50,
+    307
+   ]
+  },
+  "articraft-rec-syringe-0001/articraft/articraft-rec-syringe-0001_syringe_draw_and_push": {
+   "folder": "articraft__rec_syringe_0001",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_syringe_0001/syringe_draw_and_push_mano.npz",
+   "crop": [
+    38,
+    318
+   ]
+  },
+  "articraft-rec-syringe-0003/articraft/articraft-rec-syringe-0003_syringe_push_and_draw": {
+   "folder": "articraft__rec_syringe_0003",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_syringe_0003/syringe_push_and_draw_mano.npz",
+   "crop": [
+    38,
+    318
+   ]
+  },
+  "articraft-rec-syringe-0004/articraft/articraft-rec-syringe-0004_syringe_draw_and_push": {
+   "folder": "articraft__rec_syringe_0004",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_syringe_0004/syringe_draw_and_push_mano.npz",
+   "crop": [
+    38,
+    324
+   ]
+  },
+  "articraft-rec-syringe-0005/articraft/articraft-rec-syringe-0005_syringe_push_and_draw": {
+   "folder": "articraft__rec_syringe_0005",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_syringe_0005/syringe_push_and_draw_mano.npz",
+   "crop": [
+    38,
+    324
+   ]
+  },
+  "articraft-rec-syringe-01774fcef6fa41d7b54c042512060dce/articraft/articraft-rec-syringe-01774fcef6fa41d7b54c042512060dce_syringe_push_and_draw": {
+   "folder": "articraft__rec_syringe_01774fcef6fa41d7b54c042512060dce",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_syringe_01774fcef6fa41d7b54c042512060dce/syringe_push_and_draw_mano.npz",
+   "crop": [
+    38,
+    318
+   ]
+  },
+  "articraft-rec-syringe-1eb7ac68f132424bb19ff5ac8d664fa9/articraft/articraft-rec-syringe-1eb7ac68f132424bb19ff5ac8d664fa9_syringe_draw_and_push": {
+   "folder": "articraft__rec_syringe_1eb7ac68f132424bb19ff5ac8d664fa9",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_syringe_1eb7ac68f132424bb19ff5ac8d664fa9/syringe_draw_and_push_mano.npz",
+   "crop": [
+    38,
+    315
+   ]
+  },
+  "articraft-rec-syringe-24343d0c77a843309d10942c2520d84c/articraft/articraft-rec-syringe-24343d0c77a843309d10942c2520d84c_syringe_draw_and_push": {
+   "folder": "articraft__rec_syringe_24343d0c77a843309d10942c2520d84c",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_syringe_24343d0c77a843309d10942c2520d84c/syringe_draw_and_push_mano.npz",
+   "crop": [
+    38,
+    312
+   ]
+  },
+  "articraft-rec-syringe-30ae932b3d9a40f2ba9b84074b44f033/articraft/articraft-rec-syringe-30ae932b3d9a40f2ba9b84074b44f033_syringe_pull_and_push_plunger": {
+   "folder": "articraft__rec_syringe_30ae932b3d9a40f2ba9b84074b44f033",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_syringe_30ae932b3d9a40f2ba9b84074b44f033/syringe_pull_and_push_plunger_mano.npz",
+   "crop": [
+    38,
+    327
+   ]
+  },
+  "articraft-rec-syringe-32d7e26d12be4d8497b78b6f8724e8a4/articraft/articraft-rec-syringe-32d7e26d12be4d8497b78b6f8724e8a4_syringe_draw_and_push": {
+   "folder": "articraft__rec_syringe_32d7e26d12be4d8497b78b6f8724e8a4",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_syringe_32d7e26d12be4d8497b78b6f8724e8a4/syringe_draw_and_push_mano.npz",
+   "crop": [
+    38,
+    315
+   ]
+  },
+  "articraft-rec-syringe-3fe1b6ef031248bd87ab96d370584325/articraft/articraft-rec-syringe-3fe1b6ef031248bd87ab96d370584325_syringe_draw_and_push": {
+   "folder": "articraft__rec_syringe_3fe1b6ef031248bd87ab96d370584325",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_syringe_3fe1b6ef031248bd87ab96d370584325/syringe_draw_and_push_mano.npz",
+   "crop": [
+    38,
+    309
+   ]
+  },
+  "articraft-rec-syringe-451bd8e3c2eb47ab834874c43cdf8a98/articraft/articraft-rec-syringe-451bd8e3c2eb47ab834874c43cdf8a98_syringe_draw_and_push": {
+   "folder": "articraft__rec_syringe_451bd8e3c2eb47ab834874c43cdf8a98",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_syringe_451bd8e3c2eb47ab834874c43cdf8a98/syringe_draw_and_push_mano.npz",
+   "crop": [
+    38,
+    318
+   ]
+  },
+  "articraft-rec-syringe-468c6d904e764d23bc67758e6a96a49d/articraft/articraft-rec-syringe-468c6d904e764d23bc67758e6a96a49d_syringe_draw_and_inject": {
+   "folder": "articraft__rec_syringe_468c6d904e764d23bc67758e6a96a49d",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_syringe_468c6d904e764d23bc67758e6a96a49d/syringe_draw_and_inject_mano.npz",
+   "crop": [
+    38,
+    309
+   ]
+  },
+  "articraft-rec-syringe-6a9a3c4cb67a42e3a1c805fd3dfc80e5/articraft/articraft-rec-syringe-6a9a3c4cb67a42e3a1c805fd3dfc80e5_syringe_push_and_draw": {
+   "folder": "articraft__rec_syringe_6a9a3c4cb67a42e3a1c805fd3dfc80e5",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_syringe_6a9a3c4cb67a42e3a1c805fd3dfc80e5/syringe_push_and_draw_mano.npz",
+   "crop": [
+    38,
+    315
+   ]
+  },
+  "articraft-rec-syringe-6a9c65b7c5db4472ac97ef0bd95d4eab/articraft/articraft-rec-syringe-6a9c65b7c5db4472ac97ef0bd95d4eab_syringe_draw_and_push": {
+   "folder": "articraft__rec_syringe_6a9c65b7c5db4472ac97ef0bd95d4eab",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_syringe_6a9c65b7c5db4472ac97ef0bd95d4eab/syringe_draw_and_push_mano.npz",
+   "crop": [
+    38,
+    315
+   ]
+  },
+  "articraft-rec-syringe-6cc9e7de03d046a0be2b029f100aff2f/articraft/articraft-rec-syringe-6cc9e7de03d046a0be2b029f100aff2f_syringe_draw_and_push": {
+   "folder": "articraft__rec_syringe_6cc9e7de03d046a0be2b029f100aff2f",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_syringe_6cc9e7de03d046a0be2b029f100aff2f/syringe_draw_and_push_mano.npz",
+   "crop": [
+    38,
+    312
+   ]
+  },
+  "articraft-rec-syringe-816785985adb46b4a2fbd3ed1db8e017/articraft/articraft-rec-syringe-816785985adb46b4a2fbd3ed1db8e017_syringe_push_and_draw": {
+   "folder": "articraft__rec_syringe_816785985adb46b4a2fbd3ed1db8e017",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_syringe_816785985adb46b4a2fbd3ed1db8e017/syringe_push_and_draw_mano.npz",
+   "crop": [
+    38,
+    315
+   ]
+  },
+  "articraft-rec-syringe-877e2f8cc048429ea7536d59ee859e13/articraft/articraft-rec-syringe-877e2f8cc048429ea7536d59ee859e13_syringe_push_and_draw": {
+   "folder": "articraft__rec_syringe_877e2f8cc048429ea7536d59ee859e13",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_syringe_877e2f8cc048429ea7536d59ee859e13/syringe_push_and_draw_mano.npz",
+   "crop": [
+    38,
+    306
+   ]
+  },
+  "articraft-rec-syringe-8bad80ff7093463d89c3a6023d5f7507/articraft/articraft-rec-syringe-8bad80ff7093463d89c3a6023d5f7507_syringe_push_and_draw": {
+   "folder": "articraft__rec_syringe_8bad80ff7093463d89c3a6023d5f7507",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_syringe_8bad80ff7093463d89c3a6023d5f7507/syringe_push_and_draw_mano.npz",
+   "crop": [
+    38,
+    318
+   ]
+  },
+  "articraft-rec-syringe-945af6966659440f94df820481c62974/articraft/articraft-rec-syringe-945af6966659440f94df820481c62974_syringe_push_and_draw": {
+   "folder": "articraft__rec_syringe_945af6966659440f94df820481c62974",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_syringe_945af6966659440f94df820481c62974/syringe_push_and_draw_mano.npz",
+   "crop": [
+    37,
+    324
+   ]
+  },
+  "articraft-rec-syringe-9d305896498d4d538274e0832bd724b0/articraft/articraft-rec-syringe-9d305896498d4d538274e0832bd724b0_syringe_push_and_draw": {
+   "folder": "articraft__rec_syringe_9d305896498d4d538274e0832bd724b0",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_syringe_9d305896498d4d538274e0832bd724b0/syringe_push_and_draw_mano.npz",
+   "crop": [
+    38,
+    306
+   ]
+  },
+  "articraft-rec-syringe-a3162327647b489e8a68178f0e766b9b/articraft/articraft-rec-syringe-a3162327647b489e8a68178f0e766b9b_syringe_draw_and_push": {
+   "folder": "articraft__rec_syringe_a3162327647b489e8a68178f0e766b9b",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_syringe_a3162327647b489e8a68178f0e766b9b/syringe_draw_and_push_mano.npz",
+   "crop": [
+    38,
+    309
+   ]
+  },
+  "articraft-rec-syringe-a3662b82adf343e293c12d4181e55193/articraft/articraft-rec-syringe-a3662b82adf343e293c12d4181e55193_syringe_draw_and_inject": {
+   "folder": "articraft__rec_syringe_a3662b82adf343e293c12d4181e55193",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_syringe_a3662b82adf343e293c12d4181e55193/syringe_draw_and_inject_mano.npz",
+   "crop": [
+    38,
+    318
+   ]
+  },
+  "articraft-rec-syringe-a4982895d8454513b6fcee4744fd2c1e/articraft/articraft-rec-syringe-a4982895d8454513b6fcee4744fd2c1e_syringe_draw_and_push": {
+   "folder": "articraft__rec_syringe_a4982895d8454513b6fcee4744fd2c1e",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_syringe_a4982895d8454513b6fcee4744fd2c1e/syringe_draw_and_push_mano.npz",
+   "crop": [
+    38,
+    318
+   ]
+  },
+  "articraft-rec-syringe-acaa23b61b7f4afc8294f805f602c020/articraft/articraft-rec-syringe-acaa23b61b7f4afc8294f805f602c020_syringe_draw_and_push": {
+   "folder": "articraft__rec_syringe_acaa23b61b7f4afc8294f805f602c020",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_syringe_acaa23b61b7f4afc8294f805f602c020/syringe_draw_and_push_mano.npz",
+   "crop": [
+    38,
+    300
+   ]
+  },
+  "articraft-rec-syringe-afd64aa7714145879f33c504f4dcf804/articraft/articraft-rec-syringe-afd64aa7714145879f33c504f4dcf804_syringe_push_and_pull": {
+   "folder": "articraft__rec_syringe_afd64aa7714145879f33c504f4dcf804",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_syringe_afd64aa7714145879f33c504f4dcf804/syringe_push_and_pull_mano.npz",
+   "crop": [
+    38,
+    327
+   ]
+  },
+  "articraft-rec-syringe-ba6a1b3e0db744828e06ef9df610498a/articraft/articraft-rec-syringe-ba6a1b3e0db744828e06ef9df610498a_syringe_draw_and_push": {
+   "folder": "articraft__rec_syringe_ba6a1b3e0db744828e06ef9df610498a",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_syringe_ba6a1b3e0db744828e06ef9df610498a/syringe_draw_and_push_mano.npz",
+   "crop": [
+    38,
+    312
+   ]
+  },
+  "articraft-rec-syringe-bdbc46d71192433ea8e78d0e9aa2ba94/articraft/articraft-rec-syringe-bdbc46d71192433ea8e78d0e9aa2ba94_syringe_push_and_draw": {
+   "folder": "articraft__rec_syringe_bdbc46d71192433ea8e78d0e9aa2ba94",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_syringe_bdbc46d71192433ea8e78d0e9aa2ba94/syringe_push_and_draw_mano.npz",
+   "crop": [
+    38,
+    324
+   ]
+  },
+  "articraft-rec-syringe-c39d2f7994f0475e8e56d7f0930d6e37/articraft/articraft-rec-syringe-c39d2f7994f0475e8e56d7f0930d6e37_syringe_draw_and_push": {
+   "folder": "articraft__rec_syringe_c39d2f7994f0475e8e56d7f0930d6e37",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_syringe_c39d2f7994f0475e8e56d7f0930d6e37/syringe_draw_and_push_mano.npz",
+   "crop": [
+    38,
+    315
+   ]
+  },
+  "articraft-rec-syringe-c538540102fc4ecbb71bfff1f275fe83/articraft/articraft-rec-syringe-c538540102fc4ecbb71bfff1f275fe83_syringe_draw_and_push": {
+   "folder": "articraft__rec_syringe_c538540102fc4ecbb71bfff1f275fe83",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_syringe_c538540102fc4ecbb71bfff1f275fe83/syringe_draw_and_push_mano.npz",
+   "crop": [
+    38,
+    318
+   ]
+  },
+  "articraft-rec-syringe-c7a81c5b89df45609faaee82f2f5ae08/articraft/articraft-rec-syringe-c7a81c5b89df45609faaee82f2f5ae08_syringe_draw_and_push": {
+   "folder": "articraft__rec_syringe_c7a81c5b89df45609faaee82f2f5ae08",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_syringe_c7a81c5b89df45609faaee82f2f5ae08/syringe_draw_and_push_mano.npz",
+   "crop": [
+    38,
+    318
+   ]
+  },
+  "articraft-rec-syringe-c8b2c4184451472ebe3b2fe57b4b7a85/articraft/articraft-rec-syringe-c8b2c4184451472ebe3b2fe57b4b7a85_syringe_push_pull_plunger": {
+   "folder": "articraft__rec_syringe_c8b2c4184451472ebe3b2fe57b4b7a85",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_syringe_c8b2c4184451472ebe3b2fe57b4b7a85/syringe_push_pull_plunger_mano.npz",
+   "crop": [
+    38,
+    318
+   ]
+  },
+  "articraft-rec-syringe-cf444fde2e794e929be9ecd9d70c0a67/articraft/articraft-rec-syringe-cf444fde2e794e929be9ecd9d70c0a67_syringe_draw_and_push": {
+   "folder": "articraft__rec_syringe_cf444fde2e794e929be9ecd9d70c0a67",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_syringe_cf444fde2e794e929be9ecd9d70c0a67/syringe_draw_and_push_mano.npz",
+   "crop": [
+    38,
+    318
+   ]
+  },
+  "articraft-rec-syringe-d02b769caa494f14881899d51ce4dcf8/articraft/articraft-rec-syringe-d02b769caa494f14881899d51ce4dcf8_syringe_push_and_draw": {
+   "folder": "articraft__rec_syringe_d02b769caa494f14881899d51ce4dcf8",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_syringe_d02b769caa494f14881899d51ce4dcf8/syringe_push_and_draw_mano.npz",
+   "crop": [
+    38,
+    306
+   ]
+  },
+  "articraft-rec-syringe-e8ae7c12c3754b479434ade19057e8d2/articraft/articraft-rec-syringe-e8ae7c12c3754b479434ade19057e8d2_syringe_draw_and_push": {
+   "folder": "articraft__rec_syringe_e8ae7c12c3754b479434ade19057e8d2",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_syringe_e8ae7c12c3754b479434ade19057e8d2/syringe_draw_and_push_mano.npz",
+   "crop": [
+    38,
+    318
+   ]
+  },
+  "articraft-rec-syringe-f06e5937f9eb4857be892eb320ef7aa6/articraft/articraft-rec-syringe-f06e5937f9eb4857be892eb320ef7aa6_syringe_draw_and_push": {
+   "folder": "articraft__rec_syringe_f06e5937f9eb4857be892eb320ef7aa6",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_syringe_f06e5937f9eb4857be892eb320ef7aa6/syringe_draw_and_push_mano.npz",
+   "crop": [
+    38,
+    318
+   ]
+  },
+  "articraft-rec-syringe-f4758bcd559f49dd87ddc577bf9a7c8f/articraft/articraft-rec-syringe-f4758bcd559f49dd87ddc577bf9a7c8f_syringe_draw_and_push": {
+   "folder": "articraft__rec_syringe_f4758bcd559f49dd87ddc577bf9a7c8f",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_syringe_f4758bcd559f49dd87ddc577bf9a7c8f/syringe_draw_and_push_mano.npz",
+   "crop": [
+    38,
+    312
+   ]
+  },
+  "articraft-rec-syringe-f5fdd4c269384849a664eee0b10e19af/articraft/articraft-rec-syringe-f5fdd4c269384849a664eee0b10e19af_syringe_draw_and_push": {
+   "folder": "articraft__rec_syringe_f5fdd4c269384849a664eee0b10e19af",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_syringe_f5fdd4c269384849a664eee0b10e19af/syringe_draw_and_push_mano.npz",
+   "crop": [
+    38,
+    330
+   ]
+  },
+  "articraft-rec-syringe-f62c97714d15477d8e25872a43017830/articraft/articraft-rec-syringe-f62c97714d15477d8e25872a43017830_syringe_draw_and_push": {
+   "folder": "articraft__rec_syringe_f62c97714d15477d8e25872a43017830",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_syringe_f62c97714d15477d8e25872a43017830/syringe_draw_and_push_mano.npz",
+   "crop": [
+    38,
+    312
+   ]
+  },
+  "articraft-rec-syringe-fde14c88825e49d5b5348f680ce00c63/articraft/articraft-rec-syringe-fde14c88825e49d5b5348f680ce00c63_syringe_push_and_draw": {
+   "folder": "articraft__rec_syringe_fde14c88825e49d5b5348f680ce00c63",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_syringe_fde14c88825e49d5b5348f680ce00c63/syringe_push_and_draw_mano.npz",
+   "crop": [
+    38,
+    312
+   ]
+  },
+  "artiverse-fpModel-296b43e62a47818108187de2baa6011f06403446/artiverse/artiverse-fpModel-296b43e62a47818108187de2baa6011f06403446_monitor_height_adjust": {
+   "folder": "artiverse__fpModel-296b43e62a47818108187de2baa6011f06403446",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/artiverse__fpModel-296b43e62a47818108187de2baa6011f06403446/monitor_height_adjust_mano.npz",
+   "crop": [
+    38,
+    222
+   ]
+  },
+  "artiverse-fpModel-31db4fd468ce40de28ea3bf907b1569ef27c9852/artiverse/artiverse-fpModel-31db4fd468ce40de28ea3bf907b1569ef27c9852_storage_box_lid_lift": {
+   "folder": "artiverse__fpModel-31db4fd468ce40de28ea3bf907b1569ef27c9852",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/artiverse__fpModel-31db4fd468ce40de28ea3bf907b1569ef27c9852/storage_box_lid_lift_mano.npz",
+   "crop": [
+    43,
+    318
+   ]
+  },
+  "artiverse-fpModel-34050850a0dbf47492860e9c9c1f9e5004348596/artiverse/artiverse-fpModel-34050850a0dbf47492860e9c9c1f9e5004348596_storage_box_lift_lid": {
+   "folder": "artiverse__fpModel-34050850a0dbf47492860e9c9c1f9e5004348596",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/artiverse__fpModel-34050850a0dbf47492860e9c9c1f9e5004348596/storage_box_lift_lid_mano.npz",
+   "crop": [
+    37,
+    306
+   ]
+  },
+  "artiverse-fpModel-3ce73ecc0fc7bbda8f698dcf339c8112c27eb6e8/artiverse/artiverse-fpModel-3ce73ecc0fc7bbda8f698dcf339c8112c27eb6e8_storage_box_lift_lid": {
+   "folder": "artiverse__fpModel-3ce73ecc0fc7bbda8f698dcf339c8112c27eb6e8",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/artiverse__fpModel-3ce73ecc0fc7bbda8f698dcf339c8112c27eb6e8/storage_box_lift_lid_mano.npz",
+   "crop": [
+    37,
+    297
+   ]
+  },
+  "artiverse-fpModel-490b6bd4057fd4405479ff57ebcdb4ebcaa27d49/artiverse/artiverse-fpModel-490b6bd4057fd4405479ff57ebcdb4ebcaa27d49_toaster_lever_and_cancel": {
+   "folder": "artiverse__fpModel-490b6bd4057fd4405479ff57ebcdb4ebcaa27d49",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/artiverse__fpModel-490b6bd4057fd4405479ff57ebcdb4ebcaa27d49/toaster_lever_and_cancel_mano.npz",
+   "crop": [
+    41,
+    321
+   ]
+  },
+  "artiverse-fpModel-5b842854c8dd112a18e51922da58267e7ea60d5d/artiverse/artiverse-fpModel-5b842854c8dd112a18e51922da58267e7ea60d5d_monitor_screen_depth_adjust": {
+   "folder": "artiverse__fpModel-5b842854c8dd112a18e51922da58267e7ea60d5d",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/artiverse__fpModel-5b842854c8dd112a18e51922da58267e7ea60d5d/monitor_screen_depth_adjust_mano.npz",
+   "crop": [
+    39,
+    318
+   ]
+  },
+  "artiverse-fpModel-5efaa6062b1262ea0b978b327e281ceb1600ad19/artiverse/artiverse-fpModel-5efaa6062b1262ea0b978b327e281ceb1600ad19_storage_box_lift_lid": {
+   "folder": "artiverse__fpModel-5efaa6062b1262ea0b978b327e281ceb1600ad19",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/artiverse__fpModel-5efaa6062b1262ea0b978b327e281ceb1600ad19/storage_box_lift_lid_mano.npz",
+   "crop": [
+    34,
+    339
+   ]
+  },
+  "artiverse-fpModel-6559f3e7b5325e7981d153d288fbb8e54659584a/artiverse/artiverse-fpModel-6559f3e7b5325e7981d153d288fbb8e54659584a_bottle_pull_cap": {
+   "folder": "artiverse__fpModel-6559f3e7b5325e7981d153d288fbb8e54659584a",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/artiverse__fpModel-6559f3e7b5325e7981d153d288fbb8e54659584a/bottle_pull_cap_mano.npz",
+   "crop": [
+    38,
+    308
+   ]
+  },
+  "artiverse-fpModel-6f460cfd36169f73909a0ce0084d755834570e7e/artiverse/artiverse-fpModel-6f460cfd36169f73909a0ce0084d755834570e7e_trash_can_lift_lid": {
+   "folder": "artiverse__fpModel-6f460cfd36169f73909a0ce0084d755834570e7e",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/artiverse__fpModel-6f460cfd36169f73909a0ce0084d755834570e7e/trash_can_lift_lid_mano.npz",
+   "crop": [
+    37,
+    309
+   ]
+  },
+  "artiverse-fpModel-867cf3a6f88aa00b97aee772c2349bff732fbac5/artiverse/artiverse-fpModel-867cf3a6f88aa00b97aee772c2349bff732fbac5_bottle_uncork": {
+   "folder": "artiverse__fpModel-867cf3a6f88aa00b97aee772c2349bff732fbac5",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/artiverse__fpModel-867cf3a6f88aa00b97aee772c2349bff732fbac5/bottle_uncork_mano.npz",
+   "crop": [
+    38,
+    306
+   ]
+  },
+  "artiverse-fpModel-9074d79340ff79a56ec2e1cdcc3aec203ace5e87/artiverse/artiverse-fpModel-9074d79340ff79a56ec2e1cdcc3aec203ace5e87_bottle_uncork": {
+   "folder": "artiverse__fpModel-9074d79340ff79a56ec2e1cdcc3aec203ace5e87",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/artiverse__fpModel-9074d79340ff79a56ec2e1cdcc3aec203ace5e87/bottle_uncork_mano.npz",
+   "crop": [
+    35,
+    321
+   ]
+  },
+  "artiverse-fpModel-9627223e88719a72addefff06a2851e2486a8f68/artiverse/artiverse-fpModel-9627223e88719a72addefff06a2851e2486a8f68_storage_box_slide_lid": {
+   "folder": "artiverse__fpModel-9627223e88719a72addefff06a2851e2486a8f68",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/artiverse__fpModel-9627223e88719a72addefff06a2851e2486a8f68/storage_box_slide_lid_mano.npz",
+   "crop": [
+    38,
+    320
+   ]
+  },
+  "artiverse-fpModel-a8795bf6e6d4508dab2b1d9c8cdad19dddacb2be/artiverse/artiverse-fpModel-a8795bf6e6d4508dab2b1d9c8cdad19dddacb2be_storage_box_lift_lid": {
+   "folder": "artiverse__fpModel-a8795bf6e6d4508dab2b1d9c8cdad19dddacb2be",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/artiverse__fpModel-a8795bf6e6d4508dab2b1d9c8cdad19dddacb2be/storage_box_lift_lid_mano.npz",
+   "crop": [
+    34,
+    315
+   ]
+  },
+  "artiverse-fpModel-b641256fca2bc0560890b7012a342af39ba41916/artiverse/artiverse-fpModel-b641256fca2bc0560890b7012a342af39ba41916_storage_box_lift_lid": {
+   "folder": "artiverse__fpModel-b641256fca2bc0560890b7012a342af39ba41916",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/artiverse__fpModel-b641256fca2bc0560890b7012a342af39ba41916/storage_box_lift_lid_mano.npz",
+   "crop": [
+    37,
+    298
+   ]
+  },
+  "artiverse-fpModel-ceaa4d9ba59855573d809bbfdc885170312f3ff3/artiverse/artiverse-fpModel-ceaa4d9ba59855573d809bbfdc885170312f3ff3_storage_box_lift_lid": {
+   "folder": "artiverse__fpModel-ceaa4d9ba59855573d809bbfdc885170312f3ff3",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/artiverse__fpModel-ceaa4d9ba59855573d809bbfdc885170312f3ff3/storage_box_lift_lid_mano.npz",
+   "crop": [
+    37,
+    297
+   ]
+  },
+  "artiverse-fpModel-d946cb7fdeeb63eefb33fa3ee04b98d3a44bc966/artiverse/artiverse-fpModel-d946cb7fdeeb63eefb33fa3ee04b98d3a44bc966_bottle_unstopper": {
+   "folder": "artiverse__fpModel-d946cb7fdeeb63eefb33fa3ee04b98d3a44bc966",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/artiverse__fpModel-d946cb7fdeeb63eefb33fa3ee04b98d3a44bc966/bottle_unstopper_mano.npz",
+   "crop": [
+    37,
+    273
+   ]
+  },
+  "artiverse-fpModel-e1070895619ea2e8cd564e3cba081e30358c7a97/artiverse/artiverse-fpModel-e1070895619ea2e8cd564e3cba081e30358c7a97_storage_box_lift_lid": {
+   "folder": "artiverse__fpModel-e1070895619ea2e8cd564e3cba081e30358c7a97",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/artiverse__fpModel-e1070895619ea2e8cd564e3cba081e30358c7a97/storage_box_lift_lid_mano.npz",
+   "crop": [
+    34,
+    321
+   ]
+  },
+  "artiverse-fpModel-f1c99d9ad79767c09aed2f6d96e1cf87f898b9df/artiverse/artiverse-fpModel-f1c99d9ad79767c09aed2f6d96e1cf87f898b9df_bottle_uncork": {
+   "folder": "artiverse__fpModel-f1c99d9ad79767c09aed2f6d96e1cf87f898b9df",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/artiverse__fpModel-f1c99d9ad79767c09aed2f6d96e1cf87f898b9df/bottle_uncork_mano.npz",
+   "crop": [
+    37,
+    309
+   ]
+  },
+  "artiverse-objaverse-9008ace3ae74467d90512aa6649977b0/artiverse/artiverse-objaverse-9008ace3ae74467d90512aa6649977b0_kettle_lid_and_pour": {
+   "folder": "artiverse__objaverse-9008ace3ae74467d90512aa6649977b0",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/artiverse__objaverse-9008ace3ae74467d90512aa6649977b0/kettle_lid_and_pour_mano.npz",
+   "crop": [
+    37,
+    337
+   ]
+  },
+  "artiverse-objaverse-a9ec83449cb54f56852f6090e45c682a/artiverse/artiverse-objaverse-a9ec83449cb54f56852f6090e45c682a_lidded_bin_lift_lid": {
+   "folder": "artiverse__objaverse-a9ec83449cb54f56852f6090e45c682a",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/artiverse__objaverse-a9ec83449cb54f56852f6090e45c682a/lidded_bin_lift_lid_mano.npz",
+   "crop": [
+    37,
+    297
+   ]
+  },
+  "artiverse-objaverse-xl-24fd832c98b8d6525e8681786e3b2fa5a673b48c8306e429f83e38ae618557b0/artiverse/artiverse-objaverse-xl-24fd832c98b8d6525e8681786e3b2fa5a673b48c8306e429f83e38ae618557b0_toaster_pull_handle": {
+   "folder": "artiverse__objaverse_xl-24fd832c98b8d6525e8681786e3b2fa5a673b48c8306e429f83e38ae618557b0",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/artiverse__objaverse_xl-24fd832c98b8d6525e8681786e3b2fa5a673b48c8306e429f83e38ae618557b0/toaster_pull_handle_mano.npz",
+   "crop": [
+    37,
+    303
+   ]
+  },
+  "artiverse-objaverse-xl-48a15db4021ce6af3e14b37623acde1dd0399b173a6f12886c71f1e1ec8948e5/artiverse/artiverse-objaverse-xl-48a15db4021ce6af3e14b37623acde1dd0399b173a6f12886c71f1e1ec8948e5_kettle_lift_and_lid": {
+   "folder": "artiverse__objaverse_xl-48a15db4021ce6af3e14b37623acde1dd0399b173a6f12886c71f1e1ec8948e5",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/artiverse__objaverse_xl-48a15db4021ce6af3e14b37623acde1dd0399b173a6f12886c71f1e1ec8948e5/kettle_lift_and_lid_mano.npz",
+   "crop": [
+    38,
+    315
+   ]
+  },
+  "artiverse-objaverse-xl-9d18e6b038fff1121a5a6e0fddce0b242bfcc53303d3238c00210671e8adac15/artiverse/artiverse-objaverse-xl-9d18e6b038fff1121a5a6e0fddce0b242bfcc53303d3238c00210671e8adac15_electric_kettle_lid_and_pour": {
+   "folder": "artiverse__objaverse_xl-9d18e6b038fff1121a5a6e0fddce0b242bfcc53303d3238c00210671e8adac15",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/artiverse__objaverse_xl-9d18e6b038fff1121a5a6e0fddce0b242bfcc53303d3238c00210671e8adac15/electric_kettle_lid_and_pour_mano.npz",
+   "crop": [
+    37,
+    318
+   ]
+  },
+  "artiverse-objaverse-xl-fb4ce146bbd4df5a659d2db16962c4902301404175eae0289db60b1fd6a132c3/artiverse/artiverse-objaverse-xl-fb4ce146bbd4df5a659d2db16962c4902301404175eae0289db60b1fd6a132c3_kettle_lift_lid": {
+   "folder": "artiverse__objaverse_xl-fb4ce146bbd4df5a659d2db16962c4902301404175eae0289db60b1fd6a132c3",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/artiverse__objaverse_xl-fb4ce146bbd4df5a659d2db16962c4902301404175eae0289db60b1fd6a132c3/kettle_lift_lid_mano.npz",
+   "crop": [
+    37,
+    279
+   ]
+  },
+  "artiverse-texverse-154d6ea7f37049d585a721dc3829a955-1024/artiverse/artiverse-texverse-154d6ea7f37049d585a721dc3829a955-1024_table_lamp_pull_handle": {
+   "folder": "artiverse__texverse-154d6ea7f37049d585a721dc3829a955_1024",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/artiverse__texverse-154d6ea7f37049d585a721dc3829a955_1024/table_lamp_pull_handle_mano.npz",
+   "crop": [
+    34,
+    291
+   ]
+  },
+  "artiverse-texverse-27f2ac58f7614f2796630bdc6f18ee2f-1024/artiverse/artiverse-texverse-27f2ac58f7614f2796630bdc6f18ee2f-1024_kettle_lift_lid": {
+   "folder": "artiverse__texverse-27f2ac58f7614f2796630bdc6f18ee2f_1024",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/artiverse__texverse-27f2ac58f7614f2796630bdc6f18ee2f_1024/kettle_lift_lid_mano.npz",
+   "crop": [
+    43,
+    265
+   ]
+  },
+  "artiverse-texverse-33749aa118d5434d9dec9815db4e3955-1024/artiverse/artiverse-texverse-33749aa118d5434d9dec9815db4e3955-1024_teapot_lift_lid": {
+   "folder": "artiverse__texverse-33749aa118d5434d9dec9815db4e3955_1024",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/artiverse__texverse-33749aa118d5434d9dec9815db4e3955_1024/teapot_lift_lid_mano.npz",
+   "crop": [
+    37,
+    267
+   ]
+  },
+  "artiverse-texverse-351903a3b4da46e09108bb574cc1cc4f-1024/artiverse/artiverse-texverse-351903a3b4da46e09108bb574cc1cc4f-1024_kettle_lid_and_pour": {
+   "folder": "artiverse__texverse-351903a3b4da46e09108bb574cc1cc4f_1024",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/artiverse__texverse-351903a3b4da46e09108bb574cc1cc4f_1024/kettle_lid_and_pour_mano.npz",
+   "crop": [
+    40,
+    330
+   ]
+  },
+  "artiverse-texverse-48f156530c1448f7af33d2808b6db599-1024/artiverse/artiverse-texverse-48f156530c1448f7af33d2808b6db599-1024_kettle_lift_and_lid": {
+   "folder": "artiverse__texverse-48f156530c1448f7af33d2808b6db599_1024",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/artiverse__texverse-48f156530c1448f7af33d2808b6db599_1024/kettle_lift_and_lid_mano.npz",
+   "crop": [
+    38,
+    318
+   ]
+  },
+  "artiverse-texverse-7f593e85398f490baa1487b213da84b5-1024/artiverse/artiverse-texverse-7f593e85398f490baa1487b213da84b5-1024_trash_can_lift_lid": {
+   "folder": "artiverse__texverse-7f593e85398f490baa1487b213da84b5_1024",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/artiverse__texverse-7f593e85398f490baa1487b213da84b5_1024/trash_can_lift_lid_mano.npz",
+   "crop": [
+    38,
+    304
+   ]
+  },
+  "artiverse-texverse-8e53dadfbcdf4875bc6190545f9f688b-1024/artiverse/artiverse-texverse-8e53dadfbcdf4875bc6190545f9f688b-1024_kettle_lift_lid_and_kettle": {
+   "folder": "artiverse__texverse-8e53dadfbcdf4875bc6190545f9f688b_1024",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/artiverse__texverse-8e53dadfbcdf4875bc6190545f9f688b_1024/kettle_lift_lid_and_kettle_mano.npz",
+   "crop": [
+    41,
+    333
+   ]
+  },
+  "artiverse-texverse-b6f40b75f82f422dbac97f9651e5e970-1024/artiverse/artiverse-texverse-b6f40b75f82f422dbac97f9651e5e970-1024_kettle_lift_lid": {
+   "folder": "artiverse__texverse-b6f40b75f82f422dbac97f9651e5e970_1024",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/artiverse__texverse-b6f40b75f82f422dbac97f9651e5e970_1024/kettle_lift_lid_mano.npz",
+   "crop": [
+    42,
+    270
+   ]
+  },
+  "artiverse-texverse-ba48413b13594190b05a18723af3a47f-1024/artiverse/artiverse-texverse-ba48413b13594190b05a18723af3a47f-1024_soap_dispenser_pump": {
+   "folder": "artiverse__texverse-ba48413b13594190b05a18723af3a47f_1024",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/artiverse__texverse-ba48413b13594190b05a18723af3a47f_1024/soap_dispenser_pump_mano.npz",
+   "crop": [
+    38,
+    303
+   ]
+  },
+  "artiverse-texverse-bb1023a8c09141d29996924e425fe6c5-1024/artiverse/artiverse-texverse-bb1023a8c09141d29996924e425fe6c5-1024_kettle_lift_lid": {
+   "folder": "artiverse__texverse-bb1023a8c09141d29996924e425fe6c5_1024",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/artiverse__texverse-bb1023a8c09141d29996924e425fe6c5_1024/kettle_lift_lid_mano.npz",
+   "crop": [
+    44,
+    327
+   ]
+  },
+  "physag3d-img-239/physag3d/physag3d-img-239_water_carrier_collapse_extend": {
+   "folder": "physag3d__img_239",
+   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/physag3d__img_239/water_carrier_collapse_extend_mano.npz",
+   "crop": [
+    37,
+    318
+   ]
+  }
+ }
+}

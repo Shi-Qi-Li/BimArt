@@ -18,6 +18,10 @@ VERTICAL_COS = float(np.cos(np.radians(45)))  # a hinge within 45 deg of world u
 OPEN_WIDEN = float(np.radians(20))  # opening_sign compares the clip's extreme angles, widened by this
 OPEN_TOL = 0.02         # relative closeness difference under which a part has no closed side (wheels, screw caps)
 SHAPE_POINTS = 2000     # surface samples per part for opening_sign and match_turn
+SLIDE_MIN_TRAVEL = 0.02         # m: sliders that travel less over the clip are presses (buttons, pumps, clicks)
+SLIDE_MIN_WINDOW_TRAVEL = 0.01  # m: a slider clip needs a test window in which the slider moves at least this far
+SLIDE_WIDEN = 0.01      # m: slide_opening_sign compares the clip's extreme positions, widened by this
+SLIDE_REF_STEPS = 41    # positions export.py's slider_frame compares between the closed limit and the clip
 
 
 def axis_rotation(axis, angle):
@@ -44,6 +48,31 @@ def opening_sign(moving, fixed, axis, lo, hi):
     c_lo, c_hi = (closeness(moving @ axis_rotation(axis, a).T, fixed, size) for a in (lo, hi))
     margin = (c_lo - c_hi) / max(c_lo, c_hi)
     return (0.0 if abs(margin) < OPEN_TOL else float(np.sign(margin))), margin
+
+
+def slide_opening_sign(moving, fixed, axis, lo, hi):
+    '''opening_sign for a slider: which way it opens, from its shape alone -> (sign, margin). moving / fixed: surface
+    points, the moving part at joint position 0; lo < hi: the two positions to compare (m along the unit `axis`).
+    sign +1: a growing position takes the part away from the fixed part (lo is the closed side: a drawer in, a lid
+    seated, a plunger pushed home, jaws together), -1: hi is the closed side, 0: no closed side within OPEN_TOL (a
+    zipper's slider on its tape).'''
+    c_lo, c_hi = slide_closeness(moving, fixed, axis, (lo, hi))
+    margin = (c_lo - c_hi) / max(c_lo, c_hi)
+    return (0.0 if abs(margin) < OPEN_TOL else float(np.sign(margin))), margin
+
+
+def slide_closeness(moving, fixed, axis, positions):
+    '''closeness of the moving part to the fixed part with the moving part moved to each of `positions` (m along the
+    unit `axis`, relative to where `moving` is given) -> [len(positions)].'''
+    size = float(np.sqrt(max((moving ** 2).sum(1).max(), (fixed ** 2).sum(1).max())))
+    return np.array([closeness(moving + d * np.asarray(axis), fixed, size) for d in positions])
+
+
+def test_window_travel(q, hand_state, pred_horizon=PRED_HORIZON):
+    '''[[start, range of q in the window]] over BimArt's test windows of a saved (cropped) clip: q and hand_state
+    of the saved frames.'''
+    q = np.asarray(q, np.float64)
+    return [[int(s), float(np.ptp(q[s:s + pred_horizon]))] for s in split_windows(hand_state, "test", pred_horizon)]
 
 
 def gravity_axes(z, up, toward):
