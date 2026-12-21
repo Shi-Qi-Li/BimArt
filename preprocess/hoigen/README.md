@@ -392,8 +392,28 @@ python preprocess/hoigen/infer_parallel.py --mode infer_hoigen --config_file $cf
 python preprocess/hoigen/infer_parallel.py --mode infer_hoigen --config_file $cfg/bimart_inference_arctic_on_hoigen_split.yaml --gpus 0 1 2 3
 # per-window metrics (rows carry the object key; join with splits/objects.json test_objects for set / type / family)
 python preprocess/hoigen/eval_windows.py experiments/motion_model_hoigen_split/eval_output/test_hoigen_split \
+       --hoigen_raw_dir data/hoigen_raw --object_split preprocess/hoigen/splits/objects.json \
        --out experiments/motion_model_hoigen_split/metrics/windows_test_hoigen_split.json --workers 32
 ```
+
+HOI-Gen geometry scoring uses Open3D 0.18.0. Install it in the evaluation environment if needed
+(`python -m pip install open3d==0.18.0`). Pass the raw export used to generate the prediction inputs
+(`data/hoigen_raw_arctic_original` for the ARCTIC-original-frame runs). The evaluator checks the exported
+template against the saved object poses. The aggregate `quant_eval/bimart_metrics.py` accepts the same
+`--hoigen_raw_dir` option.
+
+Contact and articulation count frames with a hand vertex less than 5 mm from the original triangles, for the
+whole object on moving frames and for the moving part on articulating frames. Penetration counts frames with a
+vertex more than 1 cm inside an object component. Watertight, non-self-intersecting components use signed
+distance. For other components, the scorer uses distance to the actual triangles and estimates the interior
+with 16 fixed pairs of opposite rays. A pair votes for the interior if both rays cross an odd number of faces.
+A vertex needs a majority of pairs to support it. A component narrower than 2 cm along an axis cannot contain
+a point this deep within its bounds.
+
+`Penetration_1cm` includes all frames. Large holes and self-intersections can make the estimated interior
+ambiguous. The report gives `Penetration_1cm_confirmed_all` for crossings into validated closed components
+and `Penetration_1cm_estimated_only` for the additional frames detected through the open-mesh estimate.
+Both percentages use all frames as their denominator.
 
 `*_10samples.yaml` variants: 10 samples per window (APD). Another family set: `object_split.py make --families
 a,b,... --out splits/<name>.json`, then point `hoigen_split` at it.

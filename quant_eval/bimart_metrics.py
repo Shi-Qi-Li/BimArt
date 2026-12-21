@@ -29,6 +29,7 @@ argparser.add_argument("--run_penetration_1cm", action=argparse.BooleanOptionalA
 argparser.add_argument("--run_contact", action=argparse.BooleanOptionalAction, default=True)
 argparser.add_argument("--run_articulation", action=argparse.BooleanOptionalAction, default=True)
 argparser.add_argument("--key", default="pred", type=str, help="key to use for evaluation, pred or gt")
+argparser.add_argument("--hoigen_raw_dir", help="matching HOI-Gen export containing the original triangles")
 argparser.add_argument("--prefix", default="", type=str, help="prefix for the saved file")
 args = argparser.parse_args()
 print(args)
@@ -187,6 +188,33 @@ if __name__ == "__main__":
     print("category: ", args.category)
     print("number of files: ", len(files))
 
+    # Route HOI-Gen geometry to the same evaluator as the per-window reports.
+    from preprocess.hoigen import eval_windows
+
+    parsed = [(file, eval_windows.parse(file)) for file in files]
+    is_hoigen = any(info and eval_windows.is_hoigen(info) for _, info in parsed)
+    if is_hoigen:
+        parsed = sorted(((file, info) for file, info in parsed if info),
+                        key=lambda item: (item[1]["run"], item[0]))
+        if any(not eval_windows.is_hoigen(info) for _, info in parsed):
+            argparser.error("expected a folder of HOI-Gen prediction windows")
+        files = [file for file, _ in parsed]
+        eval_windows.use_cpu_storage()
+
+    physical = args.run_penetration_1cm or args.run_contact or args.run_articulation
+    geometry = None
+    if is_hoigen and physical:
+        if not args.hoigen_raw_dir:
+            argparser.error("HOI-Gen geometry requires --hoigen_raw_dir for the matching export")
+        selected = {}
+        for file, info in parsed:
+            selected.setdefault(info["key"], file)
+        rows = [
+            eval_windows.window((foldername, [file]), hoigen_raw_dir=args.hoigen_raw_dir, key=args.key)
+            for file in selected.values()
+        ]
+        geometry = eval_windows.summary(rows)
+
     # load all metrics 
     total_len = len(files)
     start_time = datetime.datetime.now()
@@ -197,7 +225,7 @@ if __name__ == "__main__":
     else:
         jitter = None
     if args.run_penetration_1cm:
-        pen1cm = run_pen_1cm(args.key)
+        pen1cm = geometry["Penetration_1cm"] if geometry is not None else run_pen_1cm(args.key)
     else:
         pen1cm = None
     if args.run_multimodality:
@@ -205,11 +233,11 @@ if __name__ == "__main__":
     else:
         mul = None
     if args.run_contact:
-        con = run_contact(args.key)
+        con = geometry["Contact"] if geometry is not None else run_contact(args.key)
     else:
         con = None
     if args.run_articulation:
-        arti = run_arti(args.key)
+        arti = geometry["Articulation"] if geometry is not None else run_arti(args.key)
     else:
         arti = None
 
@@ -219,6 +247,10 @@ if __name__ == "__main__":
     stat["Accel"] = jitter
     stat["Contact"] = con
     stat["Articulation"] = arti
+    if geometry is not None and args.run_penetration_1cm:
+        stat["Penetration_1cm_coverage"] = geometry["Penetration_1cm_coverage"]
+        stat["Penetration_1cm_confirmed_all"] = geometry["Penetration_1cm_confirmed_all"]
+        stat["Penetration_1cm_estimated_only"] = geometry["Penetration_1cm_estimated_only"]
     stat["Num_Batches"] = len(files)
     stat["Category"] = args.category    
 
