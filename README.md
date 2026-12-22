@@ -92,6 +92,34 @@ The output dictionary will be saved in experiments/{motion_exp_name}/eval_output
 for target_filename, choose any sequences from our test sequence names in assets/test_filenames.txt  
 if target_filename is not specified, it will run all test sequences and save the visualizations and output motions.  
 
+## Render motion videos for VLM evaluation
+
+Run from the repository root in `bimart_env` with an EGL device and FFmpeg with
+`libx264` or `libopenh264` on PATH. Polyscope renders offscreen without a desktop.
+
+```bash
+python quant_eval/render_motion.py \
+    --input experiments/motion_model_mixed/eval_output/test_inference \
+    --window microwave_use_04_s09_356 \
+    --out experiments/motion_model_mixed/eval_video/test_inference
+```
+
+Omit `--window` to render every run in the directory, or pass one trusted `*_kp.npy`
+file to `--input` without `--window`. Each MP4 keeps the window, batch and run ID.
+Existing MP4s are skipped by name. Use a new output directory or `--overwrite`
+when changing inputs or settings.
+
+The camera targets the center of the object's first-frame bounding box. Its
+orientation and zoom stay fixed. The renderer fits both predicted hands and the
+object over the full clip. As in the comparison viewer, azimuth starts at +X and
+increases toward +Y, with +Z up. Defaults are `--azimuth 0 --elevation 45` in
+world coordinates. Use `--axes object` for angles relative to the object's initial
+pose. The MP4 comment records the camera angles and axes.
+
+Videos include every frame at `--fps 30` and `--size 512` (512 × 512) by default.
+The left hand is gold, the right hand is pink, and the moving object part is teal.
+Clips omit ground-truth hands, contact maps and text overlays.
+
 # License
 Our source code is under the terms of the [Attribution-NonCommercial 4.0 International (CC BY-NC 4.0) license](https://creativecommons.org/licenses/by-nc/4.0/legalcode).
 This project is only for research or education purposes, and not freely available for commercial use or redistribution.

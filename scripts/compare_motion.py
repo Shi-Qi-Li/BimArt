@@ -18,6 +18,15 @@ from numpy.lib import format as npy_format
 HERE = Path(__file__).resolve().parent
 OUTPUT_NAME = re.compile(r"([\w-]+_[a-z0-9]+_\d+)_batch\d+_run(\d+)_kp\.npy", re.ASCII)
 HANDS = ("left", "right")
+MANO_DIR = HERE.parent / "assets/mano_v1_2/mano"
+
+
+def load_mano_faces(directory):
+    faces = []
+    for side in HANDS:
+        with (directory / f"MANO_{side.upper()}.pkl").open("rb") as stream:
+            faces.append(pickle.load(stream, encoding="latin1")["f"])
+    return faces
 
 
 class CPUUnpickler(pickle.Unpickler):
@@ -163,7 +172,7 @@ def main():
     selection.add_argument("--all", action="store_true", help="Export every window present in all input directories")
     parser.add_argument("--stride", type=int, default=2, help="Keep every Nth frame and the last frame (default 2)")
     parser.add_argument("--fps", type=float, default=30, help="Source frame rate (default 30)")
-    parser.add_argument("--mano", type=Path, default=HERE.parent / "assets/mano_v1_2/mano", help="MANO pickle directory")
+    parser.add_argument("--mano", type=Path, default=MANO_DIR, help="MANO pickle directory")
     args = parser.parse_args()
     if args.stride < 1 or not np.isfinite(args.fps) or args.fps <= 0:
         parser.error("--stride and --fps must be positive")
@@ -187,10 +196,7 @@ def main():
         if missing:
             raise ValueError(f"Missing in at least one input directory: {', '.join(missing)}")
 
-        mano_faces = []
-        for side in HANDS:
-            with (args.mano / f"MANO_{side.upper()}.pkl").open("rb") as stream:
-                mano_faces.append(pickle.load(stream, encoding="latin1")["f"])
+        mano_faces = load_mano_faces(args.mano)
         template = (HERE / "motion_viewer.html").read_text(encoding="utf-8")
         args.out.mkdir(parents=True, exist_ok=True)
         for window in windows:
