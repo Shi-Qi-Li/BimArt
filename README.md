@@ -120,6 +120,60 @@ Videos include every frame at `--fps 30` and `--size 512` (512 × 512) by defaul
 The left hand is gold, the right hand is pink, and the moving object part is teal.
 Clips omit ground-truth hands, contact maps and text overlays.
 
+## Score motion videos with Qwen4
+
+From the repository root, submit one window (all runs) to Slurm.
+
+```bash
+sbatch scripts/bimart_vlm_eval.sbatch \
+    --input experiments/motion_model_mixed/eval_output/test_inference \
+    --window microwave_use_04_s09_356 \
+    --out experiments/motion_model_mixed/vlm_eval/test_inference
+```
+
+The launcher requests one H200 and activates `qwen4`. The evaluator calls the
+renderer in `bimart_env` and evaluates only the selected clips. Omit `--window`
+for the whole directory, or pass a single trusted `*_kp.npy` to `--input`.
+For an interactive GPU session, activate `qwen4` and run
+`python quant_eval/vlm_eval.py` with the same arguments.
+
+To reuse a 30 fps MP4 or directory of MP4s, pass `--videos`. This example
+checks decoding and Qwen preprocessing without loading model weights.
+Remove `--check` to score the videos.
+
+```bash
+conda activate qwen4
+python quant_eval/vlm_eval.py \
+    --videos experiments/motion_model_mixed/eval_video/test_inference \
+    --out experiments/motion_model_mixed/vlm_eval/test_inference --check
+```
+
+The `qwen4` environment needs PyTorch, torchvision, Transformers with Qwen4 MoE
+support (tested with 5.27.1), Accelerate, NumPy, FFmpeg and FFprobe. The first
+scoring run loads [Qwen/Qwen4-35B-A3B-FP8](https://huggingface.co/Qwen/Qwen4-35B-A3B-FP8)
+from Hugging Face. Set `HF_HOME` to a cache with room for the weights, or use
+`--model /path/to/checkpoint` with a local copy including `tokenizer-compat/`.
+
+Every source frame goes to Qwen with its original index and 30 fps timing.
+The evaluator disables frame sampling and checks the number of temporal
+groups. A 64-frame clip gives 32 groups of two frames each. Other frame rates
+are rejected. Use short BimArt windows since memory use grows with clip length.
+
+Qwen gives each clip one overall motion plausibility score from 1 to 5
+(higher is better) and one sentence of visible evidence. It considers contact,
+coordination and smoothness together. The score can be `null` if the view
+prevents judging the interaction as a whole. Edit [the rubric](quant_eval/motion_prompt.txt)
+or pass `--prompt FILE` with the same JSON keys.
+
+- `videos/` holds renders created from `--input`. The renderer reuses MP4s by
+  name. Use `--overwrite` or a new output directory if the predictions change.
+- `scores/<clip>.json` holds `overall_score`, `evidence`, frame count and settings.
+  Matching video contents, model and prompt allow a resumed run to skip scoring.
+- `summary.json` lists scores by filename and reports `metrics.mean_overall_score`
+  across the selected clips. Each scored run counts once. Null scores and
+  failed clips are excluded from the mean and reported separately. Invalid
+  replies are saved and retried on the next run.
+
 # License
 Our source code is under the terms of the [Attribution-NonCommercial 4.0 International (CC BY-NC 4.0) license](https://creativecommons.org/licenses/by-nc/4.0/legalcode).
 This project is only for research or education purposes, and not freely available for commercial use or redistribution.

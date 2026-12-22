@@ -1,6 +1,7 @@
 """Render one silent MP4 per trusted BimArt prediction, without a display."""
 
 import argparse
+import json
 from pathlib import Path
 import pickle
 import subprocess
@@ -143,6 +144,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--input", required=True, type=Path, help="One *_kp.npy or a directory of saved predictions")
     parser.add_argument("--out", required=True, type=Path, help="Directory for MP4 files")
+    parser.add_argument("--manifest", type=Path, help="Write a JSON list of the selected MP4 paths, including reused clips")
     parser.add_argument("--window", nargs="+", help="Only render these window IDs (all runs)")
     parser.add_argument("--azimuth", type=float, default=0, help="Degrees from +X toward +Y (default 0)")
     parser.add_argument("--elevation", type=float, default=45, help="Degrees above XY (default 45)")
@@ -165,15 +167,16 @@ def main():
         jobs = [(p, args.out / (p.name.removesuffix("_kp.npy") + ".mp4")) for p in sources]
         pending = [(p, out) for p, out in jobs if args.overwrite or not out.exists()]
         print(f"Rendering {len(pending)} videos, skipping {len(jobs) - len(pending)} existing files", flush=True)
-        if not pending:
-            return
-        encoder = encoder_options()
-        mano_faces = load_mano_faces(args.mano)
-        init_renderer(args.size, args.egl_device)
-        for i, (source, out) in enumerate(pending, 1):
-            print(f"[{i}/{len(pending)}] {out}", flush=True)
-            frames = render_frames(load_motion(source), mano_faces, args)
-            write_video(out, frames, args, encoder)
+        if pending:
+            encoder = encoder_options()
+            mano_faces = load_mano_faces(args.mano)
+            init_renderer(args.size, args.egl_device)
+            for i, (source, out) in enumerate(pending, 1):
+                print(f"[{i}/{len(pending)}] {out}", flush=True)
+                frames = render_frames(load_motion(source), mano_faces, args)
+                write_video(out, frames, args, encoder)
+        if args.manifest:
+            args.manifest.write_text(json.dumps([str(out.resolve()) for _, out in jobs]) + "\n")
     except (OSError, ValueError, KeyError, RuntimeError, EOFError, pickle.UnpicklingError,
             subprocess.CalledProcessError) as exc:
         parser.exit(1, f"{exc}\n")

@@ -1,0 +1,29 @@
+Watch the entire clip and give one overall score for how natural and physically
+plausible the hands' interaction with the object looks.
+Gold is the left hand, pink is the right hand, blue is the object base, and teal
+is the articulated part. The object trajectory is given. Judge how the hands
+follow it. Ignore mesh style, the missing arms and scene, and the clip boundaries.
+The clip may begin or end during an action.
+
+Consider contact, coordination and smoothness together. Look for fingers
+slipping off a surface during a grasp, hands moving out of sync with the
+object, or wrists and fingers jumping between poses. One hand may stabilize
+or wait while the other moves. Allow purposeful pauses, reaches and releases.
+Judge the severity and duration of any visible problems and how much they
+undermine the interaction. Do not assign or average separate subscores.
+
+Choose one integer from 1 to 5. Higher is better.
+1 = severe, persistent failure that makes the motion implausible.
+2 = a major failure or repeated clear problems.
+3 = plausible in parts with a noticeable problem.
+4 = convincing overall with a small, brief issue.
+5 = convincing throughout the visible interaction with no clear problem.
+
+Give one short sentence describing the most important visible event behind
+your score. Identify the hand and when it happens. A single projected overlap
+cannot establish 3D contact or penetration. Judge what is visible and use
+null only if the view prevents judging the interaction as a whole. In that
+case, explain what is hidden.
+
+Return only a JSON object with exactly two keys, "overall_score" (an integer
+from 1 to 5 or null) and "evidence" (one short sentence).
