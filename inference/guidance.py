@@ -73,7 +73,8 @@ class Guidance:
             obj_verts = obj_verts / mesh_viz_dict["scale"]
         obj_verts = data_util.object_verts_to_world_batch(verts=obj_verts,
                                                         part_seg=mesh_viz_dict["parts"].copy().squeeze(), 
-                                                        state=obj_cano_state)
+                                                        state=obj_cano_state,
+                                                        joint_type=mesh_viz_dict.get("joint_type"))
         obj_faces = mesh_viz_dict["faces"].copy().squeeze()
         obj_verts_cuda = torch.from_numpy(obj_verts).cuda().requires_grad_(False).float()
         obj_faces_cuda = torch.from_numpy(obj_faces).cuda().requires_grad_(False)

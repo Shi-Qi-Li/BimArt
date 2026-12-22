@@ -1,0 +1,9 @@
+inherit: config_files/train_motion_config.yaml
+exp_name: motion_model_prismatic
+data:
+  base_dir: data/hoigen_processed_prismatic
+  hoigen_split: preprocess/hoigen/splits/prismatic_objects.json
+  stat_dict_path: data/prismatic_split/hoigen/motion_norm_stats.pkl
+  max_no_hand_frac: 0.5
+train:
+  train_batch_size: 200

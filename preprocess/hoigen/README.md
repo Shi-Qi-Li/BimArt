@@ -505,10 +505,11 @@ live in `hoigen_utils`: `SLIDE_MIN_TRAVEL`, `SLIDE_MIN_WINDOW_TRAVEL`); skipped:
   `splits/prismatic_objects.json` the loaders (config key `hoigen_split`) give 157 training sequences (31,450
   windows) and the 58 chosen test windows. Stats from those training windows: `data/prismatic_split/hoigen`
   (shared translation std 19.0 mm; hoi_gen hinges 18.1 mm).
-* Not yet: BimArt's inference, guidance and metrics pose the object with `utils/data_util.object_verts_to_world`
-  (a turn), so evaluating on these windows needs a slider branch there, with the slide scaled by the mesh dict scale
-  where they pose the unit template (guidance.py and postprocess.py divide it out first); the contact metric's
-  "moving" test (|change of state[0]| > 0.001 per frame) assumes radians.
+* Inference and guidance use the mesh dictionary's `joint_type` to pose sliders with displacement in metres after
+  undoing the unit-sphere scale. `configs/prismatic_split/bimart_inference_*.yaml` run one sample on each of the
+  58 held-out windows. Score the predictions with `eval_windows.py --hoigen_raw_dir data/hoigen_raw_prismatic
+  --object_split preprocess/hoigen/splits/prismatic_objects.json`. The original-triangle scoring uses a 0.1 mm
+  change in displacement between frames for slider articulation and reports metrics by `held_out_by`.
 
 ## Which clips
 

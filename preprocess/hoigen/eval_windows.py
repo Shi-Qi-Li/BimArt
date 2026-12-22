@@ -12,7 +12,8 @@ report can break them down by object and compare runs window by window. ARCTIC u
 
 For HOI-Gen, pass --hoigen_raw_dir for the export that matches the predictions. Contact and articulation use
 unsigned 5 mm distances to the original object triangles. Penetration tests all objects for 1 cm depth and
-estimates interiors for open components using fixed ray pairs. --object_split adds holdout summaries.
+estimates interiors for open components using fixed ray pairs. A slider is articulating when its displacement
+changes by more than 0.1 mm between adjacent frames. --object_split adds holdout summaries.
 
 Pen, contact, art and accel use the lowest run number. BimArt's legacy script uses the first directory entry:
 the same on a 1-sample folder, any of the runs on a 10-sample one. Summaries scale accel and apd by 100 as BimArt.
@@ -49,6 +50,7 @@ PEN_THRES = 0.01        # bimart_metrics.py: PenetrationDepthMetric(thres=0.01)
 CONTACT_THRES = -0.005  # metric_util: "negative means away from the surface"
 MOVE_TOL = 1e-5         # metric_util: object moving between frames
 ART_TOL = 0.001         # metric_util: articulation angle changing between frames
+SLIDE_ART_TOL_M = 0.0001
 
 
 def window_key(seq, subject, start):
@@ -93,7 +95,8 @@ def window(job, hoigen_raw_dir=None, key="pred"):
     nL = L.shape[1]
     T = ov.shape[0]
     moving = np.r_[np.max(np.abs(np.diff(ov, axis=0)), axis=(1, 2)) > MOVE_TOL, False]
-    articulating = np.r_[np.abs(np.diff(states[:, 0])) > ART_TOL, False]
+    slider = d.get("obj_joint_type") == "prismatic"
+    articulating = np.r_[np.abs(np.diff(states[:, 0])) > (SLIDE_ART_TOL_M if slider else ART_TOL), False]
     if hoigen_raw_dir is not None:
         from preprocess.hoigen import mesh_eval
 
@@ -116,8 +119,8 @@ def window(job, hoigen_raw_dir=None, key="pred"):
     row = dict(info, run=None, batch=info["batch"], runs=len(runs), frames=T, mov=int(moving.sum()),
                n_art=int(articulating.sum()), **geometry,
                accel=float(metric_util.JitterMetric().compute_jitter(H)),
-               angle_range=float(states[:, 0].max() - states[:, 0].min()),
                travel_m=float(np.linalg.norm(states[:, 4:] - states[0, 4:], axis=1).max()))
+    row["slide_range_m" if slider else "angle_range"] = float(np.ptp(states[:, 0]))
     if len(runs) > 1:
         P = np.stack([np.concatenate(hands(r, key), axis=1) for r in runs])
         row["apd"] = float(metric_util.APDMetric().compute_apd_large(P))
@@ -185,7 +188,9 @@ def holdout_summary(rows, expected):
     for row in rows:
         obj = expected[row["key"]]
         row.update({field: obj[field] for field in ("set", "type", "family")})
-        subsets[row["set"]].append(row)
+        if "held_out_by" in obj:
+            row["held_out_by"] = obj["held_out_by"]
+        subsets[row.get("held_out_by", row["set"])].append(row)
     reports = {}
     for subset, items in sorted(subsets.items()):
         metrics = summary(items)

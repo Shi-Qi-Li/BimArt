@@ -16,7 +16,7 @@ from numpy.lib import format as npy_format
 
 
 HERE = Path(__file__).resolve().parent
-OUTPUT_NAME = re.compile(r"([\w-]+_s\d+_\d+)_batch\d+_run(\d+)_kp\.npy", re.ASCII)
+OUTPUT_NAME = re.compile(r"([\w-]+_[a-z0-9]+_\d+)_batch\d+_run(\d+)_kp\.npy", re.ASCII)
 HANDS = ("left", "right")
 
 
@@ -154,7 +154,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--arctic", required=True, type=Path, help="ARCTIC-only directory containing *_kp.npy")
     parser.add_argument("--mixed", required=True, type=Path, help="Mixed directory containing *_kp.npy")
-    parser.add_argument("--mixed-no-coffee", type=Path, help="Optional mixed-no-coffee directory containing *_kp.npy")
+    third_model = parser.add_mutually_exclusive_group()
+    third_model.add_argument("--mixed-no-coffee", type=Path, help="Optional mixed-no-coffee directory containing *_kp.npy")
+    third_model.add_argument("--prismatic", type=Path, help="Prismatic-only directory for a prismatic comparison")
     parser.add_argument("--out", required=True, type=Path, help="Output directory for HTML files")
     selection = parser.add_mutually_exclusive_group(required=True)
     selection.add_argument("--window", nargs="+", help="One or more window IDs, such as microwave_use_04_s09_356")
@@ -168,7 +170,13 @@ def main():
 
     try:
         directories = {"ARCTIC only": args.arctic, "Mixed": args.mixed}
-        if args.mixed_no_coffee is not None:
+        if args.prismatic is not None:
+            directories = {
+                "Prismatic only": args.prismatic,
+                "Prismatic + ARCTIC": args.mixed,
+                "ARCTIC only": args.arctic,
+            }
+        elif args.mixed_no_coffee is not None:
             directories["Mixed no coffee"] = args.mixed_no_coffee
         models = {label: discover(directory) for label, directory in directories.items()}
         common = set.intersection(*(set(model) for model in models.values()))

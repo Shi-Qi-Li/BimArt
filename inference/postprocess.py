@@ -18,9 +18,10 @@ def postprocess_obj(mesh_dict, gt_obj_state):
         obj_verts = obj_verts / mesh_dict["scale"] + mesh_dict["centroid"]
     # here, we assume it is the same category
     gt_obj_state_reshape = gt_obj_state.reshape(-1, 7)
-    obj_verts_world = data_util.object_verts_to_world_batch(obj_verts.squeeze(),
-                                                            mesh_dict["parts"].squeeze(), 
-                                                            gt_obj_state_reshape)
+    obj_verts_world = data_util.object_verts_to_world_batch(
+        obj_verts.squeeze(), mesh_dict["parts"].squeeze(), gt_obj_state_reshape,
+        joint_type=mesh_dict.get("joint_type"),
+    )
     obj_verts_world = obj_verts_world.reshape(gt_obj_state.shape[0], gt_obj_state.shape[1], -1, 3) # bs, T, V, 
     return obj_verts_world
 
@@ -151,6 +152,8 @@ def postprocess_output(test_batch, naction, mesh_dict, hand_keypoints):
     out_dict["obj_verts"] = obj_verts
     out_dict["obj_faces"] = mesh_dict["faces"].copy().squeeze()
     out_dict["obj_parts"] = mesh_dict["parts"].copy().squeeze()
+    if "joint_type" in mesh_dict:
+        out_dict["obj_joint_type"] = mesh_dict["joint_type"]
     contact_values = test_batch["obs"]["contact_points"].detach().cpu().numpy().copy()
     out_dict["obj_sparse_contact"] = contact_values
     contact_pred, left_contact, right_contact = postprocess_twohand_contact(obj_verts, 

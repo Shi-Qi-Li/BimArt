@@ -1,0 +1,5 @@
+inherit: preprocess/hoigen/configs/prismatic_split/train_motion_prismatic.yaml
+exp_name: motion_model_prismatic_mixed
+data:
+  arctic_base_dir: data/arctic_processed_data_gravity
+  stat_dict_path: data/prismatic_split/mixed/motion_norm_stats.pkl

@@ -1,0 +1,6 @@
+inherit: config_files/train_contact_config.yaml
+exp_name: contact_model_prismatic
+base_dir: data/hoigen_processed_prismatic
+hoigen_split: preprocess/hoigen/splits/prismatic_objects.json
+stat_dict_path: data/prismatic_split/hoigen/contact_norm_stats.pkl
+batch_size: 200

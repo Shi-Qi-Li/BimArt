@@ -132,34 +132,40 @@ def load_template(path):
         vertices = template["mesh_verts"]
         faces = template["mesh_faces"]
         labels = template["mesh_parts"][faces]
+        joint_type = str(template.get("joint_type", "revolute"))
     if (not np.isfinite(vertices).all() or not np.isin(labels, [0, 1]).all()
             or not (labels == labels[:, :1]).all()):
         raise ValueError(f"Invalid original HOI-Gen mesh in {path}")
     parts = tuple(Part(vertices, faces[labels[:, 0] == i]) for i in (0, 1))
-    return sampled, sampled_parts, parts
+    return sampled, sampled_parts, parts, joint_type
 
 
 def score(hoigen_raw_dir, object_id, hands, obj_verts, states, left_vertices, moving, articulating):
     """Count contact and penetration on the source geometry for one window."""
     path = Path(hoigen_raw_dir) / "meta" / "object_vtemplates" / object_id / "template.npz"
-    sampled, sampled_parts, (moving_part, fixed_part) = load_template(path)
+    sampled, sampled_parts, (moving_part, fixed_part), joint_type = load_template(path)
     if not all(np.isfinite(x).all() for x in (hands, obj_verts, states)):
         raise ValueError(f"Nonfinite hand vertices or object poses for {object_id}")
 
     rotation = Rotation.from_rotvec(states[:, 1:4]).as_matrix()
-    hinge = Rotation.from_rotvec(states[:, :1] * [0, 0, 1]).as_matrix()
     translation = states[:, None, 4:7]
     # Catch mismatched exports (e.g. gravity versus original ARCTIC frame).
     check = np.unique([0, len(states) // 2, len(states) - 1])
     posed = np.broadcast_to(sampled, (len(check), *sampled.shape)).copy()
     top = sampled_parts == 0
-    posed[:, top] = posed[:, top] @ hinge[check]
+    fixed_points = (hands - translation) @ rotation
+    if joint_type == "prismatic":
+        posed[:, top, 2] += states[check, :1]
+        moving_points = fixed_points.copy()
+        moving_points[..., 2] -= states[:, :1]
+    else:
+        hinge = Rotation.from_rotvec(states[:, :1] * [0, 0, 1]).as_matrix()
+        posed[:, top] = posed[:, top] @ hinge[check]
+        moving_points = fixed_points @ hinge.transpose(0, 2, 1)
     posed = posed @ rotation[check].transpose(0, 2, 1) + translation[check]
     if posed.shape != obj_verts[check].shape or not np.allclose(posed, obj_verts[check], atol=1e-5, rtol=0):
         raise ValueError(f"The raw HOI-Gen template for {object_id} does not match the saved object vertices")
 
-    fixed_points = (hands - translation) @ rotation
-    moving_points = fixed_points @ hinge.transpose(0, 2, 1)
     confirmed = moving_part.penetration_frames(moving_points) | fixed_part.penetration_frames(fixed_points)
     estimated = moving_part.penetration_frames(moving_points, estimate=True, skip=confirmed)
     estimated |= fixed_part.penetration_frames(fixed_points, estimate=True, skip=confirmed | estimated)

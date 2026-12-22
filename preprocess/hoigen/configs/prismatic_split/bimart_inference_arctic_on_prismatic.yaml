@@ -1,0 +1,6 @@
+inherit: preprocess/hoigen/configs/prismatic_split/bimart_inference_prismatic.yaml
+exp_name: motion_model
+data:
+  stat_dict_path: assets/motion_norm_stats.pkl
+test:
+  contact_config_file: preprocess/hoigen/configs/prismatic_split/contact_inference_arctic_on_prismatic.yaml

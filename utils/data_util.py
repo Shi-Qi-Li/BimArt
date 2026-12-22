@@ -114,16 +114,21 @@ def object_verts_to_world(verts, parts, state):
     return verts3 
 
 
-def object_verts_to_world_batch(verts, part_seg, state):
+def object_verts_to_world_batch(verts, part_seg, state, joint_type=None):
     '''
     return the updated object vertices in world coordinate frame
     args:
         verts: [N, 3]: 
         part_seg: [N, 1]
-        state: [obs_horizon, 7], order: articulate -> rot -> trans:
+        state: [obs_horizon, 7], order: articulate -> rot -> trans
+        joint_type: prismatic uses a displacement in the same length unit as verts and trans
     returns:
         [obs_horion, N, 3]
     '''
+    if joint_type == "prismatic":
+        from preprocess.hoigen.hoigen_utils import slide_verts_to_world_batch
+
+        return slide_verts_to_world_batch(verts, part_seg, state)
     verts_list = []
     for i in range(state.shape[0]):
         verts_list.append(object_verts_to_world(verts, part_seg, state[i]))

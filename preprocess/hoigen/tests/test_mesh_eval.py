@@ -10,6 +10,34 @@ from preprocess.hoigen import mesh_eval
 
 
 class MeshEvaluationTest(unittest.TestCase):
+    def test_prismatic_contact_uses_the_translated_moving_surface(self):
+        moving = trimesh.creation.box(extents=[.1] * 3)
+        fixed = moving.copy()
+        fixed.apply_translation([-.2, 0, 0])
+        mesh = trimesh.util.concatenate([moving, fixed])
+        parts = np.repeat([0, 1], [len(moving.vertices), len(fixed.vertices)])
+        states = np.array([[.12, .3, -.2, .1, .2, .1, .3], [-.09, .1, .2, -.3, .1, .4, .3]])
+        poses = []
+        hands = []
+        for j, *state in states:
+            rotation = Rotation.from_rotvec(state[:3])
+            verts = mesh.vertices.copy()
+            verts[parts == 0, 2] += j
+            poses.append(rotation.apply(verts) + state[3:])
+            hands.append(rotation.apply([[.052, 0, j], [0, 0, j]]) + state[3:])
+
+        with tempfile.TemporaryDirectory() as tmp:
+            template = Path(tmp) / "meta" / "object_vtemplates" / "test" / "template.npz"
+            template.parent.mkdir(parents=True)
+            np.savez(template, verts=mesh.vertices, parts=parts, mesh_verts=mesh.vertices,
+                     mesh_faces=mesh.faces, mesh_parts=parts, joint_type="prismatic")
+            eligible = np.ones(len(states), dtype=bool)
+            result = mesh_eval.score(tmp, "test", np.array(hands), np.array(poses), states, 1, eligible, eligible)
+        self.assertEqual(result["pen_confirmed"], 2)
+        self.assertEqual(result["con"], 2)
+        self.assertEqual(result["art_left"], 2)
+        self.assertEqual(result["art_right"], 0)
+
     def test_contact_depth_and_moving_part_in_world_coordinates(self):
         moving_mesh = trimesh.creation.box(extents=[.1] * 3)
         moving_mesh.apply_translation([.1, 0, 0])

@@ -1,0 +1,2 @@
+inherit: config_files/contact_inference.yaml
+exp_name: contact_model

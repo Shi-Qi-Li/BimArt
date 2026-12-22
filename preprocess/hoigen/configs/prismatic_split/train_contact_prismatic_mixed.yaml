@@ -1,0 +1,4 @@
+inherit: preprocess/hoigen/configs/prismatic_split/train_contact_prismatic.yaml
+exp_name: contact_model_prismatic_mixed
+arctic_base_dir: data/arctic_processed_data_gravity
+stat_dict_path: data/prismatic_split/mixed/contact_norm_stats.pkl
