@@ -1,0 +1,4 @@
+inherit: preprocess/hoigen/configs/use_only/train_contact_mixed_use.yaml
+exp_name: contact_model_foldA_mixed_use
+stat_dict_path: data/use_only/foldA_mixed/contact_norm_stats.pkl
+fold: preprocess/hoigen/folds/A.json

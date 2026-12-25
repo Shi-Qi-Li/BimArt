@@ -1,0 +1,5 @@
+inherit: preprocess/hoigen/configs/use_only/train_motion_foldC_mixed_use.yaml
+exp_name: motion_model_foldC_mixed_minus_use
+data:
+  stat_dict_path: data/use_only/foldC_mixed_minus/motion_norm_stats.pkl
+  fold_exclude_near: true

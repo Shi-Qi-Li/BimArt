@@ -1,0 +1,4 @@
+inherit: preprocess/hoigen/configs/use_only/train_contact_arctic_use.yaml
+exp_name: contact_model_foldA_arctic_use
+stat_dict_path: data/use_only/foldA_arctic/contact_norm_stats.pkl
+fold: preprocess/hoigen/folds/A.json

@@ -1,0 +1,7 @@
+inherit: preprocess/hoigen/configs/use_only/bimart_inference_arctic_use.yaml
+exp_name: motion_model_foldA_arctic_use
+data:
+  stat_dict_path: data/use_only/foldA_arctic/motion_norm_stats.pkl
+  fold: preprocess/hoigen/folds/A.json
+test:
+  contact_config_file: preprocess/hoigen/configs/use_only/contact_inference_foldA_arctic_use.yaml

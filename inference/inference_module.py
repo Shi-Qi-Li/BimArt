@@ -6,6 +6,7 @@ from contact_prior.contact_inf_module import ContactInference
 import copy
 import os
 import datetime
+from uuid import uuid4
 import inference.guidance as guidance
 from inference.postprocess import postprocess_output, visualize_output, get_mano_fit
 from inference.optimization_refinement import PostOptimization
@@ -15,10 +16,11 @@ class InferenceModule:
     def __init__(self, cfg, ema_model, dataloader, noise_scheduler, mesh_dict, stat_dict, 
                                     left_hand_index, right_hand_index,
                                     save_dir="",  prefix="", device="cuda", 
-                                    contact_cfg=None, target_filename=None):
+                                    contact_cfg=None, target_filename=None, sample_schedule=None):
         self.cfg = cfg
         self.contact_cfg = contact_cfg  
         self.target_filename = target_filename
+        self.sample_schedule = sample_schedule
         self.actual_train_ph = cfg["data"]["pred_horizon"]    
         self.n_sample = cfg["test"]["n_sample"]
         self.start_sample = cfg["test"]["start_sample"]
@@ -49,9 +51,12 @@ class InferenceModule:
             test_batch["viz"]["gt_contact_points"] = gt_contact_points
             batch_eval_time = datetime.datetime.now()
             test_batch_norm = data_util.preprocess_batch(test_batch, self.stat_dict, device="cuda")
+            sample_indices = range(self.start_sample, self.n_sample)
+            if self.sample_schedule is not None:
+                sample_indices = self.sample_schedule(filename, b)
             # infer action
             with torch.no_grad():
-                for i in range(self.start_sample, self.n_sample): 
+                for i in sample_indices:
                     print("running sample %d" %i)
                     sample_start_time = datetime.datetime.now()
                     pred_contact_list = self.contact_model.infer_contacts(test_batch_norm) 
@@ -128,7 +133,15 @@ class InferenceModule:
                             os.makedirs(save_output_dir, exist_ok=True)
                             print("save_output, creating directory: " + save_output_dir)
                         
-                        np.save(os.path.join(save_output_dir, "%s_batch%d_run%d_kp.npy" %(filename, b, i)), out_dict)
+                        output_path = os.path.join(save_output_dir, "%s_batch%d_run%d_kp.npy" % (filename, b, i))
+                        temporary_path = os.path.join(save_output_dir, f".{uuid4().hex}.tmp")
+                        try:
+                            with open(temporary_path, "xb") as temporary:
+                                np.save(temporary, out_dict)
+                            os.replace(temporary_path, output_path)
+                        finally:
+                            if os.path.exists(temporary_path):
+                                os.unlink(temporary_path)
 
                     if self.cfg["test"]["save_output"] and self.cfg["viz"].get("save_html", True):
                         scene = visualize_output(out_dict, 

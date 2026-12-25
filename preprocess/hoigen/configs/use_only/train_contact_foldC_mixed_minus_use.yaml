@@ -1,0 +1,4 @@
+inherit: preprocess/hoigen/configs/use_only/train_contact_foldC_mixed_use.yaml
+exp_name: contact_model_foldC_mixed_minus_use
+stat_dict_path: data/use_only/foldC_mixed_minus/contact_norm_stats.pkl
+fold_exclude_near: true

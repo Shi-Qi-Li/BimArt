@@ -1,0 +1,6 @@
+# Combined training split built by python -m preprocess.hoigen.combine_joint_splits
+inherit: preprocess/hoigen/configs/train_contact_mixed.yaml
+exp_name: contact_model_arctic_hinge_prismatic
+base_dir: data/hoigen_hinge_prismatic
+hoigen_split: data/hoigen_hinge_prismatic/split.json
+stat_dict_path: data/arctic_hinge_prismatic/contact_norm_stats.pkl

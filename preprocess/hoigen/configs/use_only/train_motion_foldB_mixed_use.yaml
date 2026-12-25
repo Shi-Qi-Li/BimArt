@@ -1,0 +1,5 @@
+inherit: preprocess/hoigen/configs/use_only/train_motion_mixed_use.yaml
+exp_name: motion_model_foldB_mixed_use
+data:
+  stat_dict_path: data/use_only/foldB_mixed/motion_norm_stats.pkl
+  fold: preprocess/hoigen/folds/B.json

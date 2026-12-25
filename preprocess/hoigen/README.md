@@ -272,6 +272,41 @@ On the 201 windows, the real hands score Pen 1.10 %, Contact 98.2 %, Art 87.1 %,
 exactly the "use" windows of the 278, in the same order. Under the filter, `batch<b>` in the output names (and the
 seed b) counts windows within the 201, the same for both arms.
 
+### Use-only pairs on held-out folds A and B
+
+The Fold A and B configs use the tracked manifests [A.json](folds/A.json) and [B.json](folds/B.json). Each
+`arctic_use` arm trains on the other folds' ARCTIC use sequences. Each `mixed_use` arm adds all 1,457 HOI-Gen
+clips (292,548 windows) in ARCTIC's original template frames. Both arms of a fold test on its official ARCTIC
+use windows in the same order.
+
+| Fold | Held-out objects | ARCTIC training sequences / windows | Mixed training windows | Test windows |
+|---|---|---:|---:|---:|
+| A | laptop, notebook, phone, waffleiron | 127 / 57,779 | 350,327 | 79 (22 / 27 / 17 / 13) |
+| B | box, ketchup, mixer, capsulemachine | 133 / 62,133 | 354,681 | 73 (24 / 11 / 19 / 19) |
+
+The original-frame HOI-Gen export includes 249 clips aligned with Fold A's laptop or phone templates
+(44,032 windows) and 77 clips aligned with Fold B's box, ketchup, or mixer templates (14,690 windows).
+
+```bash
+fold_use_configs=preprocess/hoigen/configs/use_only
+for fold_letter in A B; do
+    python preprocess/hoigen/stats.py --base_dir "" --arctic_dir data/arctic_processed_data \
+        --no-shared_translation_std --arctic_kinds use --fold "preprocess/hoigen/folds/${fold_letter}.json" \
+        --out_dir "data/use_only/fold${fold_letter}_arctic" --workers 16
+    python preprocess/hoigen/stats.py --base_dir data/hoigen_processed_data_arctic_original \
+        --arctic_dir data/arctic_processed_data --arctic_kinds use --fold "preprocess/hoigen/folds/${fold_letter}.json" \
+        --out_dir "data/use_only/fold${fold_letter}_mixed" --workers 48
+    for use_arm in arctic mixed; do
+        use_experiment="fold${fold_letter}_${use_arm}_use"
+        python preprocess/hoigen/run_bimart.py "train_contact_${use_arm}" --yaml_file "$fold_use_configs/train_contact_${use_experiment}.yaml"
+        python preprocess/hoigen/run_bimart.py "train_motion_${use_arm}" --yaml_file "$fold_use_configs/train_motion_${use_experiment}.yaml"
+        python preprocess/hoigen/infer_parallel.py --config_file "$fold_use_configs/bimart_inference_${use_experiment}_10samples.yaml"
+        python preprocess/hoigen/eval_windows.py "experiments/motion_model_${use_experiment}/eval_output/test_inference_10samples" \
+            --out "experiments/motion_model_${use_experiment}/metrics/windows_evaluation_10samples.json"
+    done
+done
+```
+
 ### The same pair on unseen objects (held-out fold C)
 
 `*_foldC_arctic_use.yaml` and `*_foldC_mixed_use.yaml` add `fold: preprocess/hoigen/folds/C.json` to the pair above
@@ -343,6 +378,27 @@ python preprocess/hoigen/infer_parallel.py --config_file "$foldc_use_configs/bim
 python preprocess/hoigen/eval_windows.py \
        experiments/motion_model_foldC_mixed_use_minus_coffee4/eval_output/test_inference_10samples \
        --out experiments/motion_model_foldC_mixed_use_minus_coffee4/metrics/windows_evaluation_10samples.json
+```
+
+### Fold C use-only mixed without similar HOI-Gen objects
+
+`foldC_mixed_minus_use` applies the full `folds/C.json` exclusion list to the use-only mixed run. It removes
+145 HOI-Gen clips (6 coffee machines, 19 microwaves, 113 scissors, and 7 snips) and 31,452 windows. The training
+set has 1,312 HOI-Gen clips (261,096 windows) and 156 ARCTIC sequences (72,888 windows). The test set uses the same
+49 ARCTIC windows as `foldC_mixed_use`.
+
+```bash
+foldc_use_configs=preprocess/hoigen/configs/use_only
+python preprocess/hoigen/stats.py --base_dir data/hoigen_processed_data_arctic_original \
+       --arctic_dir data/arctic_processed_data --arctic_kinds use \
+       --fold preprocess/hoigen/folds/C.json --fold_exclude_near \
+       --out_dir data/use_only/foldC_mixed_minus --workers 48
+python preprocess/hoigen/run_bimart.py train_contact_mixed --yaml_file "$foldc_use_configs/train_contact_foldC_mixed_minus_use.yaml"
+python preprocess/hoigen/run_bimart.py train_motion_mixed --yaml_file "$foldc_use_configs/train_motion_foldC_mixed_minus_use.yaml"
+python preprocess/hoigen/infer_parallel.py --config_file "$foldc_use_configs/bimart_inference_foldC_mixed_minus_use_10samples.yaml"
+python preprocess/hoigen/eval_windows.py \
+       experiments/motion_model_foldC_mixed_minus_use/eval_output/test_inference_10samples \
+       --out experiments/motion_model_foldC_mixed_minus_use/metrics/windows_evaluation_10samples.json
 ```
 
 ## hoi_gen object split (`object_split.py`, `configs/object_split/`)

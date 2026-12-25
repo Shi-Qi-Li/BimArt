@@ -14,6 +14,7 @@ name, which "equals" only the windows of its shard (global window index b, as in
   * each window is seeded with its index b (torch, numpy, random) just before it runs, so its sample does not
     depend on the number of workers or on which windows ran before;
   * a rerun of the same command skips finished windows (resumable).
+When start_sample is positive, each missing sample in the configured range has its own window-and-run seed.
 --mode infer_hoigen runs run_bimart.py infer_hoigen instead: the chosen test windows of a hoi_gen object split.
 Worker logs: <save_dir>/logs_infer_parallel/worker_<k>.log. Then score as usual:
     python quant_eval/bimart_metrics.py --experiment_dir <save_dir>/ --npy_dir eval_output/test_inference
@@ -30,17 +31,39 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 SHARD_ENV = "HOIGEN_INFER_SHARD"   # "k/N", set by the launcher for each worker
 
 
+def seed_rng(seed):
+    import numpy as np
+    import torch
+
+    torch.manual_seed(seed)
+    torch.cuda.manual_seed_all(seed)
+    np.random.seed(seed)
+    random.seed(seed)
+
+
 class ShardTarget:
     '''Stands in for InferenceModule.target_filename (see the module doc).'''
 
-    def __init__(self, k, n, out_dir, n_sample=1):
+    def __init__(self, k, n, out_dir, n_sample=1, start_sample=0):
         self.k, self.n, self.out_dir, self.n_sample = k, n, out_dir, n_sample
+        self.start_sample = start_sample
         self.b = -1   # global window index: one comparison per window, in window order
         self.ran, self.skipped = 0, 0
 
+    def sample_done(self, filename, b, run):
+        return os.path.isfile(os.path.join(self.out_dir, "%s_batch%d_run%d_kp.npy" % (filename, b, run)))
+
     def done(self, filename, b):
-        return all(os.path.exists(os.path.join(self.out_dir, "%s_batch%d_run%d_kp.npy" % (filename, b, i)))
-                   for i in range(self.n_sample))
+        return all(self.sample_done(filename, b, i) for i in range(self.start_sample, self.n_sample))
+
+    def pending_samples(self, filename, b):
+        for run in range(self.start_sample, self.n_sample):
+            if self.sample_done(filename, b, run):
+                continue
+            seed = (run << 20) + b
+            seed_rng(seed)
+            print("[shard %d/%d] window %d, run %d, seed %d" % (self.k, self.n, b, run, seed), flush=True)
+            yield run
 
     def __ne__(self, filename):
         self.b += 1
@@ -49,14 +72,10 @@ class ShardTarget:
         if self.done(filename, self.b):
             self.skipped += 1
             return True
-        import numpy as np
-        import torch
-        torch.manual_seed(self.b)
-        torch.cuda.manual_seed_all(self.b)
-        np.random.seed(self.b)
-        random.seed(self.b)
+        if self.start_sample == 0:
+            seed_rng(self.b)
         self.ran += 1
-        print("[shard %d/%d] window %d (%s), seed %d" % (self.k, self.n, self.b, filename, self.b), flush=True)
+        print("[shard %d/%d] window %d (%s)" % (self.k, self.n, self.b, filename), flush=True)
         return False
 
     def __eq__(self, filename):
@@ -75,12 +94,14 @@ def install_shard(config_file):
     k, n = map(int, os.environ[SHARD_ENV].split("/"))
     cfg = yaml_util.load_yaml(config_file)
     out_dir = os.path.join(cfg["save_root_dir"], cfg["exp_name"], "eval_output", "test_%s" % cfg["viz"]["viz_prefix"])
-    target = ShardTarget(k, n, out_dir, n_sample=cfg["test"]["n_sample"])
+    target = ShardTarget(k, n, out_dir, n_sample=cfg["test"]["n_sample"], start_sample=cfg["test"]["start_sample"])
     cls = inference_module.InferenceModule
     init = cls.__init__
 
     def __init__(self, *args, **kwargs):
         kwargs["target_filename"] = target
+        if target.start_sample > 0:
+            kwargs["sample_schedule"] = target.pending_samples
         init(self, *args, **kwargs)
     cls.__init__ = __init__
     import atexit
