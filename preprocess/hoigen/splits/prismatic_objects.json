@@ -29,30 +29,30 @@
    "families": 22
   },
   "test": {
-   "objects": 58,
+   "objects": 50,
    "types": 19,
    "families": 16,
-   "windows": 58,
+   "windows": 50,
    "held_out_by": {
-    "hinge_split": 18,
-    "held_out_group": 23,
-    "held_out_type": 17
+    "hinge_split": 15,
+    "held_out_group": 19,
+    "held_out_type": 16
    },
-   "type_in_train": 23,
-   "type_has_hinge_clips": 53,
-   "group_has_hinge_train_clips": 21,
+   "type_in_train": 19,
+   "type_has_hinge_clips": 45,
+   "group_has_hinge_train_clips": 18,
    "axis": {
-    "lateral": 28,
-    "vertical": 12,
-    "toward_person": 18
+    "lateral": 23,
+    "toward_person": 16,
+    "vertical": 11
    },
    "nearest_train_chamfer_rel": {
     "min": 0.0145,
-    "median": 0.031549999999999995
+    "median": 0.033350000000000005
    },
    "nearest_hinge_chamfer_rel": {
     "min": 0.0138,
-    "median": 0.029150000000000002
+    "median": 0.0306
    }
   }
  },
@@ -240,19 +240,14 @@
  ],
  "test": [
   "aoc-adjustable-wrench-001/aoc/aoc-adjustable-wrench-001_adjustable_wrench_slide_jaw",
-  "aoc-adjustable-wrench-011/aoc/aoc-adjustable-wrench-011_adjustable_wrench_open_jaw",
   "aoc-adjustable-wrench-012/aoc/aoc-adjustable-wrench-012_adjustable_wrench_open_jaw",
   "aoc-adjustable-wrench-015/aoc/aoc-adjustable-wrench-015_adjustable_wrench_open_jaw",
-  "aoc-adjustable-wrench-036/aoc/aoc-adjustable-wrench-036_adjustable_wrench_open_jaw",
   "aoc-adjustable-wrench-037/aoc/aoc-adjustable-wrench-037_adjustable_wrench_open_jaw",
-  "aoc-adjustable-wrench-039/aoc/aoc-adjustable-wrench-039_adjustable_wrench_open_jaw",
   "aoc-adjustable-wrench-features-a-handle-integrated-000/aoc/aoc-adjustable-wrench-features-a-handle-integrated-000_adjustable_wrench_open_jaw",
   "aoc-all-in-one-printer-featuring-scanning-and-000/aoc/aoc-all-in-one-printer-featuring-scanning-and-000_printer_output_tray_extension",
   "aoc-bicycle-pump-with-handle-and-pressure-gauge-000/aoc/aoc-bicycle-pump-with-handle-and-pressure-gauge-000_bike_pump_upright_pumping",
   "aoc-caliper-002/aoc/aoc-caliper-002_caliper_slide_jaw",
-  "aoc-caliper-003/aoc/aoc-caliper-003_caliper_slide_jaw",
   "aoc-caliper-004/aoc/aoc-caliper-004_caliper_slide_jaw",
-  "aoc-caliper-005/aoc/aoc-caliper-005_caliper_open_close",
   "aoc-convection-toaster-oven-with-multiple-cooking-func-000/aoc/aoc-convection-toaster-oven-with-multiple-cooking-func-000_toaster_oven_press_lever",
   "aoc-electric-stapler-featuring-automatic-feeding-000/aoc/aoc-electric-stapler-featuring-automatic-feeding-000_stapler_magazine_slide",
   "aoc-flaring-tool-with-cone-and-clamp-000/aoc/aoc-flaring-tool-with-cone-and-clamp-000_flaring_tool_slide_yoke",
@@ -261,7 +256,6 @@
   "aoc-heavy-duty-vise-with-hardened-steel-construction-a-000/aoc/aoc-heavy-duty-vise-with-hardened-steel-construction-a-000_vise_push_screw",
   "aoc-high-precision-digital-caliper-with-hardened-stain-000/aoc/aoc-high-precision-digital-caliper-with-hardened-stain-000_caliper_open_and_close",
   "aoc-meticulously-crafted-clamp-incorporating-000/aoc/aoc-meticulously-crafted-clamp-incorporating-000_c_clamp_screw_drive",
-  "aoc-meticulously-crafted-clamp-incorporating-advance-000/aoc/aoc-meticulously-crafted-clamp-incorporating-advance-000_clamp_tighten_screw",
   "aoc-precision-adjustable-wrench-with-003/aoc/aoc-precision-adjustable-wrench-with-003_adjustable_wrench_open_jaw",
   "aoc-remote-with-many-buttons-000/aoc/aoc-remote-with-many-buttons-000_remote_battery_cover_pull",
   "aoc-suitcase-with-a-handle-007/aoc/aoc-suitcase-with-a-handle-007_suitcase_handle_slide",
@@ -270,7 +264,6 @@
   "aoc-suitcase-with-a-handle-011/aoc/aoc-suitcase-with-a-handle-011_suitcase_extend_handle",
   "aoc-suitcase-with-a-handle-015/aoc/aoc-suitcase-with-a-handle-015_suitcase_pull_handle",
   "aoc-this-knife-has-a-handle-body-often-metal-or-plast-000/aoc/aoc-this-knife-has-a-handle-body-often-metal-or-plast-000_utility_knife_slider",
-  "aoc-this-knife-has-a-handle-body-that-houses-a-replace-000/aoc/aoc-this-knife-has-a-handle-body-that-houses-a-replace-000_utility_knife_retract_extend",
   "aoc-this-knife-has-a-handlebody-002/aoc/aoc-this-knife-has-a-handlebody-002_utility_knife_blade_extend",
   "aoc-this-knife-has-a-handlebody-003/aoc/aoc-this-knife-has-a-handlebody-003_utility_knife_extend_blade",
   "aoc-this-knife-has-a-handlebody-004/aoc/aoc-this-knife-has-a-handlebody-004_utility_knife_extend_blade",
@@ -287,7 +280,6 @@
   "articraft-rec-bicycle-dropper-seatpost-assembly-1a9b4042147047a3b5ba6208482221e8/articraft/articraft-rec-bicycle-dropper-seatpost-assembly-1a9b4042147047a3b5ba6208482221e8_dropper_seatpost_extend",
   "articraft-rec-desktop-hole-punch-with-articulated-components-8b89afd96d7d4214b4aec10871ae973d/articraft/articraft-rec-desktop-hole-punch-with-articulated-components-8b89afd96d7d4214b4aec10871ae973d_hole_punch_empty_tray",
   "articraft-rec-desktop-hole-punch-with-articulated-components-a398d4e0431d4614b2c3e28061e10dbf/articraft/articraft-rec-desktop-hole-punch-with-articulated-components-a398d4e0431d4614b2c3e28061e10dbf_hole_punch_tray_pull",
-  "articraft-rec-desktop-hole-punch-with-articulated-components-a7e55adb3d6941b7a506f097db4da994/articraft/articraft-rec-desktop-hole-punch-with-articulated-components-a7e55adb3d6941b7a506f097db4da994_hole_punch_chad_drawer",
   "articraft-rec-desktop-hole-punch-with-articulated-components-b9dd9f951ab24434b00c6e51bbc90d94/articraft/articraft-rec-desktop-hole-punch-with-articulated-components-b9dd9f951ab24434b00c6e51bbc90d94_hole_punch_ruler_guide_slide",
   "articraft-rec-easel-922394e82b674e71944b16b5daa2ba49/articraft/articraft-rec-easel-922394e82b674e71944b16b5daa2ba49_easel_raise_ledge",
   "articraft-rec-glasses-02a199df1f3e4f4fbd61de94c87210fb/articraft/articraft-rec-glasses-02a199df1f3e4f4fbd61de94c87210fb_glasses_telescoping_temple",
@@ -332,40 +324,6 @@
    "nearest_hinge": "aoc-nutcracker-027",
    "nearest_hinge_set": "train",
    "nearest_hinge_chamfer_rel": 0.0225
-  },
-  "aoc-adjustable-wrench-011/aoc/aoc-adjustable-wrench-011_adjustable_wrench_open_jaw": {
-   "set": "test",
-   "held_out_by": "hinge_split",
-   "key": "aoc-adjustable-wrench-011",
-   "type": "adjustable_wrench",
-   "family": "wrenches",
-   "domain": "tools",
-   "source": "aoc",
-   "group": "aoc/adjustable_wrench",
-   "joint_type": "prismatic",
-   "joint": "jaw_slider",
-   "axis": "lateral",
-   "travel_cm": 2.5,
-   "windows": [
-    65
-   ],
-   "travel_window_cm": [
-    2.5
-   ],
-   "type_in_train": 0,
-   "type_hinge_clips": 12,
-   "group_hinge_clips": {
-    "new_family": 7
-   },
-   "reasons": [
-    "hinge split held-out family wrenches",
-    "generator group aoc/adjustable_wrench has hinge test objects"
-   ],
-   "nearest_train": "aoc-zipper-consists-of-two-000",
-   "nearest_train_chamfer_rel": 0.0282,
-   "nearest_hinge": "aoc-scissors-consist-of-two-main-004",
-   "nearest_hinge_set": "train",
-   "nearest_hinge_chamfer_rel": 0.0273
   },
   "aoc-adjustable-wrench-012/aoc/aoc-adjustable-wrench-012_adjustable_wrench_open_jaw": {
    "set": "test",
@@ -435,40 +393,6 @@
    "nearest_hinge_set": "new_family",
    "nearest_hinge_chamfer_rel": 0.0138
   },
-  "aoc-adjustable-wrench-036/aoc/aoc-adjustable-wrench-036_adjustable_wrench_open_jaw": {
-   "set": "test",
-   "held_out_by": "hinge_split",
-   "key": "aoc-adjustable-wrench-036",
-   "type": "adjustable_wrench",
-   "family": "wrenches",
-   "domain": "tools",
-   "source": "aoc",
-   "group": "aoc/adjustable_wrench",
-   "joint_type": "prismatic",
-   "joint": "body_to_movable_jaw",
-   "axis": "vertical",
-   "travel_cm": 2.5,
-   "windows": [
-    129
-   ],
-   "travel_window_cm": [
-    2.5
-   ],
-   "type_in_train": 0,
-   "type_hinge_clips": 12,
-   "group_hinge_clips": {
-    "new_family": 7
-   },
-   "reasons": [
-    "hinge split held-out family wrenches",
-    "generator group aoc/adjustable_wrench has hinge test objects"
-   ],
-   "nearest_train": "aoc-zipper-consists-of-two-004",
-   "nearest_train_chamfer_rel": 0.0195,
-   "nearest_hinge": "aoc-adjustable-wrench-028",
-   "nearest_hinge_set": "new_family",
-   "nearest_hinge_chamfer_rel": 0.0176
-  },
   "aoc-adjustable-wrench-037/aoc/aoc-adjustable-wrench-037_adjustable_wrench_open_jaw": {
    "set": "test",
    "held_out_by": "hinge_split",
@@ -501,40 +425,6 @@
    "nearest_train_chamfer_rel": 0.0195,
    "nearest_hinge": "aoc-scissors-consist-of-two-main-021",
    "nearest_hinge_set": "train",
-   "nearest_hinge_chamfer_rel": 0.0138
-  },
-  "aoc-adjustable-wrench-039/aoc/aoc-adjustable-wrench-039_adjustable_wrench_open_jaw": {
-   "set": "test",
-   "held_out_by": "hinge_split",
-   "key": "aoc-adjustable-wrench-039",
-   "type": "adjustable_wrench",
-   "family": "wrenches",
-   "domain": "tools",
-   "source": "aoc",
-   "group": "aoc/adjustable_wrench",
-   "joint_type": "prismatic",
-   "joint": "jaw_slide",
-   "axis": "lateral",
-   "travel_cm": 2.1,
-   "windows": [
-    65
-   ],
-   "travel_window_cm": [
-    2.1
-   ],
-   "type_in_train": 0,
-   "type_hinge_clips": 12,
-   "group_hinge_clips": {
-    "new_family": 7
-   },
-   "reasons": [
-    "hinge split held-out family wrenches",
-    "generator group aoc/adjustable_wrench has hinge test objects"
-   ],
-   "nearest_train": "aoc-zipper-consists-of-two-003",
-   "nearest_train_chamfer_rel": 0.0162,
-   "nearest_hinge": "aoc-adjustable-wrench-028",
-   "nearest_hinge_set": "new_family",
    "nearest_hinge_chamfer_rel": 0.0138
   },
   "aoc-adjustable-wrench-features-a-handle-integrated-000/aoc/aoc-adjustable-wrench-features-a-handle-integrated-000_adjustable_wrench_open_jaw": {
@@ -661,37 +551,6 @@
    "nearest_hinge_set": "train",
    "nearest_hinge_chamfer_rel": 0.0435
   },
-  "aoc-caliper-003/aoc/aoc-caliper-003_caliper_slide_jaw": {
-   "set": "test",
-   "held_out_by": "held_out_group",
-   "key": "aoc-caliper-003",
-   "type": "caliper",
-   "family": "measuring_tools",
-   "domain": "tools",
-   "source": "aoc",
-   "group": "aoc/caliper",
-   "joint_type": "prismatic",
-   "joint": "scale_to_jaw",
-   "axis": "lateral",
-   "travel_cm": 8.0,
-   "windows": [
-    129
-   ],
-   "travel_window_cm": [
-    8.0
-   ],
-   "type_in_train": 5,
-   "type_hinge_clips": 1,
-   "group_hinge_clips": {
-    "train": 1
-   },
-   "reasons": [],
-   "nearest_train": "articraft-rec-retractable-utility-knife-cb12e7d3c7ca49ac821ec3cb8184cf0c",
-   "nearest_train_chamfer_rel": 0.0289,
-   "nearest_hinge": "articraft-rec-screwin-light-bulb-with-socket-1aa89ae38da7498985f44d1fd6a26b98",
-   "nearest_hinge_set": "train",
-   "nearest_hinge_chamfer_rel": 0.0386
-  },
   "aoc-caliper-004/aoc/aoc-caliper-004_caliper_slide_jaw": {
    "set": "test",
    "held_out_by": "held_out_group",
@@ -722,37 +581,6 @@
    "nearest_hinge": "aoc-adjustable-wrench-028",
    "nearest_hinge_set": "new_family",
    "nearest_hinge_chamfer_rel": 0.0165
-  },
-  "aoc-caliper-005/aoc/aoc-caliper-005_caliper_open_close": {
-   "set": "test",
-   "held_out_by": "held_out_group",
-   "key": "aoc-caliper-005",
-   "type": "caliper",
-   "family": "measuring_tools",
-   "domain": "tools",
-   "source": "aoc",
-   "group": "aoc/caliper",
-   "joint_type": "prismatic",
-   "joint": "slider_joint",
-   "axis": "lateral",
-   "travel_cm": 6.0,
-   "windows": [
-    129
-   ],
-   "travel_window_cm": [
-    6.0
-   ],
-   "type_in_train": 5,
-   "type_hinge_clips": 1,
-   "group_hinge_clips": {
-    "train": 1
-   },
-   "reasons": [],
-   "nearest_train": "aoc-high-precision-digital-caliper-with-hardened-003",
-   "nearest_train_chamfer_rel": 0.0237,
-   "nearest_hinge": "artiverse-texverse-eacb143364f8405395df78e229aa7f12-1024",
-   "nearest_hinge_set": "train",
-   "nearest_hinge_chamfer_rel": 0.0184
   },
   "aoc-convection-toaster-oven-with-multiple-cooking-func-000/aoc/aoc-convection-toaster-oven-with-multiple-cooking-func-000_toaster_oven_press_lever": {
    "set": "test",
@@ -991,35 +819,6 @@
    "nearest_hinge": "physag3d-img-051",
    "nearest_hinge_set": "new_instance",
    "nearest_hinge_chamfer_rel": 0.0264
-  },
-  "aoc-meticulously-crafted-clamp-incorporating-advance-000/aoc/aoc-meticulously-crafted-clamp-incorporating-advance-000_clamp_tighten_screw": {
-   "set": "test",
-   "held_out_by": "held_out_group",
-   "key": "aoc-meticulously-crafted-clamp-incorporating-advance-000",
-   "type": "clamp",
-   "family": "gripping_tools",
-   "domain": "tools",
-   "source": "aoc",
-   "group": "aoc/meticulously_crafted_clamp_incorporating_advance",
-   "joint_type": "prismatic",
-   "joint": "frame_to_screw",
-   "axis": "toward_person",
-   "travel_cm": 4.0,
-   "windows": [
-    65
-   ],
-   "travel_window_cm": [
-    2.9
-   ],
-   "type_in_train": 2,
-   "type_hinge_clips": 1,
-   "group_hinge_clips": {},
-   "reasons": [],
-   "nearest_train": "articraft-rec-syringe-ba6a1b3e0db744828e06ef9df610498a",
-   "nearest_train_chamfer_rel": 0.0336,
-   "nearest_hinge": "aoc-pilers-008",
-   "nearest_hinge_set": "train",
-   "nearest_hinge_chamfer_rel": 0.0313
   },
   "aoc-precision-adjustable-wrench-with-003/aoc/aoc-precision-adjustable-wrench-with-003_adjustable_wrench_open_jaw": {
    "set": "test",
@@ -1264,35 +1063,6 @@
    "nearest_hinge": "articraft-rec-retractable-utility-knife-597c1182836640f28391568d5962755e",
    "nearest_hinge_set": "train",
    "nearest_hinge_chamfer_rel": 0.0195
-  },
-  "aoc-this-knife-has-a-handle-body-that-houses-a-replace-000/aoc/aoc-this-knife-has-a-handle-body-that-houses-a-replace-000_utility_knife_retract_extend": {
-   "set": "test",
-   "held_out_by": "held_out_group",
-   "key": "aoc-this-knife-has-a-handle-body-that-houses-a-replace-000",
-   "type": "utility_knife",
-   "family": "cutting_tools",
-   "domain": "tools",
-   "source": "aoc",
-   "group": "aoc/this_knife_has_a_handle_body_that_houses_a_replace",
-   "joint_type": "prismatic",
-   "joint": "body_to_carrier",
-   "axis": "toward_person",
-   "travel_cm": 3.5,
-   "windows": [
-    129
-   ],
-   "travel_window_cm": [
-    3.5
-   ],
-   "type_in_train": 12,
-   "type_hinge_clips": 2,
-   "group_hinge_clips": {},
-   "reasons": [],
-   "nearest_train": "articraft-rec-syringe-cf444fde2e794e929be9ecd9d70c0a67",
-   "nearest_train_chamfer_rel": 0.0202,
-   "nearest_hinge": "aoc-pilers-022",
-   "nearest_hinge_set": "train",
-   "nearest_hinge_chamfer_rel": 0.0222
   },
   "aoc-this-knife-has-a-handlebody-002/aoc/aoc-this-knife-has-a-handlebody-002_utility_knife_blade_extend": {
    "set": "test",
@@ -1772,37 +1542,6 @@
    "nearest_hinge_set": "train",
    "nearest_hinge_chamfer_rel": 0.0367
   },
-  "articraft-rec-desktop-hole-punch-with-articulated-components-a7e55adb3d6941b7a506f097db4da994/articraft/articraft-rec-desktop-hole-punch-with-articulated-components-a7e55adb3d6941b7a506f097db4da994_hole_punch_chad_drawer": {
-   "set": "test",
-   "held_out_by": "held_out_type",
-   "key": "articraft-rec-desktop-hole-punch-with-articulated-components-a7e55adb3d6941b7a506f097db4da994",
-   "type": "hole_punch",
-   "family": "desk_tools",
-   "domain": "office",
-   "source": "articraft",
-   "group": "articraft/desktop_hole_punch_with_articulated_components",
-   "joint_type": "prismatic",
-   "joint": "base_to_drawer",
-   "axis": "lateral",
-   "travel_cm": 4.0,
-   "windows": [
-    193
-   ],
-   "travel_window_cm": [
-    3.5
-   ],
-   "type_in_train": 0,
-   "type_hinge_clips": 3,
-   "group_hinge_clips": {
-    "train": 3
-   },
-   "reasons": [],
-   "nearest_train": "articraft-rec-flatbed-scanner-with-hinged-lid-af7760f75554471d937e86253472dd43",
-   "nearest_train_chamfer_rel": 0.0293,
-   "nearest_hinge": "articraft-rec-screwcap-bottle-0002",
-   "nearest_hinge_set": "train",
-   "nearest_hinge_chamfer_rel": 0.028
-  },
   "articraft-rec-desktop-hole-punch-with-articulated-components-b9dd9f951ab24434b00c6e51bbc90d94/articraft/articraft-rec-desktop-hole-punch-with-articulated-components-b9dd9f951ab24434b00c6e51bbc90d94_hole_punch_ruler_guide_slide": {
    "set": "test",
    "held_out_by": "held_out_type",
@@ -2098,14 +1837,6 @@
     330
    ]
   },
-  "aoc-adjustable-wrench-011/aoc/aoc-adjustable-wrench-011_adjustable_wrench_open_jaw": {
-   "folder": "aoc__adjustable_wrench_011",
-   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/aoc__adjustable_wrench_011/adjustable_wrench_open_jaw_mano.npz",
-   "crop": [
-    38,
-    300
-   ]
-  },
   "aoc-adjustable-wrench-012/aoc/aoc-adjustable-wrench-012_adjustable_wrench_open_jaw": {
    "folder": "aoc__adjustable_wrench_012",
    "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/aoc__adjustable_wrench_012/adjustable_wrench_open_jaw_mano.npz",
@@ -2122,28 +1853,12 @@
     315
    ]
   },
-  "aoc-adjustable-wrench-036/aoc/aoc-adjustable-wrench-036_adjustable_wrench_open_jaw": {
-   "folder": "aoc__adjustable_wrench_036",
-   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/aoc__adjustable_wrench_036/adjustable_wrench_open_jaw_mano.npz",
-   "crop": [
-    38,
-    309
-   ]
-  },
   "aoc-adjustable-wrench-037/aoc/aoc-adjustable-wrench-037_adjustable_wrench_open_jaw": {
    "folder": "aoc__adjustable_wrench_037",
    "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/aoc__adjustable_wrench_037/adjustable_wrench_open_jaw_mano.npz",
    "crop": [
     38,
     306
-   ]
-  },
-  "aoc-adjustable-wrench-039/aoc/aoc-adjustable-wrench-039_adjustable_wrench_open_jaw": {
-   "folder": "aoc__adjustable_wrench_039",
-   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/aoc__adjustable_wrench_039/adjustable_wrench_open_jaw_mano.npz",
-   "crop": [
-    38,
-    321
    ]
   },
   "aoc-adjustable-wrench-features-a-handle-integrated-000/aoc/aoc-adjustable-wrench-features-a-handle-integrated-000_adjustable_wrench_open_jaw": {
@@ -2178,28 +1893,12 @@
     309
    ]
   },
-  "aoc-caliper-003/aoc/aoc-caliper-003_caliper_slide_jaw": {
-   "folder": "aoc__caliper_003",
-   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/aoc__caliper_003/caliper_slide_jaw_mano.npz",
-   "crop": [
-    38,
-    315
-   ]
-  },
   "aoc-caliper-004/aoc/aoc-caliper-004_caliper_slide_jaw": {
    "folder": "aoc__caliper_004",
    "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/aoc__caliper_004/caliper_slide_jaw_mano.npz",
    "crop": [
     35,
     312
-   ]
-  },
-  "aoc-caliper-005/aoc/aoc-caliper-005_caliper_open_close": {
-   "folder": "aoc__caliper_005",
-   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/aoc__caliper_005/caliper_open_close_mano.npz",
-   "crop": [
-    38,
-    309
    ]
   },
   "aoc-convection-toaster-oven-with-multiple-cooking-func-000/aoc/aoc-convection-toaster-oven-with-multiple-cooking-func-000_toaster_oven_press_lever": {
@@ -2370,14 +2069,6 @@
     309
    ]
   },
-  "aoc-meticulously-crafted-clamp-incorporating-advance-000/aoc/aoc-meticulously-crafted-clamp-incorporating-advance-000_clamp_tighten_screw": {
-   "folder": "aoc__meticulously_crafted_clamp_incorporating_advance_000",
-   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/aoc__meticulously_crafted_clamp_incorporating_advance_000/clamp_tighten_screw_mano.npz",
-   "crop": [
-    37,
-    315
-   ]
-  },
   "aoc-precision-adjustable-wrench-with-003/aoc/aoc-precision-adjustable-wrench-with-003_adjustable_wrench_open_jaw": {
    "folder": "aoc__precision_adjustable_wrench_with_003",
    "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/aoc__precision_adjustable_wrench_with_003/adjustable_wrench_open_jaw_mano.npz",
@@ -2456,14 +2147,6 @@
    "crop": [
     38,
     306
-   ]
-  },
-  "aoc-this-knife-has-a-handle-body-that-houses-a-replace-000/aoc/aoc-this-knife-has-a-handle-body-that-houses-a-replace-000_utility_knife_retract_extend": {
-   "folder": "aoc__this_knife_has_a_handle_body_that_houses_a_replace_000",
-   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/aoc__this_knife_has_a_handle_body_that_houses_a_replace_000/utility_knife_retract_extend_mano.npz",
-   "crop": [
-    38,
-    312
    ]
   },
   "aoc-this-knife-has-a-handlebody-002/aoc/aoc-this-knife-has-a-handlebody-002_utility_knife_blade_extend": {
@@ -2792,14 +2475,6 @@
    "crop": [
     37,
     306
-   ]
-  },
-  "articraft-rec-desktop-hole-punch-with-articulated-components-a7e55adb3d6941b7a506f097db4da994/articraft/articraft-rec-desktop-hole-punch-with-articulated-components-a7e55adb3d6941b7a506f097db4da994_hole_punch_chad_drawer": {
-   "folder": "articraft__rec_desktop_hole_punch_with_articulated_components_a7e55adb3d6941b7a506f097db4da994",
-   "npz": "/data/lishiqi/art/hoi_gen/_DATA/hoi_gen_motion_data_mano/articraft__rec_desktop_hole_punch_with_articulated_components_a7e55adb3d6941b7a506f097db4da994/hole_punch_chad_drawer_mano.npz",
-   "crop": [
-    34,
-    321
    ]
   },
   "articraft-rec-desktop-hole-punch-with-articulated-components-b9dd9f951ab24434b00c6e51bbc90d94/articraft/articraft-rec-desktop-hole-punch-with-articulated-components-b9dd9f951ab24434b00c6e51bbc90d94_hole_punch_ruler_guide_slide": {
