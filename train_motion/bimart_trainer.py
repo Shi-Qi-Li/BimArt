@@ -42,6 +42,14 @@ class Trainer:
             self.writer = SummaryWriter(os.path.join(save_dir, "runs")) 
 
 
+    def save_ema(self, epoch_idx, filename):
+        model = copy.deepcopy(self.base_model)
+        self.ema_model.copy_to(model.parameters())
+        model_util.save_model_optimizer_lrscheduler_checkpt(
+            model, epoch_idx, self.optimizer, self.lr_scheduler,
+            os.path.join(self.save_dir, filename), ema_model=self.ema_model)
+        return model
+
     def train(self):
         if self.use_wandb:
             wandb.init(config=self.cfg, project=self.wandb_pj_name, entity=self.entity,
@@ -85,7 +93,10 @@ class Trainer:
                 self.lr_scheduler.step()
                 # update Exponential Moving Average of the model weights
                 self.ema_model.step(self.base_model.parameters())
-                loss_acc += loss
+                loss_acc += loss.detach()
+                interval = self.cfg["train"].get("save_every_steps")
+                if interval and self.lr_scheduler.last_epoch % interval == 0:
+                    self.save_ema(epoch_idx, f"model_step_{self.lr_scheduler.last_epoch}.pth")
 
             loss_acc /= len(self.dataloader)
             loss_list.append(loss_acc.item())
@@ -104,24 +115,12 @@ class Trainer:
 
             # delete other prints for now
             print("Epoch %d, total loss is %f" %(epoch_idx , loss_acc), flush=True)
-            if epoch_idx % self.cfg["train"]["save_checkpt_epoch"] == 0 and epoch_idx > 0:
+            if (not self.cfg["train"].get("save_every_steps") and epoch_idx > 0
+                    and epoch_idx % self.cfg["train"]["save_checkpt_epoch"] == 0):
                 print("******************** saving model at epoch %d *******************" %epoch_idx, flush=True)
-                ema_model_save = copy.deepcopy(self.base_model)
-                self.ema_model.copy_to(ema_model_save.parameters())
-                model_path = os.path.join(self.save_dir, "model_epoch_%d.pth" %epoch_idx)
-                model_util.save_model_optimizer_lrscheduler_checkpt(ema_model_save, epoch_idx, 
-                                                                    self.optimizer, self.lr_scheduler, 
-                                                                    model_path, ema_model=self.ema_model)
-                
+                self.save_ema(epoch_idx, "model_epoch_%d.pth" % epoch_idx)
 
-        # Weights of the EMA model
-        # is used for inference
-        ema_model_save = copy.deepcopy(self.base_model)
-        self.ema_model.copy_to(ema_model_save.parameters())
-        model_util.save_model_optimizer_lrscheduler_checkpt(ema_model_save, epoch_idx, 
-                                                            self.optimizer, self.lr_scheduler, 
-                                                            os.path.join(self.save_dir, "model_final.pth"), 
-                                                            ema_model=self.ema_model)
+        ema_model_save = self.save_ema(epoch_idx, "model_final.pth")
         print("saving trained model at path: " + (os.path.join(self.save_dir, "model_final.pth")), flush=True)
         plt.plot(loss_list)
         plt.savefig(os.path.join(self.save_dir, "loss_plot.png"))

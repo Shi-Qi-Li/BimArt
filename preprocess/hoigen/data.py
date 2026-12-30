@@ -281,6 +281,7 @@ class MixedMotionDataset(motion_data.MotionDataset):
         self.process_data_all, self.obj_process_data_all = lists["process_data_all"], lists["obj_process_data_all"]
         self.data_files = {s: {k: parts[0].data_files[s][k] + parts[1].data_files[s][k] for k in parts[0].data_files[s]}
                            for s in parts[0].data_files}
+        self.hoigen_file_count = len(parts[0].process_data_all)
         self.mix = {"hoi_gen": counts[0], "arctic": counts[1]}
         if split == "train":
             np.random.shuffle(self.indices)
@@ -303,6 +304,7 @@ class MixedContactData(contact_data.ObjectContactData):
         self.process_data_all = lists["process_data_all"]
         self.data_files = {s: {"process_files": parts[0].data_files[s]["process_files"] + parts[1].data_files[s]["process_files"]}
                            for s in parts[0].data_files}
+        self.hoigen_file_count = len(parts[0].process_data_all)
         self.mix = {"hoi_gen": counts[0], "arctic": counts[1]}
         np.random.shuffle(self.indices)
         print("mixed contact %s: hoi_gen %d + ARCTIC %d windows (%d sequences)"

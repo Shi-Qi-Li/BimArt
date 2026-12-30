@@ -1,6 +1,5 @@
 import numpy as np
 import torch
-from torch.utils.data import DataLoader
 import os
 import sys
 import argparse
@@ -12,6 +11,7 @@ if parent_dir not in sys.path:
 import utils.data_util as data_util
 import utils.yaml_util as yaml_util
 import utils.model_util as model_util
+from utils.step_training import train_loader
 from train_motion.bimart_trainer import Trainer
 from dataset import motion_data
 
@@ -34,9 +34,8 @@ def main():
     stat_dict = data_util.load_stat_dict(cfg["data"]["stat_dict_path"], device)    
     load_start = datetime.datetime.now()  
     train_dataset = motion_data.MotionDataset(cfg, split="train", return_aux_info=False)
-    train_dataloader = DataLoader(train_dataset, batch_size=cfg["train"]["train_batch_size"],
-                                  shuffle=True, num_workers=cfg["data"]["num_workers"], 
-                                  pin_memory=True)
+    train_dataloader = train_loader(train_dataset, cfg["train"], cfg["train"]["train_batch_size"],
+                                    cfg["data"]["num_workers"], pin_memory=True)
     load_end = datetime.datetime.now()
     print("FINISHED LOADING DATA, time taken is :")
     print(load_end - load_start)               

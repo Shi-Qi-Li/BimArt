@@ -1,6 +1,5 @@
 import numpy as np
 import torch
-from torch.utils.data import DataLoader
 import os
 from torch import nn
 import sys
@@ -8,6 +7,7 @@ current_dir = os.path.dirname(os.path.abspath(__file__))
 parent_dir = os.path.abspath(os.path.join(current_dir, os.pardir))
 sys.path.append(parent_dir)
 from utils import data_util
+from utils.step_training import train_loader
 from utils import yaml_util, model_util
 import datetime
 import argparse
@@ -54,6 +54,10 @@ def train(save_dir, dataloader, noise_scheduler, model, optimizer, lr_scheduler,
             optimizer.zero_grad()
             lr_scheduler.step()
             loss_acc += loss.item()
+            interval = cfg.get("save_every_steps")
+            if interval and lr_scheduler.last_epoch % interval == 0:
+                path = os.path.join(save_dir, f"model_step_{lr_scheduler.last_epoch}.pth")
+                model_util.save_model_optimizer_lrscheduler_checkpt(model, epoch_idx, optimizer, lr_scheduler, path)
 
         loss_acc /= len(dataloader)
         if use_wandb:
@@ -65,7 +69,7 @@ def train(save_dir, dataloader, noise_scheduler, model, optimizer, lr_scheduler,
         if epoch_idx < 5:
             print(" -------------- time for one epoch is %s ------" %(str(epoch_end_time - epoch_start_time)), flush=True)
 
-        if epoch_idx % cfg["save_checkpt_epoch"] == 0 and epoch_idx > 10:
+        if not cfg.get("save_every_steps") and epoch_idx % cfg["save_checkpt_epoch"] == 0 and epoch_idx > 10:
             model_util.save_model_optimizer_lrscheduler_checkpt(model, epoch_idx, optimizer, lr_scheduler, 
                                                                 os.path.join(save_dir, "model_epoch_%d.pth" %(epoch_idx)))
 
@@ -96,7 +100,7 @@ if __name__ == '__main__':
     print("starting time is: ")
     print(start_time)
     train_dataset = load_contact_dataset(cfg)
-    train_dataloader = DataLoader(train_dataset, batch_size=cfg["batch_size"], shuffle=True, num_workers=cfg["num_workers"], drop_last=True)      
+    train_dataloader = train_loader(train_dataset, cfg, cfg["batch_size"], cfg["num_workers"], drop_last=True)
     print("************************ In total, dataloading takes time: " + str(datetime.datetime.now() - start_time) + "************************")
     mesh_dict = train_dataset.mesh_dict
     stat_dict = data_util.load_stat_dict(cfg["stat_dict_path"], device)
