@@ -1,0 +1,8 @@
+inherit: preprocess/hoigen/configs/prismatic_split/train_motion_prismatic.yaml
+exp_name: motion_model_prismatic_fixed
+train:
+  train_batch_size: 200
+  num_epochs: 200  # equal logging blocks
+  max_train_steps: 151400
+  sampler_seed: 0
+  save_every_steps: 30000

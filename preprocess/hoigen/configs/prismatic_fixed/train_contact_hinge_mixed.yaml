@@ -1,0 +1,9 @@
+inherit: preprocess/hoigen/configs/train_contact_mixed_arctic_original.yaml
+exp_name: contact_model_hinge_mixed_fixed
+stat_dict_path: data/hoigen_arctic_mixed_original/balanced/contact_norm_stats.pkl
+batch_size: 200
+num_epochs: 200
+max_train_steps: 151200
+sampler_seed: 0
+save_every_steps: 30000
+balance_sources: true

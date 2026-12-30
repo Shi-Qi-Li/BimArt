@@ -1,0 +1,11 @@
+inherit: preprocess/hoigen/configs/train_motion_mixed_arctic_original.yaml
+exp_name: motion_model_hinge_mixed_fixed
+data:
+  stat_dict_path: data/hoigen_arctic_mixed_original/balanced/motion_norm_stats.pkl
+train:
+  train_batch_size: 200
+  num_epochs: 200
+  max_train_steps: 151400
+  sampler_seed: 0
+  save_every_steps: 30000
+  balance_sources: true

@@ -494,8 +494,14 @@ a,b,... --out splits/<name>.json`, then point `hoigen_split` at it.
 ## Slider split (`prismatic_split.py`, cross joint type)
 
 For testing hinge-trained models (ARCTIC, hoi_gen's revolute clips) on sliders, against models that also trained on
-sliders. `splits/prismatic_objects.json` (made 2026-12-20 from the MANO motions, one test set). The clips are exported
-by `export.py --joint_type prismatic` (next section).
+sliders. The checked-in `splits/prismatic_objects.json` keeps 157 training objects and 50 test windows.
+Eight of the original 58 test objects were removed from evaluation and remain outside training.
+The 50 windows include 15 from `hinge_split`, 19 from `held_out_group` and 16 from `held_out_type`.
+See the [fixed-budget training guide](configs/prismatic_fixed/README.md) for the four training settings.
+
+### Original 58-window split
+
+The following table and audit describe the full split generated on 2026-12-20.
 
 Clips: of the 309 clips whose only moving joint is prismatic, 215 slide: one rigid slider (as `export.py`'s hinge
 check; 3 fail: another link moves), travel >= 2 cm (about two template-point spacings at 4,000 points), and a
@@ -523,8 +529,9 @@ training clips (`type_hinge_clips`, `group_hinge_clips`), 23 of a type with trai
 
 ```bash
 conda activate art
-python preprocess/hoigen/prismatic_split.py make    # ~20 s on 32 workers
-python preprocess/hoigen/prismatic_split.py check
+# Reproduce and check the full split separately to preserve the 50-window benchmark.
+python preprocess/hoigen/prismatic_split.py make --out data/prismatic_full.json
+python preprocess/hoigen/prismatic_split.py check --split data/prismatic_full.json
 ```
 
 ## Slider clips (`export.py --joint_type prismatic`)
@@ -532,12 +539,15 @@ python preprocess/hoigen/prismatic_split.py check
 ```bash
 conda activate art
 python preprocess/hoigen/export.py --joint_type prismatic --workers 32   # 5 min; data/hoigen_raw_prismatic (215 clips)
-python preprocess/hoigen/prismatic_split.py check
 conda activate bimart_env
 python preprocess/hoigen/features.py --raw_dir data/hoigen_raw_prismatic --workers 24   # 30 s; data/hoigen_processed_prismatic (16 GB)
 python preprocess/hoigen/check.py --base_dir data/hoigen_processed_prismatic --max_seqs 0
 python preprocess/hoigen/stats.py --base_dir data/hoigen_processed_prismatic \
        --hoigen_split preprocess/hoigen/splits/prismatic_objects.json --out_dir data/prismatic_split/hoigen --workers 24
+# For balanced training, also compute the natural mixture with gravity-aligned ARCTIC features.
+python preprocess/hoigen/stats.py --base_dir data/hoigen_processed_prismatic \
+       --hoigen_split preprocess/hoigen/splits/prismatic_objects.json --arctic_dir data/arctic_processed_data_gravity \
+       --out_dir data/prismatic_split/mixed --workers 24
 python -m unittest preprocess.hoigen.tests.test_slider
 ```
 
@@ -575,11 +585,11 @@ live in `hoigen_utils`: `SLIDE_MIN_TRAVEL`, `SLIDE_MIN_WINDOW_TRAVEL`); skipped:
   MANO <= 1.2e-7 m, unit copy = metre template x scale (<= 2e-8 m) and within radius 0.85, potpourri3d's heat solver;
   `check.py` passes on all 215. The windows are the hinge ones: 43,237 train, 811 test; under
   `splits/prismatic_objects.json` the loaders (config key `hoigen_split`) give 157 training sequences (31,450
-  windows) and the 58 chosen test windows. Stats from those training windows: `data/prismatic_split/hoigen`
+  windows) and the 50 chosen test windows. Stats from those training windows: `data/prismatic_split/hoigen`
   (shared translation std 19.0 mm; hoi_gen hinges 18.1 mm).
 * Inference and guidance use the mesh dictionary's `joint_type` to pose sliders with displacement in metres after
   undoing the unit-sphere scale. `configs/prismatic_split/bimart_inference_*.yaml` run one sample on each of the
-  58 held-out windows. Score the predictions with `eval_windows.py --hoigen_raw_dir data/hoigen_raw_prismatic
+  50 held-out windows. Score the predictions with `eval_windows.py --hoigen_raw_dir data/hoigen_raw_prismatic
   --object_split preprocess/hoigen/splits/prismatic_objects.json`. The original-triangle scoring uses a 0.1 mm
   change in displacement between frames for slider articulation and reports metrics by `held_out_by`.
 
