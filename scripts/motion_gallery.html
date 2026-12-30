@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BimArt · Motion comparison</title>
+<style>
+  :root {
+    color-scheme: dark;
+    font: 15px/1.4 system-ui, sans-serif;
+    background: #10151c;
+    color: #f0f3f7;
+    --muted: #a4b2c2;
+    --accent: #89d6cb;
+    --edge: #2b3745;
+    --surface: #1c2734;
+    accent-color: var(--accent);
+  }
+  * { box-sizing: border-box; }
+  body, h1, h2, h3, p { margin: 0; }
+  .wrap { max-width: 1600px; padding-inline: clamp(12px, 3vw, 46px); margin: auto; }
+  .bar { position: sticky; top: 0; background: #131b25; z-index: 2; border-bottom: 1px solid #354454; }
+  .toolbar, .legend, .controls, .heading, .panel-title, .run-all, .buttons, .summary { display: flex; align-items: center; }
+  .toolbar { padding-block: 13px; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+  .summary { gap: 10px; flex-wrap: wrap; }
+  .summary svg { color: var(--accent); }
+  h1 { font-size: 1.22rem; font-weight: 620; letter-spacing: -.025em; }
+  .legend { gap: 16px; color: #c1ccd9; flex-wrap: wrap; }
+  .legend span { display: flex; align-items: center; gap: 6px; }
+  .legend span::before { content: ''; width: 9px; height: 9px; background: var(--key); border-radius: 50%; }
+  .legend, .run-all, button, select, #count, .help { font-size: .86rem; }
+  #count { color: var(--muted); white-space: nowrap; }
+  .run-all { gap: 8px; }
+  .help { padding-top: 16px; color: var(--muted); }
+  button, select {
+    font-family: inherit; font-weight: 520; background: var(--surface); color: inherit;
+    border: 1px solid #3a4b5d; border-radius: 6px; min-height: 31px; cursor: pointer;
+    padding: 4px 10px; font-variant-numeric: tabular-nums;
+  }
+  select { padding-right: 4px; }
+  button:hover:enabled, select:hover:enabled { background: #29384a; border-color: #687e95; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  :disabled { opacity: .62; cursor: default; }
+  article { padding: 24px 0 28px; border-bottom: 1px solid var(--edge); }
+  .heading { gap: 13px; margin-bottom: 14px; }
+  .number { font: 550 1rem/1.1 ui-monospace, monospace; color: var(--accent); padding-right: 13px; border-right: 1px solid #445266; }
+  h2 { font-size: 1.15rem; font-weight: 600; letter-spacing: -.015em; }
+  .id { font: .78rem/1.45 ui-monospace, monospace; overflow-wrap: anywhere; margin-top: 3px; color: var(--muted); }
+  .panels { display: grid; grid-template-columns: repeat(var(--columns), minmax(0,1fr)); gap: clamp(6px, .9vw, 14px); }
+  .panel { display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--edge); border-radius: 10px; background: #1b2531; }
+  .panel-title { justify-content: space-between; gap: 4px; padding: 8px 11px; flex: 1; min-height: 47px; border-bottom: 1px solid var(--edge); }
+  h3 { font-size: .92rem; font-weight: 600; line-height: 1.25; }
+  .panel:first-child h3 { color: var(--accent); }
+  .panel-title select { font-size: .8rem; min-height: 28px; flex-shrink: 0; }
+  canvas { display: block; width: 100%; aspect-ratio: 1.14; background: #17212c; cursor: grab; touch-action: pan-y; }
+  canvas:active { cursor: grabbing; }
+  .controls { gap: 12px; margin-top: 12px; }
+  .play { width: 86px; font-weight: 650; color: var(--accent); }
+  .play::before { content: '▶'; font-size: .76rem; margin-right: 6px; }
+  .play[aria-pressed=true]::before { content: 'Ⅱ'; }
+  .scrub { flex: 1; min-width: 60px; cursor: pointer; }
+  output { min-width: 6.1em; font-size: .87rem; color: #c1ccd9; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .buttons { gap: 5px; }
+  .zoom { font-size: 1rem; width: 33px; padding: 1px; }
+  .message { margin-left: auto; font-size: .85rem; color: var(--muted); }
+  .message:empty { display: none; }
+  .error, #fatal { color: #ffb8a7; }
+  @media(max-width:1100px) {
+    .legend { gap: 10px; }
+    .panel-title { padding-inline: 8px; }
+    .summary svg { display: none; }
+    h3 { font-size: .86rem; }
+  }
+  @media(max-width:940px) {
+    .panels { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    .legend { order: 3; flex-basis: 100%; }
+    .toolbar { gap: 8px; padding-block: 10px; }
+  }
+  @media(max-width:590px) {
+    :root { font-size: 14px; }
+    h1 { font-size: 1.05rem; }
+    #count { display: none; }
+    .panel-title { align-items: start; flex-direction: column; }
+    .panel:first-child .panel-title { justify-content: center; }
+    .controls { flex-wrap: wrap; gap: 6px; }
+    .buttons { margin-left: auto; }
+    .play { width: 70px; padding-inline: 3px; }
+    .heading { gap: 8px; }
+    .number { padding-right: 8px; }
+    .legend { font-size: .77rem; }
+    .legend span { gap: 4px; }
+    .panel-title select { width: 100%; }
+    article { padding-block: 16px; }
+  }
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="wrap toolbar">
+    <div class="summary">
+      <svg aria-hidden="true" width="23" height="25" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 26"><path d="M12 1 22 7v12l-10 6-10-6V7zM2 7l10 6 10-6M12 13v12M7 4l10 6v6"/></svg>
+      <h1>Motion comparison</h1><span id="count" aria-live="off">Loading windows…</span>
+    </div>
+    <div class="legend">
+      <span style="--key:#efb66e">Left hand</span><span style="--key:#e992b5">Right hand</span>
+      <span style="--key:#88b7b9">Moving part</span><span style="--key:#617d97">Base</span>
+    </div>
+    <label class="run-all">All windows <select id="all" aria-label="Set the run for all windows and models" disabled></select></label>
+  </div>
+</header>
+<main class="wrap">
+  <p class="help">Play or scrub a row to compare the same frame. Drag a view to orbit all panels in that row. Shift + scroll to zoom.</p>
+  <p id="fatal" role="alert"></p>
+  <noscript>Enable JavaScript to view the 3D comparisons.</noscript>
+  <div id="rows"></div>
+</main>
+<template id="row">
+  <article>
+    <div class="heading"><span class="number"></span><div><h2></h2><p class="id"></p></div><p class="message" role="status"></p></div>
+    <div class="panels"></div>
+    <div class="controls">
+      <button class="play" aria-pressed="false" disabled>Play</button>
+      <input class="scrub" type="range" min="0" value="0">
+      <output></output>
+      <div class="buttons">
+        <button class="zoom down" aria-label="Zoom out">−</button>
+        <button class="zoom up" aria-label="Zoom in">+</button>
+        <button class="reset">Reset view</button>
+      </div>
+    </div>
+  </article>
+</template>
+<template id="panel">
+  <section class="panel"><div class="panel-title"><h3></h3></div><canvas width="1" height="1"></canvas></section>
+</template>
+<script>
+'use strict';
+__MOTION_RENDERER__
+
+const rows = document.querySelector('#rows');
+const globalRun = document.querySelector('#all');
+const allSelectors = [];
+const nearby = new Set();
+const near = new IntersectionObserver(entries => {
+  for (const entry of entries) {
+    if (entry.isIntersecting) nearby.add(entry.target);
+    else nearby.delete(entry.target);
+    entry.target.setActive(entry.isIntersecting);
+  }
+}, {rootMargin: '300px 0px'});
+const visible = new IntersectionObserver(entries => {
+  for (const entry of entries) if (!entry.isIntersecting) entry.target.pause();
+});
+const surface = document.createElement('canvas');
+const fatal = document.querySelector('#fatal');
+let prepare;
+function startRenderer() {
+  try {
+    if (!window.DecompressionStream) throw new Error('Use a recent browser with gzip support.');
+    prepare = createRenderer(surface);
+    fatal.textContent = '';
+    for (const row of nearby) row.setActive(true);
+  } catch (error) {
+    fatal.textContent = error.message;
+  }
+}
+surface.addEventListener('webglcontextlost', event => {
+  event.preventDefault();
+  for (const row of nearby) row.setActive(false);
+  prepare = null;
+  fatal.textContent = 'Restoring the 3D view…';
+});
+surface.addEventListener('webglcontextrestored', startRenderer);
+startRenderer();
+
+function rotation(yaw, pitch) {
+  const sy = Math.sin(yaw), cy = Math.cos(yaw), sp = Math.sin(pitch), cp = Math.cos(pitch);
+  return [-sy, -sp*cy, cp*cy, cy, -sp*sy, cp*sy, 0, cp, sp];
+}
+
+function addWindow(index, info) {
+  const row = document.querySelector('#row').content.firstElementChild.cloneNode(true);
+  const find = selector => row.querySelector(selector);
+  const panels = find('.panels'), message = find('.message');
+  const play = find('.play'), slider = find('.scrub'), position = find('output');
+  const labels = Object.keys(info.models);
+  const canvases = [], selectors = [];
+  const number = String(index + 1).padStart(2, '0');
+  const parts = info.window.split('_');
+  const title = (parts.length > 3 ? parts.slice(1, -2) : parts).join(' ');
+  row.id = 'window-' + number;
+  row.setAttribute('aria-labelledby', row.id + '-title');
+  find('.number').textContent = number;
+  find('h2').id = row.id + '-title';
+  find('h2').textContent = title.charAt(0).toUpperCase() + title.slice(1);
+  find('.id').textContent = info.window;
+  panels.style.setProperty('--columns', labels.length + 1);
+  slider.max = info.frames.length - 1;
+  slider.setAttribute('aria-label', 'Frame for window ' + number);
+  let frame = 0, yaw, pitch, zoom, active = null, animation = 0;
+
+  function reset() {
+    ({yaw, pitch} = info.view);
+    zoom = 1;
+    requestDraw();
+  }
+
+  function updatePosition() {
+    slider.value = frame;
+    position.value = (info.frames[frame] + 1) + ' / ' + info.frameCount;
+  }
+
+  function requestDraw() {
+    const state = active;
+    if (!state?.draw || state.pending) return;
+    state.pending = requestAnimationFrame(() => {
+      state.pending = 0;
+      if (state !== active) return;
+      const camera = rotation(yaw, pitch);
+      const {clientWidth: w, clientHeight: h} = canvases[0];
+      const {center, size} = info.view;
+      const fit = 2 * Math.min(w / size[0], h / size[1]) / Math.min(w, h);
+      canvases.forEach((canvas, i) => state.draw(canvas, camera, fit * zoom, frame,
+                                                state.object, state.hands[i], center));
+      row.dataset.ready = 'true';
+    });
+  }
+
+  function pause() {
+    cancelAnimationFrame(animation);
+    animation = 0;
+    play.textContent = 'Play';
+    play.setAttribute('aria-pressed', 'false');
+  }
+  row.pause = pause;
+  play.onclick = () => {
+    if (animation) return pause();
+    const origin = performance.now() - info.frames[frame] * 1000 / info.fps;
+    function tick(now) {
+      const source = Math.floor(Math.max(0, now - origin) * info.fps / 1000) % info.frameCount;
+      let next = 0;
+      while (next + 1 < info.frames.length && info.frames[next + 1] <= source) next++;
+      if (next !== frame) {
+        frame = next;
+        updatePosition();
+        requestDraw();
+      }
+      animation = requestAnimationFrame(tick);
+    }
+    play.textContent = 'Pause';
+    play.setAttribute('aria-pressed', 'true');
+    animation = requestAnimationFrame(tick);
+  };
+  slider.oninput = () => {
+    pause();
+    frame = Number(slider.value);
+    updatePosition();
+    requestDraw();
+  };
+  function zoomBy(factor) {
+    zoom = Math.max(0.4, Math.min(6, zoom * factor));
+    requestDraw();
+  }
+  find('.up').onclick = () => zoomBy(1.25);
+  find('.down').onclick = () => zoomBy(0.8);
+  find('.reset').onclick = reset;
+
+  function gestures(canvas) {
+    canvas.onpointerdown = e => canvas.setPointerCapture(e.pointerId);
+    canvas.onpointermove = e => {
+      if (!canvas.hasPointerCapture(e.pointerId)) return;
+      yaw -= e.movementX * 0.01;
+      pitch = Math.max(-1.5, Math.min(1.5, pitch + e.movementY * 0.01));
+      requestDraw();
+    };
+    canvas.addEventListener('wheel', e => {
+      if (!e.shiftKey) return;
+      e.preventDefault();
+      zoomBy(Math.exp(-(e.deltaY || e.deltaX) * 0.0015));
+    }, {passive: false});
+  }
+
+  function report(error) {
+    message.classList.add('error');
+    message.textContent = error.message;
+  }
+
+  async function switchRun(i) {
+    const state = active;
+    if (!state?.draw) return; // Initial decode picks up any changes during loading.
+    const run = selectors[i].value;
+    const samples = state.data.models[labels[i]];
+    try {
+      const hand = await unpack(samples[run], 1556, info.frames.length);
+      if (state !== active || run !== selectors[i].value) return;
+      state.hands[i+1] = hand;
+      state.runs[i] = run;
+      requestDraw();
+    } catch (error) {
+      if (state === active && run === selectors[i].value) {
+        selectors[i].value = state.runs[i];
+        globalRun.value = '';
+        report(error);
+      }
+    }
+  }
+
+  ['Ground truth', ...labels].forEach((label, i) => {
+    const panel = document.querySelector('#panel').content.firstElementChild.cloneNode(true);
+    const canvas = panel.querySelector('canvas');
+    panel.querySelector('h3').textContent = label;
+    canvas.setAttribute('aria-label', label + ' hands and object, window ' + number);
+    canvases.push(canvas);
+    gestures(canvas);
+    if (i) {
+      const select = document.createElement('select');
+      select.setAttribute('aria-label', label + ' sample, window ' + number);
+      for (const run of info.models[label]) select.add(new Option('Run ' + run, run));
+      selectors.push(select);
+      allSelectors.push(select);
+      select.onchange = () => {
+        globalRun.value = allSelectors.every(s => s.value === select.value) ? select.value : '';
+        switchRun(i-1);
+      };
+      panel.querySelector('.panel-title').append(select);
+    }
+    panels.append(panel);
+  });
+
+  // Only keep decoded geometry and GPU buffers near the viewport. The controls
+  // keep their state as rows scroll out of view, including individual samples.
+  const resize = new ResizeObserver(requestDraw);
+  row.setActive = async enabled => {
+    if (enabled === Boolean(active) || !prepare) return;
+    if (!enabled) {
+      pause();
+      resize.disconnect();
+      cancelAnimationFrame(active.pending);
+      active.draw?.dispose();
+      active = null;
+      play.disabled = true;
+      delete row.dataset.ready;
+      for (const canvas of canvases) canvas.width = canvas.height = 1;
+      return;
+    }
+    const state = active = {};
+    message.classList.remove('error');
+    message.textContent = 'Loading…';
+    try {
+      const data = JSON.parse(document.getElementById('motion-' + index).textContent);
+      state.data = data;
+      state.runs = selectors.map(s => s.value);
+      const n = info.frames.length;
+      const [object, ...hands] = await Promise.all([
+        unpack(data.object, data.objectCount, n),
+        unpack(data.gt, 1556, n),
+        ...labels.map((label,i) => unpack(data.models[label][state.runs[i]], 1556, n))
+      ]);
+      if (state !== active) return;
+      state.object = object;
+      state.hands = hands;
+      state.draw = prepare(data);
+      selectors.forEach((s,i) => { if (s.value !== state.runs[i]) switchRun(i); });
+      resize.observe(canvases[0]);
+      play.disabled = info.frames.length < 2;
+      message.textContent = '';
+      requestDraw();
+    } catch (error) {
+      if (state === active) report(error);
+    }
+  };
+  reset();
+  updatePosition();
+  rows.append(row);
+  near.observe(row);
+  visible.observe(row);
+  document.querySelector('#count').textContent = (index + 1) + ' windows';
+}
+</script>
+__MOTION_WINDOWS__
+<script>
+  const commonRuns = [...allSelectors[0].options].map(o => o.value).filter(
+    run => allSelectors.every(s => [...s.options].some(o => o.value === run))
+  );
+  const custom = new Option('Custom', '');
+  custom.disabled = true;
+  globalRun.add(custom);
+  for (const run of commonRuns) globalRun.add(new Option('Run ' + run, run));
+  globalRun.value = allSelectors.every(s => s.value === allSelectors[0].value) ? allSelectors[0].value : '';
+  globalRun.disabled = !commonRuns.length;
+  globalRun.onchange = () => {
+    const run = globalRun.value;
+    const changed = allSelectors.filter(s => s.value !== run);
+    for (const select of changed) select.value = run;
+    for (const select of changed) select.onchange();
+  };
+</script>
+</body>
+</html>

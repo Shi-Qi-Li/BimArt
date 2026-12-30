@@ -135,10 +135,10 @@ Run from the repo root in `bimart_env`. Give the exporter the two folders contai
 
 ```bash
 python scripts/compare_motion.py \
-  --arctic experiments/motion_model_foldC_arctic_use/eval_output/test_inference_10samples \
-  --mixed experiments/motion_model_foldC_mixed_use/eval_output/test_inference_10samples \
+  --arctic experiments/motion_model_arctic_use/eval_output/test_inference_10samples \
+  --mixed experiments/motion_model_mixed_use/eval_output/test_inference_10samples \
   --window microwave_use_04_s09_356 \
-  --out out/motion_comparison/foldc_use
+  --out out/motion_comparison/arctic_use
 ```
 
 Each window gets a self-contained HTML file. Download that file and open it in a browser with WebGL 2. To browse several windows, copy the output folder and open `index.html`. The three views share a camera and timeline, and the two models have independent run selectors. The viewer uses 30 fps source timing and exports every second frame by default. Use `--stride 1` for every frame.
@@ -146,6 +146,22 @@ Each window gets a self-contained HTML file. Download that file and open it in a
 Pass several IDs after `--window`, or use `--all` for the windows present in both folders. Matching uses the window ID, so batch indices can differ. Use results from the same test data and coordinate frame. The exporter checks the saved object trajectory and ground-truth hands before sharing them across panels. Run numbers identify the samples saved by each inference job.
 
 Export runs on CPU using your saved inference files and MANO assets. For a large export, run the same command in a CPU Slurm job. The browser reads the HTML locally, so viewing needs no SSH port forwarding or server.
+
+### Single-page comparison
+
+Use `--single-page` to put every selected window in one self-contained `index.html`. This example includes ground truth and the three fixed-budget models with all 64 frames and ten runs per window.
+
+```bash
+python scripts/compare_motion.py \
+  --arctic experiments/motion_model_arctic_fixed/eval_output/test_prismatic_10samples \
+  --mixed experiments/motion_model_prismatic_mixed_fixed/eval_output/test_prismatic_10samples \
+  --mixed-label "ARCTIC + Prismatic (50/50)" \
+  --prismatic experiments/motion_model_prismatic_fixed/eval_output/test_prismatic_10samples \
+  --all --single-page --stride 1 \
+  --out out/motion_comparison/prismatic_fixed_10samples
+```
+
+Open the file in a WebGL 2 browser. Scroll to a row and use **Play** or drag its timeline. Drag any view to orbit all four panels in the row. Use **+** and **−** or Shift + scroll to zoom. The **All windows** selector sets one matching run across the page. Each model also has its own selector. The viewer retains these choices and the camera position when you scroll away.
 
 ## Held-out objects (`folds.py`, the "unseen objects" setting)
 

@@ -87,17 +87,44 @@ def encode(array, *, compress=True):
 
 
 def write_html(path, html):
+    write_chunks(path, [html])
+
+
+def write_chunks(path, chunks):
     with NamedTemporaryFile(mode="w", dir=path.parent, encoding="utf-8", delete=False) as stream:
         temporary = Path(stream.name)
         try:
-            stream.write(html)
+            stream.writelines(chunks)
             stream.close()
             temporary.replace(path)
         finally:
             temporary.unlink(missing_ok=True)
 
 
-def export_window(window, model_runs, mano_faces, stride, fps):
+def viewer_template(name):
+    template = (HERE / name).read_text(encoding="utf-8")
+    renderer = (HERE / "motion_renderer.js").read_text(encoding="utf-8")
+    return template.replace("__MOTION_RENDERER__", renderer)
+
+
+def script_json(value):
+    return json.dumps(value, separators=(",", ":")).replace("<", "\\u003c")
+
+
+def gallery_chunks(payloads):
+    """Stream separate data blocks so the browser can decode just the visible windows."""
+    start, end = viewer_template("motion_gallery.html").split("__MOTION_WINDOWS__")
+    yield start
+    for i, data in enumerate(payloads):
+        info = {k: data[k] for k in ("window", "frames", "frameCount", "fps", "view")}
+        info["models"] = {label: list(map(str, runs)) for label, runs in data["models"].items()}
+        yield f'<script type="application/json" id="motion-{i}">'
+        yield script_json(data)
+        yield f'</script>\n<script>addWindow({i},{script_json(info)})</script>\n'
+    yield end
+
+
+def export_window(window, model_runs, mano_faces, stride, fps, *, gallery=False):
     first_model = next(iter(model_runs.values()))
     first_path = first_model[min(first_model)][0]
     first = load_motion(first_path)
@@ -112,11 +139,20 @@ def export_window(window, model_runs, mano_faces, stride, fps):
     lower, upper = obj.min(axis=(0, 1)), obj.max(axis=(0, 1))
     center = (lower + upper) / 2
     extent = 0.0
+    # Frame every run at the same scale, including hands far from the object.
+    # Project onto the initial camera axes used by the WebGL viewer.
+    yaw, pitch = -0.9, 0.46
+    sy, cy, sp, cp = np.sin(yaw), np.cos(yaw), np.sin(pitch), np.cos(pitch)
+    camera = np.array([[-sy, -sp * cy, cp * cy], [cy, -sp * sy, cp * sy], [0, cp, sp]])
+    bounds = []
 
     def pack(verts):
         nonlocal extent
         centered = verts[frames] - center
         extent = max(extent, float(np.linalg.norm(centered, axis=2).max()))
+        if gallery:
+            projected = centered.reshape(-1, 3) @ camera
+            bounds.append((projected.min(axis=0), projected.max(axis=0)))
         # Quantize to 0.1 mm or coarser if needed to fit the signed 16-bit range.
         step = max(0.0001, float(np.abs(centered).max()) / 32767)
         quantized = np.rint(centered / step).astype("<i2")
@@ -156,6 +192,11 @@ def export_window(window, model_runs, mano_faces, stride, fps):
             samples[run] = pack(pred)
         payload["models"][label] = samples
     payload["extent"] = max(extent, 0.01)
+    if gallery:
+        lows, highs = zip(*bounds)
+        lo, hi = np.min(lows, axis=0) / payload["extent"], np.max(highs, axis=0) / payload["extent"]
+        payload["view"] = {"yaw": yaw, "pitch": pitch, "center": (camera @ ((lo + hi) / 2)).tolist(),
+                           "size": (hi - lo)[:2].tolist()}
     return payload
 
 
@@ -167,6 +208,8 @@ def main():
     third_model.add_argument("--mixed-no-coffee", type=Path, help="Optional mixed-no-coffee directory containing *_kp.npy")
     third_model.add_argument("--prismatic", type=Path, help="Prismatic-only directory for a prismatic comparison")
     parser.add_argument("--out", required=True, type=Path, help="Output directory for HTML files")
+    parser.add_argument("--single-page", action="store_true", help="Show all windows inline in one offline index.html")
+    parser.add_argument("--mixed-label", help="Display name for the mixed model")
     selection = parser.add_mutually_exclusive_group(required=True)
     selection.add_argument("--window", nargs="+", help="One or more window IDs, such as microwave_use_04_s09_356")
     selection.add_argument("--all", action="store_true", help="Export every window present in all input directories")
@@ -178,13 +221,15 @@ def main():
         parser.error("--stride and --fps must be positive")
 
     try:
-        directories = {"ARCTIC only": args.arctic, "Mixed": args.mixed}
+        mixed_label = args.mixed_label or ("Prismatic + ARCTIC" if args.prismatic else "Mixed")
+        if mixed_label in {"ARCTIC only", "Prismatic only", "Mixed no coffee"}:
+            raise ValueError("The mixed label must be distinct from the other model labels")
+        directories = {"ARCTIC only": args.arctic, mixed_label: args.mixed}
         if args.prismatic is not None:
-            directories = {
-                "Prismatic only": args.prismatic,
-                "Prismatic + ARCTIC": args.mixed,
-                "ARCTIC only": args.arctic,
-            }
+            directories["Prismatic only"] = args.prismatic
+            if not args.single_page:
+                # Preserve the existing individual viewer's panel order.
+                directories = dict(reversed(list(directories.items())))
         elif args.mixed_no_coffee is not None:
             directories["Mixed no coffee"] = args.mixed_no_coffee
         models = {label: discover(directory) for label, directory in directories.items()}
@@ -197,13 +242,22 @@ def main():
             raise ValueError(f"Missing in at least one input directory: {', '.join(missing)}")
 
         mano_faces = load_mano_faces(args.mano)
-        template = (HERE / "motion_viewer.html").read_text(encoding="utf-8")
         args.out.mkdir(parents=True, exist_ok=True)
-        for window in windows:
+
+        def payload_for(window):
             model_runs = {label: model[window] for label, model in models.items()}
-            payload = export_window(window, model_runs, mano_faces, args.stride, args.fps)
+            return export_window(window, model_runs, mano_faces, args.stride, args.fps, gallery=args.single_page)
+
+        if args.single_page:
+            path = args.out / "index.html"
+            write_chunks(path, gallery_chunks(map(payload_for, windows)))
+            print(f"{path} ({len(windows)} windows, {path.stat().st_size / 2**20:.1f} MiB)")
+            return
+
+        template = viewer_template("motion_viewer.html")
+        for window in windows:
             path = args.out / f"{window}.html"
-            write_html(path, template.replace("__MOTION_DATA__", json.dumps(payload, separators=(",", ":"))))
+            write_html(path, template.replace("__MOTION_DATA__", script_json(payload_for(window))))
             print(f"{path} ({path.stat().st_size / 2**20:.1f} MiB)", flush=True)
         links = "\n".join(f'<li><a href="{window}.html">{window}</a></li>' for window in windows)
         write_html(args.out / "index.html", f"""<!doctype html>
